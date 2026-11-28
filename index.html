@@ -3160,7 +3160,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261128151658',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261128155849',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8061,7 +8061,7 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
       if(res.err){flash(res.err==='line'?'Tap inside a shape, not on a line.':res.err==='open'?'That area isn’t closed. Close the shape (or zoom out so all of it is on screen) and try again.':'Tap inside the drawing.');return;}
       const f={t:'fill',c:skColor(),p:[],r:res.rings,l:doc.cur,seed:[Math.round(x*10)/10,Math.round(y*10)/10]};doc.strokes.push(f);SKW.lastStroke=f;paintTo(base,doc.strokes);SKW.undo.push({type:'add',st:f});SKW.redo.length=0;skSave();skBarSync();return;}
     if(skTool()==='eraser'||e.button===5||(e.buttons&32)){cur={erase:true,removed:[],id:e.pointerId,part:skErasePart(),before:skErasePart()?skSnap():null};eraseAt(e);return;}
-    cur={st:{t:skTool()==='hand'?'pen':skTool()==='blob'?'marker':skTool(),c:skColor(),p:pt(e),l:doc.cur,sm:skSmoothLv()},blob:skTool()==='blob',lag:skLagR(),touch:e.pointerType==='touch',id:e.pointerId,sx:e.clientX,sy:e.clientY};drawLive();
+    cur={st:{t:skTool()==='hand'?'pen':skTool()==='blob'?'pen':skTool(),c:skColor(),p:pt(e),l:doc.cur,sm:skSmoothLv()},blob:skTool()==='blob',lag:skLagR(),touch:e.pointerType==='touch',id:e.pointerId,sx:e.clientX,sy:e.clientY};drawLive();
     if(e.pointerType!=='mouse'){const c0=cur;c0.lpd=0;c0.lpx=e.clientX;c0.lpy=e.clientY;c0.lpPen=e.pointerType==='pen';c0.lp=setTimeout(()=>{if(cur!==c0)return;cur=null;S.inking=false;drawLive();ctxAt(c0.sx,c0.sy);},c0.lpPen?1000:550);}});
   live.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&touches.has(e.pointerId))touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(tap&&e.pointerType==='touch'){const s0=tap.start.get(e.pointerId);if(s0&&Math.hypot(e.clientX-s0.x,e.clientY-s0.y)>12)tap.moved=true;}
@@ -8086,7 +8086,7 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
     /* the pen's side button can be pressed or let go in the middle of a stroke: switch between drawing and erasing as it changes */
     if(e.pointerType==='pen'&&!e.altKey){const bb=!!(e.buttons&2)||!!(e.buttons&32);
       if(bb&&cur.st){end(e);const L=skCurLayer(doc);if(L.hidden||L.locked)return;cur={erase:true,removed:[],id:e.pointerId,part:skErasePart(),before:skErasePart()?skSnap():null,barrel:true};S.inking=true;lastBarrel=Date.now();eraseAt(e);return;}
-      if(!bb&&cur.erase&&cur.barrel&&(e.buttons&1)&&SK_SIZES[skTool()]&&skTool()!=='eraser'){end(e);cur={st:{t:skTool()==='blob'?'marker':skTool(),c:skColor(),p:pt(e),l:doc.cur,sm:skSmoothLv()},blob:skTool()==='blob',lag:skLagR(),touch:false,id:e.pointerId,sx:e.clientX,sy:e.clientY};S.inking=true;drawLive();return;}}
+      if(!bb&&cur.erase&&cur.barrel&&(e.buttons&1)&&SK_SIZES[skTool()]&&skTool()!=='eraser'){end(e);cur={st:{t:skTool()==='blob'?'pen':skTool(),c:skColor(),p:pt(e),l:doc.cur,sm:skSmoothLv()},blob:skTool()==='blob',lag:skLagR(),touch:false,id:e.pointerId,sx:e.clientX,sy:e.clientY};S.inking=true;drawLive();return;}}
     if(cur.vp){vecMove(cur,e);return;}
     if(cur.erase){eraseAt(e);return;}
     if(cur.sel){const [x,y]=pt(e),P=cur.pts;if(cur.sel==='rect'){const lr=live.getBoundingClientRect(),a=cur.ss,b=[e.clientX-lr.left,e.clientY-lr.top];cur.pts=[].concat(fromS(a[0],a[1]),fromS(b[0],a[1]),fromS(b[0],b[1]),fromS(a[0],b[1]));}else{const n=P.length;if(Math.hypot(x-P[n-2],y-P[n-1])>2/V.z)P.push(x,y);}drawLive();return;}
@@ -8384,14 +8384,14 @@ function skShapeFillCommit(st){const tmp={t:'pen',p:st.p,sm:st.sm,c:st.c},v=skVe
 /* StreamLine: how far (screen pixels) the line trails the pen, per tool; 0 = off */
 const SK_LAGDEF={blob:40};
 const skLagOf=t=>{const v=S.skLag&&S.skLag[t];return v==null?(SK_LAGDEF[t]||0):v;};
-const skLagR=()=>{const t=skTool();return SK_SIZES[t]?skLagOf(t)*.6:0;};
+const skLagR=()=>{const t=skTool();return SK_SIZES[t]?skLagOf(t)*1.2:0;};
 /* blob brush: the painted stroke becomes a filled shape, merged with every fill of the same colour on the layer that it touches */
 function skBlobCommit(st){const d=SKW.doc,lib=skPolyLib();if(!lib){st.t='marker';skAddWithSym(st);flash('The blob brush isn’t available here, so that’s a marker line.');return;}
   const all=[st].concat(skSymCopies(st)),before=skSnap(),c=String(st.c||'').toUpperCase(),lid=st.l,L=d.layers.find(l=>l.id===lid)||{id:lid};
   const ringsOf=f=>(f.r||[]).map(r=>{const q=[];for(let i=0;i+1<r.length;i+=2)q.push([r[i],r[i+1]]);if(q.length&&(q[0][0]!==q[q.length-1][0]||q[0][1]!==q[q.length-1][1]))q.push(q[0].slice());return q;}).filter(q=>q.length>=4);
   const polyOfFill=f=>{const R=ringsOf(f);if(!R.length)return null;try{return R.length===1?[[R[0]]]:lib.xor(...R.map(r=>[[r]]));}catch(e){return null;}};
   const bb=P=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const poly of P)for(const r of poly)for(const [x,y] of r){if(x<x0)x0=x;if(y<y0)y0=y;if(x>x1)x1=x;if(y>y1)y1=y;}return [x0,y0,x1,y1];};
-  let made=0;for(const s0 of all){let shape;try{const {groups}=skOutlineGroups(Object.assign({},d,{layers:[Object.assign({},L,{hidden:false})],strokes:[Object.assign({},s0,{t:'marker'})]}));shape=groups.length?groups[0].shapes:null;}catch(e){shape=null;}
+  let made=0;for(const s0 of all){let shape;try{const {groups}=skOutlineGroups(Object.assign({},d,{layers:[Object.assign({},L,{hidden:false})],strokes:[Object.assign({},s0,{t:'pen'})]}));shape=groups.length?groups[0].shapes:null;}catch(e){shape=null;}
     if(!shape||!shape.length)continue;let P=shape.map(poly=>poly.map(r=>{const q=r.map(v=>[v[0],v[1]]);if(q.length&&(q[0][0]!==q[q.length-1][0]||q[0][1]!==q[q.length-1][1]))q.push(q[0].slice());return q;}));
     const B=bb(P),hit=[];
     for(const f of d.strokes){if(!skIsFill(f)||skLid(d,f)!==lid||String(f.c||'').toUpperCase()!==c||f.lk||f.hid)continue;const FP=polyOfFill(f);if(!FP)continue;const b2=bb(FP);if(b2[0]>B[2]||b2[2]<B[0]||b2[1]>B[3]||b2[3]<B[1])continue;
