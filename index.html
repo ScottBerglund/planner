@@ -1660,6 +1660,12 @@ body:has(.sbplayer) .toast{z-index:10060;bottom:110px}
 .skszring .skdot{background:var(--ink,#222)!important}
 .skszn{font:700 .7rem/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;min-width:1.4em;text-align:left;opacity:.8}
 .skpb.skszdrag{cursor:ew-resize;background:color-mix(in srgb,var(--accent,#3b6fd8) 12%,transparent)}
+/* the colour button in the toolbar is a rounded square, so it never reads as the brush size dot */
+.skpb .skcol.cur{border-radius:6px}
+/* while dragging the size button: the brush at its real size on screen */
+.skszprev{position:fixed;z-index:400;border-radius:50%;background:color-mix(in srgb,var(--c,#222) 55%,transparent);box-shadow:0 0 0 1.5px #fff,0 0 0 3px rgba(0,0,0,.35);pointer-events:none;display:grid;place-items:center}
+.skszprev.er{background:rgba(255,255,255,.55)}
+.skszprev b{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;font:700 .75rem/1 system-ui,sans-serif;background:var(--ink,#222);color:var(--sheet,#fff);padding:4px 7px;border-radius:6px}
 
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
@@ -3188,7 +3194,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261129154554',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261129160826',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -9920,9 +9926,13 @@ function skSizeDragOn(el,t){const b=el&&(el.matches&&el.matches('button')?el:el.
   b.style.touchAction='none';
   b.addEventListener('pointerdown',e=>{if(e.button>0)return;st={x:e.clientX,y:e.clientY,w:skBaseW(t),id:e.pointerId};moved=false;});
   b.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!moved&&Math.hypot(dx,dy)<5)return;
-    if(!moved){moved=true;try{b.setPointerCapture(e.pointerId);}catch(_){}b.classList.add('skszdrag');}
-    skSetW(st.w*Math.exp((dx-dy)/90),t);skSizeSync();b.title='Size: '+skBaseW(t)+' px';});
-  const end=e=>{if(!st)return;st=null;b.classList.remove('skszdrag');if(moved){saveUI();try{skPrefsKeep();}catch(_){}}};
+    if(!moved){moved=true;try{b.setPointerCapture(e.pointerId);}catch(_){}b.classList.add('skszdrag');
+      /* a circle at the brush's real size on screen (at the current zoom), just below the button */
+      st.pv=h('div',{class:'skszprev'+(t==='eraser'?' er':''),'aria-hidden':'true'},h('b'));st.pv.style.setProperty('--c',skColor());document.body.appendChild(st.pv);}
+    skSetW(st.w*Math.exp((dx-dy)/90),t);skSizeSync();b.title='Size: '+skBaseW(t)+' px';
+    const z=(SKW&&SKW.view&&SKW.view.z)||1,dd=Math.max(2,Math.min(Math.min(innerWidth,innerHeight)*.8,skBaseW(t)*z)),r=b.getBoundingClientRect();
+    if(st.pv){st.pv.style.width=st.pv.style.height=dd+'px';st.pv.style.left=Math.max(4,Math.min(innerWidth-dd-4,r.left+r.width/2-dd/2))+'px';st.pv.style.top=(r.bottom+14)+'px';st.pv.querySelector('b').textContent=Math.round(skBaseW(t))+' px';}});
+  const end=e=>{if(!st)return;if(st.pv)st.pv.remove();st=null;b.classList.remove('skszdrag');if(moved){saveUI();try{skPrefsKeep();}catch(_){}}};
   b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);
   b.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopImmediatePropagation();moved=false;}},true);return el;}
 function skPopBtn(key,label,content,o){o=o||{};const open=S.skPop===key;
