@@ -3194,7 +3194,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261129160826',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261129161940',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -10494,7 +10494,11 @@ function skBarDrag(e){if(e.button>0)return;e.preventDefault();const bar=e.curren
 function skFillCompute(strokes,region,k,wx,wy,edgesClose,gap){
   const W=Math.max(2,Math.ceil(region.w*k)),H=Math.max(2,Math.ceil(region.h*k)),cv=document.createElement('canvas');cv.width=W;cv.height=H;
   const ctx=cv.getContext('2d',{willReadFrequently:true});ctx.setTransform(k,0,0,k,-region.x*k,-region.y*k);
-  for(const st of strokes){if(skIsFill(st)||st.t==='hl')continue;const c=Object.assign({},st,{c:'#000'});skPaint(ctx,c,1);}
+  /* fills and filled shapes (blob brush, flattened shapes) are walls too, except the one you tapped inside, so you can still fill over it */
+  const isIn=P=>{const m=ctx.getTransform();ctx.setTransform(1,0,0,1,0,0);const r=ctx.isPointInPath(P,wx,wy,'evenodd');ctx.setTransform(m);return r;};
+  const under=st=>{try{if(skIsFill(st)){const P=new Path2D();for(const r of st.r||[]){for(let i=0;i+1<r.length;i+=2){if(i)P.lineTo(r[i],r[i+1]);else P.moveTo(r[i],r[i+1]);}P.closePath();}return isIn(P);}
+      if(skHasPFill(st))return isIn(new Path2D(skPathD(st,true)));}catch(e){}return false;};
+  for(const st of strokes){if(st.t==='hl')continue;if((skIsFill(st)||skHasPFill(st))&&under(st))continue;const c=Object.assign({},st,{c:'#000'});if(c.pf)c.pf='#000';skPaint(ctx,c,1);}
   const px=ctx.getImageData(0,0,W,H).data,wall0=new Uint8Array(W*H);for(let i=0;i<W*H;i++)wall0[i]=px[i*4+3]>60?1:0;
   /* close small gaps: lines are thickened by the gap tolerance before the search, and the fill is grown back afterwards */
   const grow=(src,rad)=>{const out=new Uint8Array(src);if(rad<1)return out;const r2=rad*rad+1;
