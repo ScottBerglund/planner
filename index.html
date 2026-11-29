@@ -3160,7 +3160,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261128222345',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261128222715',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -7944,7 +7944,7 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
         if(dbl){SKW.ptLast=0;const ni=skVecSplit(P.v,sg.i,sg.t);P.sel=new Set([ni]);skPedApply(P);skPedPush(P,b);later();return;}
         SKW.ptLast=Date.now();SKW.ptLastAt=[x,y];if(!e.shiftKey)P.sel=new Set();cur=Object.assign(base0,{vp:'seg',b,sg,o:A.map(a=>a.slice())});drawLive();return;}}
     const hs=new Set(hits(x,y,st=>skSelable(doc,st))),order=skVisStrokes(doc);let hit=null;for(let i=order.length-1;i>=0;i--)if(hs.has(doc.strokes.indexOf(order[i]))){hit=order[i];break;}
-    if(hit&&(!P||hit!==P.st)){if(skLid(doc,hit)!==doc.cur)doc.cur=skLid(doc,hit);if(skIsFill(hit)){flash('Fills don’t have points to edit. Edit the lines around them.');return;}
+    if(hit&&(!P||hit!==P.st)){if(skLid(doc,hit)!==doc.cur)doc.cur=skLid(doc,hit);if(skIsFill(hit)){const conv=skFillToShapes(hit);if(!conv){flash('This fill has a hole in it, so its points can’t be edited. Edit the lines around it.');return;}hit=conv;}
       SKW.ped={st:hit,p:null,sel:new Set()};if(!skPed()){flash('That line is too short to edit.');return;}SKW.ptLast=Date.now();SKW.ptLastAt=[x,y];drawLive();return;}
     if(P){cur=Object.assign(base0,{vp:'mq',ss:[sx,sy],cs:[sx,sy],add:e.shiftKey});drawLive();return;}
     SKW.ped=null;drawLive();};
@@ -8390,6 +8390,33 @@ const skLagR=()=>{const t=skTool();return SK_SIZES[t]?skLagOf(t)*1.2:0;};
    middle width of it and its neighbours when it's more than 1.5x wider than them */
 function skBlobSmoothW(st){const p=st.p,n=p.length/3;if(n<3)return;const w=[];for(let i=0;i<n;i++)w.push(p[i*3+2]);
   for(let i=0;i<n;i++){const win=[];for(let k=-2;k<=2;k++){const j=i+k;if(j>=0&&j<n)win.push(w[j]);}win.sort((a,b)=>a-b);const med=win[win.length>>1];p[i*3+2]=w[i]>med*1.5?med:w[i];}}
+/* a closed outline ([[x,y],…]) as a filled Pen-path shape with editable points, no stroke */
+function skRingShape(ring,c,lid){let q=ring.slice();if(q.length>1&&q[0][0]===q[q.length-1][0]&&q[0][1]===q[q.length-1][1])q.pop();if(q.length<3)return null;
+  /* simplify, find the sharp corners (a turn of more than ~50°), then fit smooth curves only between corners */
+  let S=skRDPRing(q.concat([q[0]]),.8);if(S.length>1&&S[0][0]===S[S.length-1][0]&&S[0][1]===S[S.length-1][1])S.pop();if(S.length<3)S=q;const n=S.length;
+  const turn=i=>{const a=S[(i-1+n)%n],b=S[i],c2=S[(i+1)%n],ux=b[0]-a[0],uy=b[1]-a[1],vx=c2[0]-b[0],vy=c2[1]-b[1],l1=Math.hypot(ux,uy),l2=Math.hypot(vx,vy);return l1>.01&&l2>.01?(ux*vx+uy*vy)/(l1*l2):1;};
+  const corners=[];for(let i=0;i<n;i++)if(turn(i)<.64)corners.push(i);
+  const start=corners.length?corners[0]:0,R=[];for(let k=0;k<=n;k++)R.push(S[(start+k)%n]);/* closed, starting at a corner */
+  const cset=new Set(corners.map(i=>(i-start+n)%n));
+  /* dense points along it, remembering where each corner lands */
+  const D=[],cut=[0];for(let i=0;i<R.length;i++){if(i){const [px,py]=R[i-1],[x,y]=R[i],L=Math.hypot(x-px,y-py),k=Math.max(1,Math.floor(L/2));for(let j=1;j<k;j++)D.push([px+(x-px)*j/k,py+(y-py)*j/k]);}D.push([R[i][0],R[i][1]]);if(i&&i<R.length-1&&cset.has(i))cut.push(D.length-1);}
+  cut.push(D.length-1);const segs=[];for(let k=0;k<cut.length-1;k++){if(cut[k+1]-cut[k]<1)continue;const part=D.slice(cut[k],cut[k+1]+1);
+    if(part.length<3){segs.push({a:cut[k],b:cut[k+1],c1:part[0].slice(),c2:part[part.length-1].slice()});continue;}
+    skFitCubics(part,1.5,[]).forEach(sg=>segs.push({a:sg.a+cut[k],b:sg.b+cut[k],c1:sg.c1,c2:sg.c2}));}
+  if(segs.length<2)return null;
+  const mk=(i,inn,out)=>[D[i][0],D[i][1],inn[0],inn[1],out[0],out[1],2,0];const a=[mk(segs[0].a,D[segs[0].a],segs[0].c1)];
+  segs.forEach((sg,k)=>{const nx=segs[k+1];a.push(mk(sg.b,sg.c2,nx?nx.c1:D[sg.b]));});
+  const l=a.pop();a[0][2]=l[2];a[0][3]=l[3];/* the loop closes on the first point */
+  for(const q2 of a){const dx1=q2[0]-q2[2],dy1=q2[1]-q2[3],dx2=q2[4]-q2[0],dy2=q2[5]-q2[1],l1=Math.hypot(dx1,dy1),l2=Math.hypot(dx2,dy2);q2[7]=l1>.01&&l2>.01&&(dx1*dx2+dy1*dy2)/(l1*l2)>.99?0:1;}
+  const out={t:'pen',vp:1,c,pf:c,ns:true,l:lid,sm:0,id:skNewId(),m:Date.now(),p:[]};skVecSet(out,{a,z:true});return out;}
+/* the outline of a filled Pen-path shape, as a polygon (for merging) */
+function skShapePoly(st){if(!(st.vp&&st.pf&&st.p&&st.p.length>=9))return null;const q=[];for(let i=0;i+1<st.p.length;i+=3)q.push([st.p[i],st.p[i+1]]);if(q.length<3)return null;q.push(q[0].slice());return [[q]];}
+/* a plain fill (fill bucket, flatten, older blob shapes) becomes editable Pen-path shapes; a fill with holes can't */
+function skFillToShapes(f){const d=SKW.doc,lib=skPolyLib(),R=(f.r||[]).map(r=>{const q=[];for(let i=0;i+1<r.length;i+=2)q.push([r[i],r[i+1]]);if(q.length)q.push(q[0].slice());return q;}).filter(q=>q.length>=4);if(!R.length)return null;
+  let P=R.length===1?[[R[0]]]:null;if(!P&&lib){try{P=lib.xor(...R.map(r=>[[r]]));}catch(e){}}if(!P||P.some(poly=>poly.length>1))return null;
+  const outs=P.map(poly=>skRingShape(poly[0],f.c,f.l)).filter(Boolean);if(outs.length!==P.length)return null;for(const o of outs){if(f.g)o.g=f.g.slice();}
+  const before=skSnap(),i=d.strokes.indexOf(f);if(i<0)return null;d.strokes.splice(i,1,...outs);SKW.undo.push({type:'snap',before,after:skSnap()});SKW.redo.length=0;skSave();
+  flash('This fill now has points you can edit');return outs[0];}
 function skBlobCommit(st){skBlobSmoothW(st);const d=SKW.doc,lib=skPolyLib();if(!lib){st.t='marker';skAddWithSym(st);flash('The blob brush isn’t available here, so that’s a marker line.');return;}
   const all=[st].concat(skSymCopies(st)),before=skSnap(),c=String(st.c||'').toUpperCase(),lid=st.l,L=d.layers.find(l=>l.id===lid)||{id:lid};
   const ringsOf=f=>(f.r||[]).map(r=>{const q=[];for(let i=0;i+1<r.length;i+=2)q.push([r[i],r[i+1]]);if(q.length&&(q[0][0]!==q[q.length-1][0]||q[0][1]!==q[q.length-1][1]))q.push(q[0].slice());return q;}).filter(q=>q.length>=4);
@@ -8398,12 +8425,14 @@ function skBlobCommit(st){skBlobSmoothW(st);const d=SKW.doc,lib=skPolyLib();if(!
   let made=0;for(const s0 of all){let shape;try{const {groups}=skOutlineGroups(Object.assign({},d,{layers:[Object.assign({},L,{hidden:false})],strokes:[Object.assign({},s0,{t:'pen'})]}));shape=groups.length?groups[0].shapes:null;}catch(e){shape=null;}
     if(!shape||!shape.length)continue;let P=shape.map(poly=>poly.map(r=>{const q=r.map(v=>[v[0],v[1]]);if(q.length&&(q[0][0]!==q[q.length-1][0]||q[0][1]!==q[q.length-1][1]))q.push(q[0].slice());return q;}));
     const B=bb(P),hit=[];
-    for(const f of d.strokes){if(!skIsFill(f)||skLid(d,f)!==lid||String(f.c||'').toUpperCase()!==c||f.lk||f.hid)continue;const FP=polyOfFill(f);if(!FP)continue;const b2=bb(FP);if(b2[0]>B[2]||b2[2]<B[0]||b2[1]>B[3]||b2[3]<B[1])continue;
+    for(const f of d.strokes){const isF=skIsFill(f),isS=!isF&&f.vp&&f.pf&&f.ns;if(!(isF||isS)||skLid(d,f)!==lid||String((isF?f.c:f.pf)||'').toUpperCase()!==c||f.lk||f.hid)continue;const FP=isF?polyOfFill(f):skShapePoly(f);if(!FP)continue;const b2=bb(FP);if(b2[0]>B[2]||b2[2]<B[0]||b2[1]>B[3]||b2[3]<B[1])continue;
       let inter=[];try{inter=lib.intersection(P,FP);}catch(e){}if(inter&&inter.length){hit.push(f);try{P=lib.union(P,FP);}catch(e){}}}
-    const rs=[];for(const poly of P)for(const r of poly){const q=skRDPRing(r,.15);if(q.length<3)continue;const o=[];for(const [x,y] of q)o.push(Math.round(x*10)/10,Math.round(y*10)/10);if(o.length>=6)rs.push(o);}
-    if(!rs.length)continue;const fill={t:'fill',c:s0.c,p:[],r:rs,l:lid,id:skNewId(),m:Date.now()};
+    const outs=[];for(const poly of P){if(poly.length===1){const sh=skRingShape(poly[0],s0.c,lid);if(sh){outs.push(sh);continue;}}
+      const rs=[];for(const r of poly){const q=skRDPRing(r,.15);if(q.length<3)continue;const o=[];for(const [x,y] of q)o.push(Math.round(x*10)/10,Math.round(y*10)/10);if(o.length>=6)rs.push(o);}
+      if(rs.length)outs.push({t:'fill',c:s0.c,p:[],r:rs,l:lid,id:skNewId(),m:Date.now()});}
+    if(!outs.length)continue;
     let at=d.strokes.length;if(hit.length){const set=new Set(hit);at=d.strokes.findIndex(x=>set.has(x));d.strokes=d.strokes.filter(x=>!set.has(x));at=Math.min(at,d.strokes.length);}
-    d.strokes.splice(at,0,fill);made++;}
+    d.strokes.splice(at,0,...outs);made++;}
   if(!made)return;SKW.lastStroke=null;SKW.undo.push({type:'snap',before,after:skSnap()});SKW.redo.length=0;skSave();}
 function skAddWithSym(st){const d=SKW.doc,cs=skSymCopies(st);d.strokes.push(st,...cs);SKW.lastStroke=st;SKW.undo.push(cs.length?{type:'adds',sts:[st,...cs]}:{type:'add',st});SKW.redo.length=0;skSave();}
 /* ---------- Shape tool (U): rectangle, ellipse, line, polygon, star, made as Pen paths ---------- */
