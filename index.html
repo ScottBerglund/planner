@@ -3160,7 +3160,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261128155849',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261128222345',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -7765,7 +7765,7 @@ function skWidth(e){const base=skBaseW();
   if((skDrawTool()==='pen'||skDrawTool()==='blob')&&e.pointerType==='pen'){let w=base;
     if(S.skPress!==false){const p=Math.max(0,Math.min(1,e.pressure||.5));/* 0%: gentle (0.6–1.4x), 100%: hairline to 3x; normal pressure stays near the set size */const a=skPressAmt(),lo=.6-.55*a,hi=1.4+1.6*a;w=base*(lo+(hi-lo)*Math.pow(p,1.3));}
     /* a normal writing angle (up to ~30° from upright) changes nothing; past that the line widens, up to ~7x at full strength */
-    if(S.skTilt!==false){const l=Math.max(0,(skLean(e)-.33)/.67);if(l>0)w*=1+skTiltAmt()*12*Math.pow(l,1.4);}
+    if(S.skTilt!==false&&skDrawTool()==='pen'){const l=Math.max(0,(skLean(e)-.33)/.67);if(l>0)w*=1+skTiltAmt()*12*Math.pow(l,1.4);}
     return Math.max(.3,Math.round(w*10)/10);}
   return base;}
 /* the editor: a fixed page fitted to the screen, or an infinite canvas you pan and zoom */
@@ -8117,7 +8117,7 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
       let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of T){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1]);}
       erasePart([x0,y0],[x1,y1],true,path);}drawLive();if(c.before&&(c.before.strokes.length!==doc.strokes.length||c.before.strokes.some((st,i)=>st!==doc.strokes[i]))){SKW.undo.push({type:'snap',before:c.before,after:skSnap()});SKW.redo.length=0;skSave();}}
     else if(c.erase){if(c.removed.length){SKW.undo.push({type:'del',items:c.removed});SKW.redo.length=0;skSave();}}
-    else{if(c.lagP){const p=c.st.p,n=p.length,lx=p[n-3],ly=p[n-2],L=Math.hypot(c.lagP[0]-lx,c.lagP[1]-ly),k=Math.ceil(L/(2/V.z));for(let j=1;j<=k;j++)p.push(Math.round((lx+(c.lagP[0]-lx)*j/k)*10)/10,Math.round((ly+(c.lagP[1]-ly)*j/k)*10)/10,c.lagP[2]);}
+    else{if(c.lagP){const p=c.st.p,n=p.length,lx=p[n-3],ly=p[n-2],L=Math.hypot(c.lagP[0]-lx,c.lagP[1]-ly),k=Math.ceil(L/(2/V.z));const ws=[];for(let j=Math.max(0,n-15);j<n;j+=3)ws.push(p[j+2]);ws.sort((a,b)=>a-b);const lw=ws[ws.length>>1]||p[n-1];for(let j=1;j<=k;j++)p.push(Math.round((lx+(c.lagP[0]-lx)*j/k)*10)/10,Math.round((ly+(c.lagP[1]-ly)*j/k)*10)/10,lw);}
       SKLIVE.delete(c.st);if(c.st.t==='sfill')skShapeFillCommit(c.st);else if(c.blob)skBlobCommit(c.st);else skAddWithSym(c.st);paintTo(base,doc.strokes);drawLive();}
     if(S.inkRender){S.inkRender=false;render();}else skBarSync();};
   live.addEventListener('pointerup',end);
@@ -8386,7 +8386,11 @@ const SK_LAGDEF={blob:40};
 const skLagOf=t=>{const v=S.skLag&&S.skLag[t];return v==null?(SK_LAGDEF[t]||0):v;};
 const skLagR=()=>{const t=skTool();return SK_SIZES[t]?skLagOf(t)*1.2:0;};
 /* blob brush: the painted stroke becomes a filled shape, merged with every fill of the same colour on the layer that it touches */
-function skBlobCommit(st){const d=SKW.doc,lib=skPolyLib();if(!lib){st.t='marker';skAddWithSym(st);flash('The blob brush isn’t available here, so that’s a marker line.');return;}
+/* one-off width spikes (a glitchy pressure or tilt reading) would become round blobs in a filled shape: take each point's width as the
+   middle width of it and its neighbours when it's more than 1.5x wider than them */
+function skBlobSmoothW(st){const p=st.p,n=p.length/3;if(n<3)return;const w=[];for(let i=0;i<n;i++)w.push(p[i*3+2]);
+  for(let i=0;i<n;i++){const win=[];for(let k=-2;k<=2;k++){const j=i+k;if(j>=0&&j<n)win.push(w[j]);}win.sort((a,b)=>a-b);const med=win[win.length>>1];p[i*3+2]=w[i]>med*1.5?med:w[i];}}
+function skBlobCommit(st){skBlobSmoothW(st);const d=SKW.doc,lib=skPolyLib();if(!lib){st.t='marker';skAddWithSym(st);flash('The blob brush isn’t available here, so that’s a marker line.');return;}
   const all=[st].concat(skSymCopies(st)),before=skSnap(),c=String(st.c||'').toUpperCase(),lid=st.l,L=d.layers.find(l=>l.id===lid)||{id:lid};
   const ringsOf=f=>(f.r||[]).map(r=>{const q=[];for(let i=0;i+1<r.length;i+=2)q.push([r[i],r[i+1]]);if(q.length&&(q[0][0]!==q[q.length-1][0]||q[0][1]!==q[q.length-1][1]))q.push(q[0].slice());return q;}).filter(q=>q.length>=4);
   const polyOfFill=f=>{const R=ringsOf(f);if(!R.length)return null;try{return R.length===1?[[R[0]]]:lib.xor(...R.map(r=>[[r]]));}catch(e){return null;}};
