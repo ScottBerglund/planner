@@ -1654,6 +1654,12 @@ body:has(.sbplayer) .toast{z-index:10060;bottom:110px}
 .sktimerchips .chip{border:1px solid var(--rule,#ccc);background:var(--sheet,#fff);color:inherit;border-radius:999px;padding:5px 10px;font:600 .8rem/1 system-ui,sans-serif;cursor:pointer}
 .sktpz{font-size:.7rem;letter-spacing:-1px}
 .skpalmenu{padding:2px 0 6px}.skpalmenu .skrow{width:100%}
+/* brush size button: a ring with the brush dot and the size, so it can't be mistaken for the colour swatch */
+.skszico{display:flex;align-items:center;gap:4px}
+.skszring{width:24px;height:24px;box-sizing:border-box;border-radius:50%;border:1.5px dashed color-mix(in srgb,var(--ink,#222) 45%,transparent);display:grid;place-items:center}
+.skszring .skdot{background:var(--ink,#222)!important}
+.skszn{font:700 .7rem/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;min-width:1.4em;text-align:left;opacity:.8}
+.skpb.skszdrag{cursor:ew-resize;background:color-mix(in srgb,var(--accent,#3b6fd8) 12%,transparent)}
 
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
@@ -3182,7 +3188,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261129154243',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261129154554',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -7130,7 +7136,7 @@ const skW2t=(w,t)=>{const [a,b]=SK_WR[t||skDrawTool()];return Math.log(w/a)/Math
 /* smoothing: 0 = your raw line … 10 = very smooth; saved with each stroke */
 const skSmoothLv=()=>S.skSmooth==null?4:S.skSmooth;
 /* show the brush size live in the toolbar without redrawing everything */
-function skSizeSync(){const w=skBaseW(),dt=skDrawTool(),d=Math.min(22,Math.max(4,w*(dt==='pen'?2:0.8)));document.querySelectorAll('.skszpad').forEach(p=>p._show&&p._show());document.querySelectorAll('#app .skpb .skdot').forEach(el=>{el.style.width=el.style.height=d+'px';});
+function skSizeSync(){const w=skBaseW(),dt=skDrawTool(),d=Math.min(13,Math.max(3,w*(dt==='pen'?2:0.8)));document.querySelectorAll('#app .skpb .skszn').forEach(el=>{el.textContent=String(Math.round(w));});document.querySelectorAll('.skszpad').forEach(p=>p._show&&p._show());document.querySelectorAll('#app .skpb .skdot').forEach(el=>{el.style.width=el.style.height=d+'px';});
   document.querySelectorAll('#app .skszv').forEach(el=>{el.textContent=(w<10?w.toFixed(1):Math.round(w))+' px';});const sl=document.querySelector('#app .skszr');if(sl&&document.activeElement!==sl)sl.value=String(Math.round(skW2t(w)*1000));
   const th=document.querySelector('#app .skstrip i');if(th)th.style.bottom=(skW2t(w)*100)+'%';}
 const skColor=()=>S.skColor||(skTool()==='hl'?'#FFC107':'#23374A');
@@ -9909,6 +9915,16 @@ function skPopPlace(){
     {const sc=(p.offsetWidth?r.width/p.offsetWidth:1)||1;dx/=sc;dy/=sc;}
     if(dx||dy)p.style.transform=`translate(${Math.round(dx)}px,${Math.round(dy)}px)`;});
 }
+/* drag across the size button to change the brush size without opening anything */
+function skSizeDragOn(el,t){const b=el&&(el.matches&&el.matches('button')?el:el.querySelector('button'));if(!b||!SK_WR[t])return el;let st=null,moved=false;
+  b.style.touchAction='none';
+  b.addEventListener('pointerdown',e=>{if(e.button>0)return;st={x:e.clientX,y:e.clientY,w:skBaseW(t),id:e.pointerId};moved=false;});
+  b.addEventListener('pointermove',e=>{if(!st||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(!moved&&Math.hypot(dx,dy)<5)return;
+    if(!moved){moved=true;try{b.setPointerCapture(e.pointerId);}catch(_){}b.classList.add('skszdrag');}
+    skSetW(st.w*Math.exp((dx-dy)/90),t);skSizeSync();b.title='Size: '+skBaseW(t)+' px';});
+  const end=e=>{if(!st)return;st=null;b.classList.remove('skszdrag');if(moved){saveUI();try{skPrefsKeep();}catch(_){}}};
+  b.addEventListener('pointerup',end);b.addEventListener('pointercancel',end);
+  b.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopImmediatePropagation();moved=false;}},true);return el;}
 function skPopBtn(key,label,content,o){o=o||{};const open=S.skPop===key;
   if(open)skPopPlace();
   return h('div',{class:'skpk'+(o.cls?' '+o.cls:'')},
@@ -10163,7 +10179,7 @@ function skSizeItems0(){const t=skTool(),dt=skDrawTool(),doc=SKW.doc;return [skS
             h('input',{type:'range',min:'0',max:'100',step:'5',value:String(v),'aria-label':'Tilt strength',oninput:e=>{S.skTiltAmt=+e.target.value/100;lab.textContent=e.target.value+'%';},onchange:()=>saveUI()}),lab);})():null]);})());}
 function skToolbar(){try{skSelColorSync();}catch(e){}const fl=!!S.skFloat,t=skTool(),doc=SKW.doc,dt=skDrawTool(),nd=!SK_SIZES[t]&&t!=='vpen'&&t!=='shape',nc=nd&&t!=='fill'&&t!=='sfill'&&!skSelTool()&&t!=='pt'&&t!=='pick'&&!skSel().length;
   const tools=SK_TOOLS,cur=tools.find(([k])=>k===t)||tools[0];
-  const dot=(w,tool)=>{const d=Math.min(22,Math.max(4,w*(tool==='pen'?2:0.8)));return h('i',{class:'skdot',style:`width:${d}px;height:${d}px`});};
+  const dot=(w,tool)=>{const d=Math.min(13,Math.max(3,w*(tool==='pen'?2:0.8)));return h('span',{class:'skszico'},h('span',{class:'skszring'},h('i',{class:'skdot',style:`width:${d}px;height:${d}px`})),h('b',{class:'skszn'},String(Math.round(w))));};
   const pos=S.skBarPos||{x:16,y:64},vert=fl&&!!S.skVert;
   if(fl)requestAnimationFrame(()=>{const b=document.querySelector('#app .skbar.float,#app .skmini');if(!b)return;const x=Math.max(4,Math.min(innerWidth-b.getBoundingClientRect().width-4,pos.x)),y=Math.max(4,Math.min(innerHeight-b.getBoundingClientRect().height-4,pos.y));b.style.left=x+'px';b.style.top=y+'px';});
   /* collapsed: a small circle showing the current tool in the current colour; drag it anywhere, tap to open the toolbar there */
@@ -10181,13 +10197,13 @@ function skToolbar(){try{skSelColorSync();}catch(e){}const fl=!!S.skFloat,t=skTo
         h('label',{class:'sklop'},'Radial copies',h('input',{type:'range',min:'2',max:'16',step:'1',value:String(S.skSymN||6),'aria-label':'Radial copies',oninput:e=>{S.skSymN=+e.target.value;e.target.nextSibling.textContent=e.target.value;SKW.drawLive&&SKW.drawLive();},onchange:()=>saveUI()}),h('span',null,String(S.skSymN||6))),
         h('button',{class:'skrow',onclick:()=>{SKW.doc.symc=null;skSave();S.skPop=null;render();}},skIcoL('centre'),SKW.doc.inf?'Centre on the screen':'Centre on the page'),
         h('div',{class:'skszhint'},'Drag the purple dot on the canvas to move the centre')])}):null,
-      t==='eraser'?skPopBtn('size','Eraser: '+(skErasePart()?'part of a line, '+skBaseW('eraser')+' px':'whole lines'),dot(skErasePart()?skBaseW('eraser')/3:6,'marker'),{popCls:'list skszpop',items:()=>{const w=skBaseW('eraser');
+      t==='eraser'?skSizeDragOn(skPopBtn('size','Eraser: '+(skErasePart()?'part of a line, '+skBaseW('eraser')+' px':'whole lines'),dot(skErasePart()?skBaseW('eraser')/3:6,'marker'),{popCls:'list skszpop',items:()=>{const w=skBaseW('eraser');
         return [h('button',{class:'skrow','aria-pressed':String(!skErasePart()),onclick:skPick(()=>{S.skEraseMode='line';})},skIcoL('eraser'),'Erase whole lines'),
           h('button',{class:'skrow','aria-pressed':String(skErasePart()),onclick:skPick(()=>{S.skEraseMode='part';})},skIcoL('eraserpart'),'Erase just where you rub'),
           skErasePart()?h('div',{class:'skszrow'},h('input',{type:'range',class:'skszr',min:'0',max:'1000',step:'1',value:String(Math.round(skW2t(w,'eraser')*1000)),'aria-label':'Eraser size',
             oninput:e=>{skSetW(skT2w(+e.target.value/1000,'eraser'),'eraser');const v=document.querySelector('#app .skszv');if(v)v.textContent=Math.round(skBaseW('eraser'))+' px';},onchange:()=>saveUI()}),h('span',{class:'skszv'},Math.round(w)+' px')):null,
-          h('div',{class:'skszhint'},'Shift+E switches modes · [ and ] change the eraser size')];}}):
-      (S.skPenFloat?skPanelTgl:skPopBtn)('size','Size: '+skBaseW(dt)+' px',dot(skBaseW(dt),dt),{cls:nd?'skoff':'',popCls:'list skszpop',items:skSizeItems}),
+          h('div',{class:'skszhint'},'Shift+E switches modes · [ and ] change the eraser size')];}}),'eraser'):
+      skSizeDragOn((S.skPenFloat?skPanelTgl:skPopBtn)('size','Size: '+skBaseW(dt)+' px · drag left/right to change',dot(skBaseW(dt),dt),{cls:nd?'skoff':'',popCls:'list skszpop',items:skSizeItems}),dt),
       (S.skColFloat?skPanelTgl:skPopBtn)('color','Colour',skPenCtx()?(()=>{const cs=skPenCols(),fo=skPenSel().length?skPenSel().some(skHasPFill):!!S.skPenFillOn;return h('span',{class:'skpenb'},h('i',{class:'skpcs fill'+(fo?'':' none'),style:`--c:${cs.fill}`}),h('i',{class:'skpcs stroke',style:`--c:${cs.stroke}`}));})():h('i',{class:'skcol cur'+(skColor().toUpperCase()==='#FFFFFF'?' white':''),style:`--c:${skColor()}`}),{cls:nc?'skoff':'',popCls:'grid skcolpop',
         items:skColorItems})),
     S.skPFFloat?ib('pf_unite','Pathfinder panel is floating — tap to close it',()=>{S.skPFFloat=null;saveUI();render();},{pressed:true}):skPopBtn('pathbar','Pathfinder (select two or more items)',skIcoL('pf_unite'),{popCls:'list skpfpop',items:()=>[h('div',{class:'skgh'},'Pathfinder'),skSel().length>1?null:h('div',{class:'skszhint'},'Select two or more shapes or lines.'),skPFRow(),skPFFloatBtn()]}),
