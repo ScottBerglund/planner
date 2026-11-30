@@ -1667,6 +1667,15 @@ body:has(.sbplayer) .toast{z-index:10060;bottom:110px}
 .skszprev.er{background:rgba(255,255,255,.55)}
 .skszprev b{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;font:700 .75rem/1 system-ui,sans-serif;background:var(--ink,#222);color:var(--sheet,#fff);padding:4px 7px;border-radius:6px}
 
+.skplt{margin-left:auto;opacity:.5;font-size:.8em}.skrow .skplt{padding-left:10px}
+.skplbox{display:flex;flex-direction:column;margin:0 0 4px 14px;padding-left:8px;border-left:2px solid var(--rule,#ddd)}
+.skpllist{display:flex;flex-direction:column;margin:0 0 4px 14px;max-height:260px;overflow:auto}
+.skplrow{display:flex;align-items:center}.skplrow>.skrow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.skplx{flex:none;width:30px;height:30px;border:1px solid var(--rule,#ccc);border-radius:8px;background:var(--sheet,#fff);color:var(--ink);font:700 1rem/1 system-ui,sans-serif;cursor:pointer;margin-left:4px}
+.skplx:hover{background:color-mix(in srgb,var(--ink) 8%,var(--sheet,#fff))}
+.skplnew{opacity:.8}.skpllist .skbooknew{display:flex;gap:6px;align-items:center;padding:4px 6px;flex-wrap:wrap}
+.skplmove{position:relative;padding-top:6px}.skplmove .skplbox{margin-left:0}.skplclose{position:absolute;right:4px;top:2px}.skplclose svg{width:16px;height:16px}
+
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
 .intfst{font-weight:900;font-size:clamp(1.6rem,4vw,2.6rem);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
@@ -3194,7 +3203,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261129222034',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261129223244',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -9258,7 +9267,7 @@ let SKDURSEL=null;
 function skSecs(key,list,grid){const fold=S.skSecFold||(S.skSecFold={}),out=[];let body=null;
   for(const el of list.flat(Infinity)){if(el==null||el===false)continue;
     if(el.classList&&el.classList.contains('sksecend')){body=null;continue;}
-    if(el.classList&&el.classList.contains('skgh')){const id=key+':'+el.textContent.replace(/[·(].*$/,'').trim(),open=fold[id]===true;
+    if(el.classList&&el.classList.contains('skgh')){const id=key+':'+el.textContent.replace(/[·(].*$/,'').trim(),open=fold[id]!==false;
       out.push(h('button',{class:'skgh sksech2'+(grid?' skgrow':''),'aria-expanded':String(open),onclick:e=>{e.stopPropagation();fold[id]=!open;saveUI();render();}},h('span',{class:'sksecc'},open?'▾':'▸'),el.textContent));
       body=h('div',{class:'sksecb'+(grid?' skgrow sksecgrid':''),hidden:open?null:''});out.push(body);continue;}
     if(body)body.appendChild(el);else out.push(el);}
@@ -9449,6 +9458,31 @@ function skBoardNav(){const B=S.skFromBoard&&skBoardGet(S.skFromBoard);if(!B||!S
     window.aeRun?h('button',{class:'sklb skpalae',title:'Update this panel’s comp in After Effects',onclick:()=>{skSaveNow();skBoardAE(B,SKW.id);}},'AE'):null,
     ib('collapse','Hide the storyboard bar',()=>{S.skBdMini=true;saveUI();render();}));}
 /* ••• menu in a drawing: which storyboards it's in */
+/* Move / Add to: one row that opens Sketchbook ▸ and Storyboard ▸; each opens its own list (used in the editor's ⋯ and on gallery cards) */
+function skPlaceRows(id,opts){const d=S.sketches&&S.sketches.get(id);if(!d)return null;opts=opts||{};const P=S.skPlace&&S.skPlace.id===id?S.skPlace:null,open=opts.always||!!P,sub=P&&P.sub;
+  const set=v=>{S.skPlace=v;render();},books=skBookList().slice().sort((a,b)=>(b.def?1:0)-(a.def?1:0)),mine=skBooksOf(id,d,skBookCtx()),boards=skBoards();
+  const tw=o=>h('span',{class:'sksecc'},o?'▾':'▸'),out=[];
+  if(!opts.always)out.push(h('button',{class:'skrow','aria-expanded':String(open),onclick:e=>{e.stopPropagation();set(open?null:{id,sub:null});}},skIcoL('fmover'),'Move / Add to…',h('span',{class:'skplt'},tw(open))));
+  if(!open)return out;
+  const inner=[];
+  inner.push(h('button',{class:'skrow skplsub','aria-expanded':String(sub==='book'),onclick:e=>{e.stopPropagation();set({id,sub:sub==='book'?null:'book'});}},skIcoL('newbook'),'Sketchbook',h('span',{class:'skplt'},tw(sub==='book'))));
+  if(sub==='book'){const L=h('div',{class:'skpllist'},books.map(b=>{const on=mine.has(b.id),only=on&&mine.size===1;
+      return h('div',{class:'skplrow'},
+        h('button',{class:'skrow',disabled:only,title:only?'It’s already here':'Move it here',onclick:e=>{e.stopPropagation();S.skPlace=null;skMoveTo(id,b.id);render();}},h('span',{class:'skchk'},on?'✓':''),b.name+(b.def?' (default)':'')),
+        on?(mine.size>1?h('button',{class:'skplx',title:'Take it out of “'+b.name+'” (it stays in the others)','aria-label':'Take it out of '+b.name,onclick:e=>{e.stopPropagation();skSetBooks(id,[...mine].filter(x=>x!==b.id));S.skPlace={id,sub:'book'};flash('Taken out of “'+b.name+'”');render();}},'−'):null)
+          :h('button',{class:'skplx',title:'Keep it where it is and show it in “'+b.name+'” too','aria-label':'Also show it in '+b.name,onclick:e=>{e.stopPropagation();skSetBooks(id,[...mine,b.id]);S.skPlace={id,sub:'book'};flash('Also in “'+b.name+'” now');render();}},'+'));}),
+      S.skBookNew?skBookNameInput(id):h('button',{class:'skrow skplnew',onclick:e=>{e.stopPropagation();S.skBookNew=true;render();}},skIcoL('plus'),'New sketchbook'));inner.push(L);}
+  inner.push(h('button',{class:'skrow skplsub','aria-expanded':String(sub==='board'),onclick:e=>{e.stopPropagation();set({id,sub:sub==='board'?null:'board'});}},skIcoL('fstrip'),'Storyboard',h('span',{class:'skplt'},tw(sub==='board'))));
+  if(sub==='board'){const L=h('div',{class:'skpllist'},
+      boards.map(B=>{const i=(B.panels||[]).findIndex(p=>p&&p.sk===id),on=i>=0;
+        return h('button',{class:'skrow','aria-pressed':String(on),title:on?'Take it off this storyboard':'Add it to this storyboard as a panel',onclick:e=>{e.stopPropagation();skBoardToggle(B,id);flash(on?'Taken off “'+B.name+'”':'Added to “'+B.name+'”');}},h('span',{class:'skchk'},on?'✓':''),B.name+(on?' · panel '+(i+1):''));}),
+      S.skPlBoardNew?(()=>{const inp=h('input',{class:'skbookname','data-keep':'1',placeholder:'Storyboard name',maxlength:'40','aria-label':'New storyboard name'});
+          const ok=()=>{const v=inp.value.trim();if(!v)return;const B=skBoardNorm({id:'sb'+skNewId(),name:v,pw:d.inf?1920:d.w||1920,ph:d.inf?1080:d.h||1080,dur:2,fps:12,rows:2,cols:3,pages:1,header:false,panels:[]});S.skBoards=skBoards().concat([B]);S.skPlBoardNew=false;skBoardToggle(B,id);flash('Added to new storyboard “'+v+'”');};
+          inp.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')ok();if(e.key==='Escape'){S.skPlBoardNew=false;render();}});setTimeout(()=>inp.focus(),30);
+          return h('span',{class:'skbooknew'},inp,h('button',{class:'btn sm',onclick:e=>{e.stopPropagation();ok();}},'Create'),h('button',{class:'tlink',onclick:e=>{e.stopPropagation();S.skPlBoardNew=false;render();}},'Cancel'));})()
+        :h('button',{class:'skrow skplnew',onclick:e=>{e.stopPropagation();S.skPlBoardNew=true;render();}},skIcoL('plus'),'New storyboard'),
+      SKW&&SKW.id===id&&skCropDiffers()?h('button',{class:'skrow','aria-pressed':String(!!S.skCropShow),title:'Shade the parts of this drawing the storyboard panel crops off',onclick:e=>{e.stopPropagation();S.skCropShow=!S.skCropShow;saveUI();render();try{SKW&&SKW.repaint&&SKW.repaint();}catch(_){}}},h('span',{class:'skchk'},S.skCropShow?'✓':''),'Show storyboard crop'):null);inner.push(L);}
+  out.push(h('div',{class:'skplbox'},inner));return out;}
 function skBoardRows(){const L=skBoards();if(!SKW)return null;return [h('div',{class:'skgh'},'Storyboards'),...L.map(B=>{const on=(B.panels||[]).some(p=>p.sk===SKW.id);
     return h('button',{class:'skrow','aria-pressed':String(on),onclick:()=>skBoardToggle(B,SKW.id)},h('span',{class:'skchk'},on?'✓':''),B.name+(on?' · panel '+((B.panels.findIndex(p=>p&&p.sk===SKW.id))+1):''));}),
   L.length?null:h('span',{class:'skpale',style:'padding:2px 8px'},'No storyboards yet. Make one in the gallery.'),
@@ -10248,6 +10282,7 @@ function skToolbar(){try{skSelColorSync();}catch(e){}const fl=!!S.skFloat,t=skTo
           h('form',{class:'sktimerc',onsubmit:e=>{e.preventDefault();const inp=e.currentTarget.querySelector('input'),sec=skTimerParse(inp.value);if(!(sec>0)){flash('Type a time like 3, 2:30 or 45s');return;}if(sec>6*3600){flash('Six hours at most');return;}S.skTimerPick=false;skTimerStart(sec);}},
             h('input',{id:'sk-timer-in',type:'text',inputmode:'text',placeholder:'Your time: 3, 2:30, 45s','aria-label':'Custom time',autocomplete:'off',onkeydown:e=>e.stopPropagation()}),h('button',{class:'chip',type:'submit'},'Start'))):null,
         h('button',{class:'skrow',onclick:()=>{S.skPop=null;S.skNameEdit='open';render();}},skIcoL('rename'),'Rename'),
+        SKW&&SKW.id?skPlaceRows(SKW.id):null,
         skHasFrames(doc)?null:h('button',{class:'skrow',title:'Turn this sketch into frames for rough animation',onclick:()=>{S.skPop=null;skFramesOn();flash('Frames on: add frames from the strip at the bottom left');}},skIcoL('frames'),'Animation frames'),
         h('button',{class:'skrow','aria-expanded':String(!!S.skSizeEdit),onclick:()=>{S.skSizeEdit=!S.skSizeEdit;render();}},skIcoL('canvas'),doc.inf?'Canvas size: Infinite':'Canvas size: '+doc.w+' × '+doc.h),
         S.skSizeEdit?(doc.inf?[doc.page?h('button',{class:'skrow',onclick:()=>skMakeFixed(doc.page.w,doc.page.h,true)},skIcoL('canvas'),'Back to '+doc.page.w+' × '+doc.page.h):null,
@@ -10257,7 +10292,6 @@ function skToolbar(){try{skSelColorSync();}catch(e){}const fl=!!S.skFloat,t=skTo
         doc.inf?null:h('button',{class:'skrow','aria-pressed':String(S.skBox!==false),onclick:()=>{S.skBox=S.skBox===false;saveUI();render();}},skIcoL('outline'),'Canvas outline '+(S.skBox!==false?'on':'off')),
         h('button',{class:'skrow',onclick:()=>{doc.bg=doc.bg==='grid'?'dots':doc.bg==='dots'?'blank':'grid';S.skBg=doc.bg;saveUI();skSave();render();}},skIcoL('bg_'+(doc.bg||'blank')),'Background: '+(doc.bg==='grid'?'grid':doc.bg==='dots'?'dots':'blank')),
         skBgColorRow(doc),
-        skBoardRows(),
         h('div',{class:'skgh'},'Interface'),
         h('div',{class:'skuisz'},h('span',null,'Interface size'),h('div',{class:'skuiszb'},SK_UI.map(([v,l])=>h('button',{class:'skpb'+(skUI()===v?' on':''),'aria-pressed':String(skUI()===v),title:l,onclick:()=>skUISet(v)},l[0]==='E'?'XL':l[0])))),
         h('button',{class:'skrow',onclick:skPick(()=>{S.skFloat=!fl;})},skIcoL(fl?'dock':'float'),fl?'Dock the toolbar':'Float the toolbar'),
@@ -10370,14 +10404,10 @@ function sketchView(){const head=h('div',{class:'monthhead'},h('div',{class:'big
         return h('div',{class:'skcardm'},h('button',{class:'tlink skmorebtn','aria-label':'More for '+(d.name||'this drawing'),'aria-expanded':String(open),title:'Cover, move, delete',onclick:()=>{S.skCardMenu=open?null:id;render();}},'⋯'),
           open?h('div',{class:'skpop list skcardpop',role:'menu'},
             ob?mi(isCov?'★ On the cover':'☆ Make cover',()=>{ob.cover=id;skBooksSave();flash('Now on the cover of “'+ob.name+'”');},{disabled:isCov}):null,
-            mi('Move…',()=>{S.skMoveFor=id;S.skDelFor=null;S.skBookNew=false;}),
+            mi('Move / Add to…',()=>{S.skMoveFor=id;S.skDelFor=null;S.skBookNew=false;S.skPlace={id,sub:'book'};}),
             mi('Delete…',()=>{S.skDelFor=id;S.skMoveFor=null;S.skBookNew=false;S.confirm=null;})):null);})()),
     (()=>{const mine=inB(id,d),bk=b=>'▤ '+b.name+(b.def?' (default)':'');
-      if(S.skMoveFor===id)return h('div',{class:'skmove'},
-        h('div',{class:'skmrow'},h('span',null,'Move to'),books.filter(b=>!(mine.size===1&&mine.has(b.id))).map(b=>h('button',{class:'btn sm',onclick:()=>skMoveTo(id,b.id)},bk(b))),
-          S.skBookNew?skBookNameInput(id):h('button',{class:'btn sm',onclick:()=>{S.skBookNew=true;render();}},'+ New sketchbook')),
-        books.some(b=>!mine.has(b.id))?h('div',{class:'skmrow'},h('span',{title:'Keep it where it is and show it in another sketchbook too'},'Also in'),books.filter(b=>!mine.has(b.id)).map(b=>h('button',{class:'btn sm',onclick:()=>{skSetBooks(id,[...mine,b.id]);flash('Also in “'+b.name+'” now');}},'+ '+b.name))):null,
-        ob&&mine.size>1&&mine.has(ob.id)?h('div',{class:'skmrow'},h('button',{class:'btn sm',onclick:()=>{skSetBooks(id,[...mine].filter(x=>x!==ob.id));flash('Taken out of “'+ob.name+'”');}},'Take it out of “'+ob.name+'”'),h('span',{class:'skd'},'It stays in its other sketchbooks')):null);
+      if(S.skMoveFor===id)return h('div',{class:'skmove skplmove'},h('button',{class:'tlink skplclose','aria-label':'Close',onclick:()=>{S.skMoveFor=null;S.skPlace=null;S.skBookNew=false;render();}},skIcoL('x')),skPlaceRows(id,{always:true}));
       if(S.skDelFor===id){const arm=S.confirm==='skdel:'+id;return h('div',{class:'skmove skdelp'},
         h('div',{class:'skmrow'},h('button',{class:'btn sm skdanger'+(arm?' skarm':''),onclick:()=>{const was=arm;skDelete(id);if(was)S.skDelFor=null;}},arm?'Tap again to delete for good':'Delete permanently'),
           h('span',{class:'skd'},arm?'This can’t be undone, and it leaves every sketchbook.':'Removes the drawing everywhere. This can’t be undone.')));}
