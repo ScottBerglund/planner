@@ -3194,7 +3194,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261129221538',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261129222034',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -10082,7 +10082,11 @@ function skTimerParts(v,T){v=Math.max(0,Math.ceil(v));const hh=Math.floor(v/3600
   const col=k=>mono?['var(--ink,#111)','color-mix(in srgb,var(--ink,#111) 62%,transparent)','color-mix(in srgb,var(--ink,#111) 40%,transparent)'][k]:SK_TCOL[(i+k*2)%N][0];
   const P=hh?[[hh,0],[String(mm).padStart(2,'0'),1],[String(ss).padStart(2,'0'),2]]:[[mm,0],[String(ss).padStart(2,'0'),1]];
   return {html:P.map(([t,k])=>'<span style="color:'+col(k)+'">'+t+'</span>').join('<span class="sktcolon">:</span>'),bar:col(P[P.length-1][1])};}
-function skTimerCol(T){if(T.done)return ['#FF3D7F','#fff'];const f=Math.max(0,Math.min(1,skTimerLeft()/Math.max(1,T.dur)));return SK_TCOL[Math.min(SK_TCOL.length-1,Math.floor((1-f)*SK_TCOL.length))];}
+/* colours come from the current look's own palette; the black-and-white looks stay black and white */
+function skTimerCol(T){const R=document.documentElement,c=R.classList,cs=getComputedStyle(R),gv=n=>cs.getPropertyValue(n).trim(),ink=gv('--ink')||'#111111',paper=gv('--paper')||'#FFFFFF';
+  const seq=c.contains('bright')?[0,2,5,1,4]:c.contains('warm')?[7,3,4,1,0]:null;if(!seq)return [ink,paper];
+  const f=Math.max(0,Math.min(1,skTimerLeft()/Math.max(1,T.dur))),k=T.done?seq[seq.length-1]:seq[Math.min(seq.length-1,Math.floor((1-f)*seq.length))];
+  return [gv('--ct'+k)||ink,gv('--ctt'+k)||paper];}
 function skTimerView(){const T=S.skTimer;if(!SKW||!T)return null;const paused=T.left!=null,fl=!!S.skTimerFloat,P=S.skTimerPos,low=!T.done&&skTimerLeft()<=10,[bg,fg]=skTimerCol(T),big=h('b',{class:'sktbig'},T.done?'Time’s up!':skTClock(skTimerLeft()));
   const el=h('div',{class:'sktimer'+(fl?' float':'')+(T.done?' done':'')+(paused?' paused':'')+(low?' low':''),style:`--tbg:${bg};--tfg:${fg};`+(fl&&P?`left:${P.x}px;top:${P.y}px;`:''),title:'Drag to move'},
     big,
