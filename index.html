@@ -1633,20 +1633,19 @@ body:has(.sbplayer) .toast{z-index:10060;bottom:110px}
 .sktladd.on{background:rgba(0,0,0,.08)}
 .sktlhgap{flex:1}
 /* timer: big Red Hat numbers on a colour that walks through the Bright colours as time runs down */
-.sktimer{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:96;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 8px;user-select:none;-webkit-user-select:none;min-width:150px;cursor:grab;touch-action:none;color:var(--ink,#111)}
+.sktimer{position:fixed;left:50%;top:calc(66px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:96;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 14px 8px;border-radius:18px;background:var(--tbg,#7B4DFF);color:var(--tfg,#fff);box-shadow:0 8px 26px rgba(0,0,0,.22);transition:background .6s,color .6s;user-select:none;-webkit-user-select:none;min-width:168px;cursor:grab;touch-action:none}
 .sktimer.float{transform:none;left:auto;right:16px;top:120px}
 .sktimer.float[style*="left:"]{right:auto}
-.sktbig{font-family:var(--f-display,"Red Hat Display",system-ui,sans-serif);font-weight:900;font-size:clamp(2.4rem,7.5vw,3.6rem);line-height:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;font-stretch:112%;text-shadow:0 0 3px var(--sheet,#fff),0 0 3px var(--sheet,#fff),0 0 8px var(--sheet,#fff);transition:transform .2s}
-.sktbig span{transition:color .6s}.sktcolon{color:color-mix(in srgb,var(--ink,#111) 35%,transparent);margin:0 .02em}
-.sktimer.done .sktbig{font-size:clamp(1.6rem,5vw,2.2rem);text-transform:uppercase;color:#FF3D7F}
-.sktbar{width:100%;height:5px;border-radius:3px;background:color-mix(in srgb,var(--ink,#111) 12%,transparent);overflow:hidden}.sktbar i{display:block;height:100%;background:var(--tbar,var(--ink,#111));border-radius:3px;transition:width .25s linear,background .6s}
+.sktbig{font-family:var(--f-display,"Red Hat Display",system-ui,sans-serif);font-weight:900;font-size:clamp(2.2rem,7vw,3.2rem);line-height:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums;font-stretch:112%}
+.sktimer.done .sktbig{font-size:clamp(1.6rem,5vw,2.2rem);text-transform:uppercase}
+.sktbar{width:100%;height:5px;border-radius:3px;background:color-mix(in srgb,var(--tfg,#fff) 28%,transparent);overflow:hidden}.sktbar i{display:block;height:100%;background:var(--tfg,#fff);border-radius:3px;transition:width .25s linear}
 .sktbtns{display:flex;gap:4px}
-.sktb{width:30px;height:30px;border:0;border-radius:9px;background:color-mix(in srgb,var(--sheet,#fff) 80%,transparent);color:var(--ink,#111);display:grid;place-items:center;cursor:pointer;padding:0;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink,#111) 14%,transparent)}
-.sktb:hover{background:color-mix(in srgb,var(--ink,#111) 10%,var(--sheet,#fff))}.sktb svg{width:16px;height:16px}
-.sktimer.paused .sktbig{opacity:.55}
-.sktimer.low .sktbig{animation:sktpulse .9s ease-in-out infinite}.sktimer.done .sktbig{animation:sktpulse 1s ease-in-out infinite}
-@keyframes sktpulse{50%{transform:scale(1.08)}}
-@media (prefers-reduced-motion:reduce){.sktimer.low .sktbig,.sktimer.done .sktbig{animation:none}}
+.sktb{width:32px;height:32px;border:0;border-radius:10px;background:color-mix(in srgb,var(--tfg,#fff) 16%,transparent);color:var(--tfg,#fff);display:grid;place-items:center;cursor:pointer;padding:0}
+.sktb:hover{background:color-mix(in srgb,var(--tfg,#fff) 28%,transparent)}.sktb svg{width:17px;height:17px}
+.sktimer.paused .sktbig{opacity:.6}
+.sktimer.low{animation:sktpulse .9s ease-in-out infinite}.sktimer.done{animation:sktpulse 1s ease-in-out infinite}
+@keyframes sktpulse{50%{box-shadow:0 0 0 8px color-mix(in srgb,var(--tbg,#f55) 35%,transparent),0 8px 26px rgba(0,0,0,.22)}}
+@media (prefers-reduced-motion:reduce){.sktimer.low,.sktimer.done{animation:none}}
 .sktpz{font-size:.7rem;letter-spacing:-1px}
 .sktspent{display:flex;align-items:center;gap:8px;padding:4px 10px 6px;font-size:.8rem;opacity:.75}.sktspent svg{width:16px;height:16px}
 .sktimerchips{padding:2px 10px 8px;display:flex;flex-wrap:wrap;gap:6px}
@@ -3195,7 +3194,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261129220950',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261129221538',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -10066,8 +10065,8 @@ function skTimerStart(sec){S.skTimer={dur:sec,end:Date.now()+sec*1000,left:null,
 function skTimerLeft(){const T=S.skTimer;if(!T)return 0;return T.left!=null?T.left:Math.max(0,(T.end-Date.now())/1000);}
 const skClock=v=>{v=Math.ceil(v);return Math.floor(v/60)+':'+String(v%60).padStart(2,'0');};
 function skTimerBeep(){try{const a=skACtx(),t0=a.currentTime+.02;[0,.28,.56].forEach((d,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=i===2?1046:784;g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.25,t0+d+.02);g.gain.exponentialRampToValueAtTime(.001,t0+d+.25);o.connect(g).connect(a.destination);o.start(t0+d);o.stop(t0+d+.3);});}catch(e){}try{navigator.vibrate&&navigator.vibrate([120,80,120]);}catch(e){}}
-setInterval(()=>{const T=S.skTimer;if(!T||T.done||T.left!=null)return;const v=skTimerLeft(),box=document.querySelector('#app .sktimer'),el=box&&box.querySelector('.sktbig'),pt=skTimerParts(v,T);if(el&&el.innerHTML!==pt.html)el.innerHTML=pt.html;
-  if(box){box.style.setProperty('--tbar',pt.bar);box.classList.toggle('low',v<=10);const bar=box.querySelector('.sktbar i');if(bar)bar.style.width=Math.round((1-v/Math.max(1,T.dur))*1000)/10+'%';}
+setInterval(()=>{const T=S.skTimer;if(!T||T.done||T.left!=null)return;const v=skTimerLeft(),box=document.querySelector('#app .sktimer'),el=box&&box.querySelector('.sktbig');if(el)el.textContent=skTClock(v);
+  if(box){const [bg,fg]=skTimerCol(T);box.style.setProperty('--tbg',bg);box.style.setProperty('--tfg',fg);box.classList.toggle('low',v<=10);const bar=box.querySelector('.sktbar i');if(bar)bar.style.width=Math.round((1-v/Math.max(1,T.dur))*1000)/10+'%';}
   if(v<=0){T.done=true;skTimerBeep();flash('Time’s up!');render();}},250);
 /* "2:30", "3" (minutes), "45s", "1h 5m" -> seconds */
 function skTimerParse(v){v=String(v||'').trim().toLowerCase();if(!v)return 0;let m;
@@ -10075,16 +10074,17 @@ function skTimerParse(v){v=String(v||'').trim().toLowerCase();if(!v)return 0;let
   let t=0,hit=false;v.replace(/(\d+(?:\.\d+)?)\s*(h|hr|hrs|hours?|m|min|mins|minutes?|s|sec|secs|seconds?)\b/g,(_,n,u)=>{hit=true;t+=(+n)*(u[0]==='h'?3600:u[0]==='m'?60:1);return '';});
   if(hit)return Math.round(t);if(/^\d+(\.\d+)?$/.test(v))return Math.round(parseFloat(v)*60);return 0;}
 /* the timer's colour walks through the Bright colours as time runs down; the last ten seconds pulse */
-const SK_TCOL=[['#7B4DFF','#fff'],['#2F7DFF','#fff'],['#0FA3B5','#fff'],['#FF7A00','#fff'],['#FF4F5A','#fff'],['#E0368C','#fff']];
+const SK_TCOL=[['#7B4DFF','#fff'],['#2F7DFF','#fff'],['#12B5C9','#fff'],['#F5C400','#1B1D24'],['#FF8A1F','#fff'],['#FF5A5F','#fff']];
 /* the clock as coloured parts: hours, minutes and seconds each get their own colour (shades of the ink in the black-and-white looks) */
+const skTClock=v=>{v=Math.max(0,Math.ceil(v));const hh=Math.floor(v/3600),mm=Math.floor(v%3600/60),ss=String(v%60).padStart(2,'0');return hh?hh+':'+String(mm).padStart(2,'0')+':'+ss:mm+':'+ss;};
 function skTimerParts(v,T){v=Math.max(0,Math.ceil(v));const hh=Math.floor(v/3600),mm=Math.floor(v%3600/60),ss=v%60,mono=!document.documentElement.classList.contains('bright');
   const f=Math.max(0,Math.min(1,v/Math.max(1,T.dur))),i=Math.min(SK_TCOL.length-1,Math.floor((1-f)*SK_TCOL.length)),N=SK_TCOL.length;
   const col=k=>mono?['var(--ink,#111)','color-mix(in srgb,var(--ink,#111) 62%,transparent)','color-mix(in srgb,var(--ink,#111) 40%,transparent)'][k]:SK_TCOL[(i+k*2)%N][0];
   const P=hh?[[hh,0],[String(mm).padStart(2,'0'),1],[String(ss).padStart(2,'0'),2]]:[[mm,0],[String(ss).padStart(2,'0'),1]];
   return {html:P.map(([t,k])=>'<span style="color:'+col(k)+'">'+t+'</span>').join('<span class="sktcolon">:</span>'),bar:col(P[P.length-1][1])};}
 function skTimerCol(T){if(T.done)return ['#FF3D7F','#fff'];const f=Math.max(0,Math.min(1,skTimerLeft()/Math.max(1,T.dur)));return SK_TCOL[Math.min(SK_TCOL.length-1,Math.floor((1-f)*SK_TCOL.length))];}
-function skTimerView(){const T=S.skTimer;if(!SKW||!T)return null;const paused=T.left!=null,fl=!!S.skTimerFloat,P=S.skTimerPos,low=!T.done&&skTimerLeft()<=10,pt=skTimerParts(skTimerLeft(),T),big=h('b',{class:'sktbig'+(T.done?' sktdone':'')},T.done?'Time’s up!':'');if(!T.done)big.innerHTML=pt.html;
-  const el=h('div',{class:'sktimer'+(fl?' float':'')+(T.done?' done':'')+(paused?' paused':'')+(low?' low':''),style:`--tbar:${T.done?'#FF3D7F':pt.bar};`+(fl&&P?`left:${P.x}px;top:${P.y}px;`:''),title:'Drag to move'},
+function skTimerView(){const T=S.skTimer;if(!SKW||!T)return null;const paused=T.left!=null,fl=!!S.skTimerFloat,P=S.skTimerPos,low=!T.done&&skTimerLeft()<=10,[bg,fg]=skTimerCol(T),big=h('b',{class:'sktbig'},T.done?'Time’s up!':skTClock(skTimerLeft()));
+  const el=h('div',{class:'sktimer'+(fl?' float':'')+(T.done?' done':'')+(paused?' paused':'')+(low?' low':''),style:`--tbg:${bg};--tfg:${fg};`+(fl&&P?`left:${P.x}px;top:${P.y}px;`:''),title:'Drag to move'},
     big,
     h('div',{class:'sktbar','aria-hidden':'true'},h('i',{style:'width:'+(T.done?100:Math.round((1-skTimerLeft()/Math.max(1,T.dur))*1000)/10)+'%'})),
     h('div',{class:'sktbtns'},
