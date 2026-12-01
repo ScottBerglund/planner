@@ -1676,6 +1676,40 @@ body:has(.sbplayer) .toast{z-index:10060;bottom:110px}
 .skplnew{opacity:.8}.skpllist .skbooknew{display:flex;gap:6px;align-items:center;padding:4px 6px;flex-wrap:wrap}
 .skplmove{position:relative;padding-top:6px}.skplmove .skplbox{margin-left:0}.skplclose{position:absolute;right:4px;top:2px}.skplclose svg{width:16px;height:16px}
 
+/* palette generator (full screen) */
+.skgen{position:fixed;inset:0;z-index:200;background:var(--paper,#fff);color:var(--ink);display:flex;flex-direction:column;outline:none}
+.skghead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;border-bottom:1px solid var(--rule,#ddd)}
+.skgtitle{font-family:var(--f-display,"Red Hat Display",system-ui,sans-serif);font-weight:900;font-size:1.15rem}
+.skgtabs{display:flex;gap:4px;flex-wrap:wrap}.skgtab{border:0;background:none;color:var(--ink);font:700 .9rem/1 system-ui,sans-serif;padding:8px 12px;border-radius:999px;cursor:pointer;opacity:.65}
+.skgtab.on{background:var(--ink);color:var(--paper,#fff);opacity:1}
+.skgright{margin-left:auto;display:flex;align-items:center;gap:8px}
+.skgn{display:flex;align-items:center;gap:6px;font-weight:700;font-variant-numeric:tabular-nums}
+.skgib{width:34px;height:34px;border:1px solid var(--rule,#ccc);border-radius:10px;background:var(--sheet,#fff);color:var(--ink);display:grid;place-items:center;cursor:pointer;font:700 1.05rem/1 system-ui,sans-serif;padding:0}
+.skgib svg{width:17px;height:17px}.skgib:disabled{opacity:.35;cursor:default}.skgib.on{color:var(--nwov,var(--ink))}
+.skgroll{display:flex;align-items:center;gap:6px;border:0;border-radius:10px;background:var(--ink);color:var(--paper,#fff);font:800 .95rem/1 system-ui,sans-serif;padding:9px 14px;cursor:pointer}.skgroll svg{width:16px;height:16px}
+.skgbody{flex:1;overflow:auto;padding:14px 16px 40px;display:flex;flex-direction:column;gap:16px}
+.skgchips{display:flex;flex-wrap:wrap;gap:6px}
+.skgchip{display:flex;align-items:center;gap:6px;border:1px solid var(--rule,#ccc);background:var(--sheet,#fff);color:var(--ink);border-radius:999px;padding:6px 11px;font:600 .82rem/1 system-ui,sans-serif;cursor:pointer}
+.skgchip.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.skgchip svg{width:15px;height:15px}
+.skgmini{display:flex;border-radius:4px;overflow:hidden}.skgmini i{display:block;width:7px;height:14px}
+.skgsets{display:flex;flex-direction:column;gap:8px;max-height:30vh;overflow:auto;padding-right:4px}.skgsetg .skgh{padding-left:0}
+.skgwheel{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.skgbase{display:flex;align-items:center;gap:8px;font-weight:600}.skgbase input{width:44px;height:36px;border:1px solid var(--rule,#ccc);border-radius:8px;padding:2px;background:none;cursor:pointer}
+.skgimg{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.skgimg img{height:84px;border-radius:8px;border:1px solid var(--rule,#ddd)}
+.skgstrip{display:flex;border-radius:12px;overflow:hidden;min-height:44px;flex:1;min-width:0}
+.skgstrip.big{min-height:min(34vh,260px);border-radius:16px}
+.skgsw{flex:1;min-width:0;border:0;background:var(--c);position:relative;cursor:default;padding:0}
+.skgstrip.big .skgsw{cursor:pointer}
+.skghex{position:absolute;left:8px;bottom:6px;font:700 .72rem/1 ui-monospace,Menlo,monospace;opacity:0;transition:opacity .15s}
+.skgstrip.big .skghex{opacity:.9;font-size:.85rem;left:12px;bottom:12px}.skgstrip:hover .skghex{opacity:.9}
+.skglk{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.85);color:#111;opacity:0;transition:opacity .15s}
+.skglk svg{width:16px;height:16px}.skgsw.locked .skglk,.skgstrip.big .skgsw:hover .skglk{opacity:1}
+@media (hover:none){.skgstrip.big .skglk{opacity:.55}.skgsw.locked .skglk{opacity:1}}
+.skgcur{display:flex;flex-direction:column;gap:8px}.skgcurbar{display:flex;align-items:center;gap:10px}
+.skgsrc{font-size:.82rem;font-weight:600;opacity:.6;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.skgacts{display:flex;gap:6px;margin-left:auto;flex:none}
+.skghist{display:flex;flex-direction:column;gap:8px}.skgrow{display:flex;align-items:center;gap:10px}.skgrow .skgsrc{width:150px;flex:none}
+@media (max-width:640px){.skgrow{flex-wrap:wrap}.skgrow .skgstrip{flex-basis:100%}.skgrow .skgsrc{width:auto;flex:1}.skgright{margin-left:0;width:100%}.skgroll{margin-left:auto}}
+
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
 .intfst{font-weight:900;font-size:clamp(1.6rem,4vw,2.6rem);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
@@ -3207,7 +3241,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261201105547',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261201111131',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -10169,8 +10203,157 @@ function skPalettesView(floating){const P=skPals(),cur=skColor().toUpperCase();
         onclick:e=>{if(e.altKey){pl.colors=pl.colors.filter(x=>x!==c);skPalsSave();render();return;}skUseColor(c);},oncontextmenu:e=>{e.preventDefault();pl.colors=pl.colors.filter(x=>x!==c);skPalsSave();render();}})):h('span',{class:'skpale'},'Empty. + adds the current colour.')));};
   const dockBtn=h('button',{class:'skrow',onclick:()=>{S.skPalFloat=!S.skPalFloat;S.skPalShow=true;S.skPop=null;saveUI();render();}},skIcoL(floating?'dock':'float'),floating?'Dock in the colour menu':'Float the palettes');
   return h('div',{class:'skpals'},floating?null:h('div',{class:'skgh'},'Palettes'),P.map(block),
-    h('div',{class:'skpalbtns'},h('button',{class:'skrow',onclick:()=>skPalNew([cur])},skIcoL('palplus'),'New palette'),
+    h('div',{class:'skpalbtns'},h('button',{class:'skrow',onclick:()=>skPalNew([cur])},skIcoL('palplus'),'New palette'),h('button',{class:'skrow',title:'Open the full-screen palette generator: eras & moods, colour wheel, from an image',onclick:()=>{S.skGenOpen=true;S.skPop=null;render();}},skIcoL('palette'),'Generate…'),
       SKW&&SKW.doc.strokes.length?h('button',{class:'skrow',title:'The colours used in this drawing, most used first',onclick:()=>skPalNew(skDocColors(SKW.doc),(SKW.doc.name||'Drawing')+' colours')},skIcoL('palette'),'From this drawing'):null,dockBtn));}
+/* ---------- Palette generator: a full-screen place to roll, compare, favourite and save palettes (no network, no AI) ---------- */
+/* colour maths in OKLab / OKLCH, so steps look even to the eye */
+const skLin=v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4),skGam=v=>v<=.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-.055;
+function skToLab(hex){const [r,g,b]=skHex(hex).map(skLin),l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+  return [.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s];}
+function skLabRGB([L,a,b]){const l=Math.pow(L+.3963377774*a+.2158037573*b,3),m=Math.pow(L-.1055613458*a-.0638541728*b,3),s=Math.pow(L-.0894841775*a-1.291485548*b,3);
+  return [4.0767416621*l-3.3077115913*m+.2309699292*s,-1.2684380046*l+2.6097574011*m-.3413193965*s,-.0041960863*l-.7034186147*m+1.707614701*s];}
+const skLCH=hex=>{const [L,a,b]=skToLab(hex);return [L,Math.hypot(a,b),(Math.atan2(b,a)*180/Math.PI+360)%360];};
+/* back to hex, pulling chroma in until it fits the screen's colours */
+function skFromLCH(L,C,H){L=Math.max(.05,Math.min(.98,L));C=Math.max(0,C);const hr=H*Math.PI/180;let rgb;
+  for(let i=0;i<24;i++){rgb=skLabRGB([L,C*Math.cos(hr),C*Math.sin(hr)]);if(rgb.every(v=>v>=-.001&&v<=1.001))break;C*=.9;}
+  return '#'+rgb.map(v=>skHex2(Math.max(0,Math.min(1,skGam(Math.max(0,Math.min(1,v)))))*255)).join('').toUpperCase();}
+/* eras, movements, places and moods: a few signature colours each; rolls pick from them and nudge each a little */
+const SK_GEN_SETS=[
+['Eras','Ancient Egypt','#1F4E79 #D4A017 #C1440E #2E8B57 #E5D3B3 #111111'],
+['Eras','Ancient Rome','#A52A2A #D8B26E #2F2F2F #E7DCC8 #556B2F #7B3F00'],
+['Eras','Medieval','#6B1E1E #1F3A5F #C9A227 #2F4F2F #E8DCC0 #4A3B2A'],
+['Eras','Renaissance','#8B2E2E #2E4A7D #C4A35A #556B2F #EAD9B8 #3D2B1F'],
+['Eras','Baroque','#4B0F1F #B8860B #1C1C3A #6E2C00 #E6D3A3 #2E4632'],
+['Eras','Rococo','#F4C2C2 #B5D3E7 #E8E1B0 #C9DFB8 #F1D3A9 #D4AF37'],
+['Eras','Edo Japan','#2E4A62 #C8553D #E9DCC9 #6B8F71 #D9A441 #1B1B1B'],
+['Eras','Regency (early 1800s)','#7A9CB8 #E9E4D4 #9CAF88 #C68E5C #5A3E36 #D9B8A8'],
+['Eras','Victorian (1800s)','#5C1A1B #1E3F2E #4B2E4E #C99A2E #2B2B33 #D8C3A5 #8A5A44'],
+['Eras','Belle Époque (1900s)','#E8D5D0 #A7B8A0 #D9C8A9 #8E9AAF #6B4E3D #C9A66B'],
+['Eras','1910s','#6B6A4E #8A7F70 #A23B2C #D8CFC0 #3E4A3D #B59A6A'],
+['Eras','Roaring ’20s','#111111 #D4AF37 #E8E0D0 #1F4E5F #8C1C13 #C0C0C0'],
+['Eras','1930s','#6F8F72 #E3D7B8 #C76B4A #3F5E78 #F2C14E #8A6E5A'],
+['Eras','1940s','#4B5320 #8B1E1E #1F3B5C #D9C9A3 #C8A24A #6E6E6E'],
+['Eras','’50s diner','#E63946 #A8DADC #F1FAEE #F4A261 #FFB5C2 #1D3557'],
+['Eras','’50s atomic','#E07A2E #2A9D8F #E9C46A #264653 #F4EBD9 #B5523B'],
+['Eras','’60s mod','#FF3EA5 #FF8C00 #00B2CA #FFE135 #111111 #FFFFFF'],
+['Eras','’60s psychedelic','#FF6EC7 #7B2FF7 #FFB000 #00C2A8 #FF4500 #3A0CA3'],
+['Eras','’70s earth','#C99E10 #6B8E23 #CC5500 #5C3A21 #E9D8A6 #A0522D'],
+['Eras','’70s disco','#B8860B #C0C0C0 #8E44AD #E84A8C #1B1B3A #F5D76E'],
+['Eras','’80s neon','#FF2E88 #00F0FF #FFE600 #7A00FF #0B0B1E #39FF14'],
+['Eras','’80s Memphis','#FF6B6B #FFD93D #4ECDC4 #1A1A1A #F7FFF7 #6A4C93'],
+['Eras','’80s Miami','#F7A1C4 #7FDBDA #FDFD96 #B39DDB #FFFFFF #FFB347'],
+['Eras','’90s grunge','#4A4E3A #7B3F3F #3B4A5A #8C7B6B #2B2B2B #A89F91'],
+['Eras','’90s rave','#FF00A0 #00E5FF #CCFF00 #FF6A00 #6A00FF #FFFFFF'],
+['Eras','Y2K','#C0C0D8 #A6E3FF #FF9CE6 #B8F2E6 #7D5FFF #F0F0F0'],
+['Eras','2010s','#F7CAC9 #92A8D1 #F2F2F2 #88B04B #3B3B3B #EFC050'],
+['Art & design','Arts & Crafts','#3E5641 #A36A3B #C9B27C #6B4E71 #E5DCC5 #2C3E50'],
+['Art & design','Impressionist','#A7C7E7 #F2D3A0 #C8A2C8 #9CC69B #F7E7CE #5B7DB1'],
+['Art & design','Art Nouveau','#7E8F5B #C9A66B #A0522D #D8C7A5 #5B6B4E #B57F50 #8C6A93'],
+['Art & design','Art Deco','#0F1B2D #C9A227 #1E5A54 #E9E1CF #7A1F2B #8A8A8A'],
+['Art & design','Bauhaus','#E1251B #1E4FA0 #F5C400 #111111 #F2EFE8'],
+['Art & design','De Stijl','#DD0100 #225095 #FAC901 #000000 #FFFFFF'],
+['Art & design','Swiss poster','#E30613 #111111 #FFFFFF #8C8C8C #D9D9D9'],
+['Art & design','Mid-century modern','#D9822B #3E7C6B #F2D16B #2F3B45 #EFE6D8 #A44A3F'],
+['Art & design','Pop Art','#FF1E56 #FFD400 #00A8E8 #111111 #FFFFFF #FF7F11'],
+['Art & design','Scandinavian','#F4F1EA #D9CBB8 #A3B1A0 #6E7B8B #2E2E2E #C49A6C'],
+['Art & design','Brutalist','#8A8A85 #5A5A57 #C2C0B8 #2B2B2B #E4E2DC #A35C3E'],
+['Art & design','Technicolor','#D7263D #F46036 #2E294E #1B998B #C5D86D #FFD23F'],
+['Art & design','Film noir','#0B0B0B #2E2E2E #6E6E6E #BFBFBF #F2F2F2 #8A0303'],
+['Art & design','Storybook','#F1BB7B #FD6467 #5B1A18 #D67236 #E6A0C4 #7294D4'],
+['Art & design','Vaporwave','#FF71CE #01CDFE #05FFA1 #B967FF #FFFB96'],
+['Art & design','Cyberpunk','#0D0221 #FF2A6D #05D9E8 #D1F7FF #F9C80E #7700A6'],
+['Places & nature','Desert','#C2B280 #D2691E #E9C9A0 #8B5A2B #A0522D #87A96B'],
+['Places & nature','Ocean','#03045E #0077B6 #00B4D8 #90E0EF #CAF0F8 #F1E3C6'],
+['Places & nature','Forest','#1B4332 #2D6A4F #52B788 #95D5B2 #6B4226 #D8E2DC'],
+['Places & nature','Spring','#F9D5E5 #C5E1A5 #FFF3B0 #A0CED9 #FFB7B2 #8BC34A'],
+['Places & nature','Summer','#FF6F59 #FFD23F #3BCEAC #0EAD69 #EE4266 #FFF8E1'],
+['Places & nature','Autumn','#8C2F0F #D2691E #E3A857 #6B4423 #A23E48 #F3E0BE'],
+['Places & nature','Winter','#E8F1F2 #A9C6D9 #5B7C99 #2C3E50 #FFFFFF #B7B7C9'],
+['Places & nature','Tropical','#FF6F59 #FFD23F #3BCEAC #0EAD69 #540D6E #EE4266'],
+['Places & nature','Mediterranean','#1B4F8F #F5F1E6 #E2725B #D4A017 #6C8E5A #2E8BC0'],
+['Places & nature','Moroccan','#C1440E #1F6E8C #E3B23C #6B2737 #F2E2C4 #2D5D4B'],
+['Places & nature','Tokyo night','#0F0F23 #E94560 #533483 #0F3460 #F9ED69 #16C79A'],
+['Places & nature','Sunset','#355070 #6D597A #B56576 #E56B6F #EAAC8B #FFD6A5'],
+['Places & nature','Arctic','#F0F8FF #CFE8F3 #8FB8CA #3D5A6C #DDE3E6 #6C8EA0'],
+['Moods','Pastel','#FFD1DC #C1E1C1 #AEC6CF #FDFD96 #E0BBE4 #FFDAC1'],
+['Moods','Earthy','#8B5E3C #A68A64 #6B705C #CB997E #DDBEA9 #3F4238'],
+['Moods','Moody','#2B2D42 #8D99AE #5C4D7D #7A3B3B #EDF2F4 #1F1F1F'],
+['Moods','Dusty','#B7A6A0 #8E9AAF #CBC0D3 #A3B18A #DEE2FF #6D6875'],
+['Moods','Vibrant','#FF0054 #FFBD00 #00C2FF #7DFF00 #9B5DE5 #FF6B00'],
+['Moods','Calm','#DCEFF0 #A8D0DB #7FA6B2 #F3EDE6 #B5C99A #5E7C8B'],
+['Moods','Warm','#9E2A2B #E09F3E #FFF3B0 #540B0E #E36414 #FCBF49'],
+['Moods','Cool','#0B3954 #087E8B #BFD7EA #5C6D70 #C8E6F5 #3E517A'],
+['Moods','Ink','#111111 #3A3A3A #6B6B6B #A0A0A0 #D6D6D6 #FFFFFF'],
+['Moods','Candy','#FF5D8F #FFB3C6 #9BF6FF #FDFFB6 #CAFFBF #BDB2FF'],
+['Moods','Spooky','#FF7518 #1B1B1B #6A0DAD #8BC34A #F2E8CF #4E342E'],
+['Moods','Holiday','#B3001B #0B6E4F #F4E9CD #D4AF37 #FFFFFF #3E2723']].map(([g,n,c])=>({g,n,c:c.split(' ')}));
+const SK_GEN_RULES=[['analogous','Analogous',[-30,-15,0,15,30,-45,45,60]],['complementary','Complementary',[0,180,0,180,0,180,0,180]],['split','Split complementary',[0,150,210,0,150,210,0,150]],
+  ['triadic','Triadic',[0,120,240,0,120,240,0,120]],['tetradic','Square',[0,90,180,270,0,90,180,270]],['mono','One hue',[0,0,0,0,0,0,0,0]]];
+const skGen=()=>S.skGen||(S.skGen={mode:'set',set:'’70s earth',base:S.skColor||'#E07A2E',rule:'analogous',n:5,cur:null,lock:[],hist:[],img:null});
+const skGenFavs=()=>Array.isArray(S.skPalFavs)?S.skPalFavs:[];
+function skGenFavsSave(){try{localStorage.setItem('skPalFavs',JSON.stringify(skGenFavs()));}catch(e){}try{write(()=>col('settings').doc('skpalfavs').set({favs:skGenFavs(),updated:new Date().toISOString()}));}catch(e){}}
+const skRand=(a,b)=>a+Math.random()*(b-a);
+/* one roll for the current mode; locked colours stay where they are */
+function skGenRoll(){const G=skGen(),n=G.n,keep=(G.cur||[]).map((c,i)=>G.lock[i]?c:null);let fresh=[];
+  if(G.mode==='set'){const set=SK_GEN_SETS.find(s=>s.n===G.set)||SK_GEN_SETS[0],pool=set.c.slice().sort(()=>Math.random()-.5);
+    for(let i=0;i<n;i++){const [L,C,H]=skLCH(pool[i%pool.length]),again=i>=pool.length;
+      fresh.push(skFromLCH(L+skRand(-.06,.06)+(again?skRand(-.15,.15):0),C*skRand(.82,1.15),H+skRand(-9,9)+(again?skRand(-20,20):0)));}}
+  else if(G.mode==='wheel'){const [L0,C0,H0]=skLCH(G.base),R=(SK_GEN_RULES.find(r=>r[0]===G.rule)||SK_GEN_RULES[0])[2],spin=skRand(-8,8),
+      Ls=Array.from({length:n},(_,i)=>.28+(.66*(i+skRand(.1,.9))/n)).sort(()=>Math.random()-.5);
+    for(let i=0;i<n;i++){const C=G.rule==='mono'?C0*skRand(.4,1.1):Math.max(.03,C0*skRand(.6,1.15));fresh.push(i===0?G.base.toUpperCase():skFromLCH(G.rule==='mono'||i%2?Ls[i]:L0+skRand(-.12,.12),C,H0+R[i%R.length]+spin));}
+    /* keep the base where you can see it, the rest light to dark */
+    fresh=[fresh[0]].concat(fresh.slice(1).sort((a,b)=>skLCH(b)[0]-skLCH(a)[0]));}
+  else if(G.mode==='img'){if(!G.px){flash('Pick an image first');return;}fresh=skGenKMeans(G.px,n);}
+  else return;
+  let k=0;const out=keep.length?keep.map(c=>c||fresh[k++]):fresh.slice();while(out.length<n)out.push(fresh[k++]||fresh[0]);out.length=n;
+  if(G.cur&&G.cur.length)G.hist.unshift({c:G.cur.slice(),src:G.src});G.hist=G.hist.slice(0,40);
+  G.cur=out;G.lock=out.map((_,i)=>!!G.lock[i]);G.src=G.mode==='set'?G.set:G.mode==='wheel'?(SK_GEN_RULES.find(r=>r[0]===G.rule)||[0,'Wheel'])[1]+' · '+G.base.toUpperCase():'From image';render();}
+/* the main colours of a picture: k-means in OKLab on a small copy, started from spread-out picks; biggest groups first */
+function skGenKMeans(px,k){const P=px,N=P.length;if(!N)return [];const cent=[P[Math.floor(Math.random()*N)]];
+  while(cent.length<k){const d=P.map(p=>Math.min(...cent.map(c=>(p[0]-c[0])**2+(p[1]-c[1])**2+(p[2]-c[2])**2)));let s=d.reduce((a,b)=>a+b,0)*Math.random(),i=0;for(;i<N-1&&s>d[i];i++)s-=d[i];cent.push(P[i]);}
+  let C=cent.map(c=>c.slice()),cnt=[];
+  for(let it=0;it<12;it++){const sum=C.map(()=>[0,0,0]);cnt=C.map(()=>0);
+    for(const p of P){let bi=0,bd=1e9;for(let j=0;j<C.length;j++){const dd=(p[0]-C[j][0])**2+(p[1]-C[j][1])**2+(p[2]-C[j][2])**2;if(dd<bd){bd=dd;bi=j;}}sum[bi][0]+=p[0];sum[bi][1]+=p[1];sum[bi][2]+=p[2];cnt[bi]++;}
+    C=C.map((c,j)=>cnt[j]?sum[j].map(v=>v/cnt[j]):c);}
+  return C.map((c,j)=>({c,n:cnt[j]})).sort((a,b)=>b.n-a.n).map(({c})=>{const L=c[0],Cc=Math.hypot(c[1],c[2]),H=(Math.atan2(c[2],c[1])*180/Math.PI+360)%360;return skFromLCH(L,Cc,H);});}
+function skGenImage(src){const im=new Image();im.onload=()=>{const W=72,Hh=Math.max(1,Math.round(72*im.height/Math.max(1,im.width))),c=document.createElement('canvas');c.width=W;c.height=Hh;const g=c.getContext('2d');g.drawImage(im,0,0,W,Hh);
+    const D=g.getImageData(0,0,W,Hh).data,px=[];for(let i=0;i<D.length;i+=4){if(D[i+3]<128)continue;px.push(skToLab('#'+skHex2(D[i])+skHex2(D[i+1])+skHex2(D[i+2])));}
+    const G=skGen();G.px=px;G.img=c.toDataURL('image/jpeg',.8);G.mode='img';skGenRoll();};im.onerror=()=>flash('That image couldn’t be read');im.src=src;}
+function skGenPickFile(){const inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>skGenImage(r.result);r.readAsDataURL(f);};inp.click();}
+async function skGenGrabAE(){if(!window.aeGrab)return;flash('Grabbing from After Effects…');const r=await window.aeGrab([0]);if(!r||r.err||!r.urls||!r.urls[0]){flash(r&&r.err||'After Effects didn’t send a frame.');return;}skGenImage(r.urls[0]);}
+function skGenSave(cols,name){skPalNew(cols.slice(),name||'Generated');flash('Saved to your palettes'+(name?': “'+name+'”':''));}
+function skGenFavToggle(cols,src){const key=cols.join(','),F=skGenFavs(),i=F.findIndex(f=>f.c.join(',')===key);if(i>=0)S.skPalFavs=F.filter((_,j)=>j!==i);else S.skPalFavs=[{c:cols.slice(),src:src||'',at:Date.now()}].concat(F).slice(0,200);skGenFavsSave();render();}
+const skGenIsFav=cols=>skGenFavs().some(f=>f.c.join(',')===cols.join(','));
+function skGenClose(){S.skGenOpen=false;render();}
+function skGenView(){if(!S.skGenOpen)return null;const G=skGen();if(!G.cur&&G.mode!=='img'&&G.mode!=='fav'){setTimeout(skGenRoll,0);}
+  const tab=(k,l)=>h('button',{class:'skgtab'+(G.mode===k?' on':''),'aria-pressed':String(G.mode===k),onclick:()=>{G.mode=k;if(k!=='fav'&&k!=='img'){G.cur=null;G.lock=[];skGenRoll();}else render();}},l);
+  const strip=(cols,big,lockable)=>h('div',{class:'skgstrip'+(big?' big':'')},cols.map((c,i)=>{const lk=lockable&&G.lock[i];return h('button',{class:'skgsw'+(lk?' locked':''),style:`--c:${c}`,title:lockable?(lk?'Locked: tap to unlock':'Tap to lock this colour'):c,'aria-label':c+(lockable?(lk?' (locked)':''):''),
+      onclick:lockable?()=>{G.lock[i]=!G.lock[i];render();}:null},h('span',{class:'skghex',style:'color:'+(skLCH(c)[0]>.66?'#111':'#fff')},c),lockable?h('span',{class:'skglk'},skIcoL(lk?'lock':'unlock')):null);}));
+  const acts=(cols,src,row)=>h('div',{class:'skgacts'},
+    h('button',{class:'skgib'+(skGenIsFav(cols)?' on':''),title:skGenIsFav(cols)?'Take out of favourites':'Add to favourites','aria-label':'Favourite',onclick:()=>skGenFavToggle(cols,src)},skGenIsFav(cols)?'♥':'♡'),
+    h('button',{class:'skgib',title:'Save to my palettes','aria-label':'Save to my palettes',onclick:()=>skGenSave(cols,src)},skIcoL('palplus')),
+    row!=null?h('button',{class:'skgib',title:'Bring this one back to the top to keep rolling from it','aria-label':'Use this one',onclick:()=>{const old=G.cur;G.cur=cols.slice();G.lock=cols.map(()=>false);G.src=src;if(old)G.hist[row]={c:old,src:G.src};render();}},skIcoL('up')):null);
+  let ctl=null;
+  if(G.mode==='set'){const groups=[...new Set(SK_GEN_SETS.map(s=>s.g))];ctl=h('div',{class:'skgsets'},groups.map(g=>h('div',{class:'skgsetg'},h('div',{class:'skgh'},g),h('div',{class:'skgchips'},SK_GEN_SETS.filter(s=>s.g===g).map(s=>h('button',{class:'skgchip'+(G.set===s.n?' on':''),'aria-pressed':String(G.set===s.n),onclick:()=>{G.set=s.n;G.lock=[];skGenRoll();}},
+      h('span',{class:'skgmini'},s.c.slice(0,4).map(c=>h('i',{style:`background:${c}`}))),s.n))))));}
+  else if(G.mode==='wheel')ctl=h('div',{class:'skgwheel'},h('label',{class:'skgbase'},h('input',{type:'color',value:G.base,'aria-label':'Base colour',onchange:e=>{G.base=e.target.value.toUpperCase();G.lock=[];skGenRoll();}}),h('span',null,'Base ',h('b',null,G.base.toUpperCase()))),
+      h('div',{class:'skgchips'},SK_GEN_RULES.map(([k,l])=>h('button',{class:'skgchip'+(G.rule===k?' on':''),'aria-pressed':String(G.rule===k),onclick:()=>{G.rule=k;G.lock=[];skGenRoll();}},l))));
+  else if(G.mode==='img')ctl=h('div',{class:'skgimg'},G.img?h('img',{src:G.img,alt:'Your image'}):null,h('div',{class:'skgchips'},h('button',{class:'skgchip',onclick:skGenPickFile},skIcoL('image'),G.img?'Another image':'Pick an image'),
+      window.aeGrab?h('button',{class:'skgchip',onclick:skGenGrabAE},skIcoL('camera'),'Grab the comp frame'):null));
+  const F=skGenFavs();
+  const body=G.mode==='fav'?h('div',{class:'skghist'},F.length?F.map(f=>h('div',{class:'skgrow'},strip(f.c),h('span',{class:'skgsrc'},f.src||''),acts(f.c,f.src))):h('p',{class:'skpale'},'Tap ♡ on any palette to keep it here.'))
+    :[ctl,G.cur?h('div',{class:'skgcur'},strip(G.cur,true,true),h('div',{class:'skgcurbar'},h('span',{class:'skgsrc'},G.src||''),acts(G.cur,G.src))):null,
+      G.hist.length?h('div',{class:'skghist'},h('div',{class:'skgh'},'Earlier'),G.hist.map((r,i)=>h('div',{class:'skgrow'},strip(r.c),h('span',{class:'skgsrc'},r.src||''),acts(r.c,r.src,i)))):null];
+  const el=h('div',{class:'skgen',role:'dialog','aria-label':'Palette generator',tabindex:'-1'},
+    h('div',{class:'skghead'},h('b',{class:'skgtitle'},'Palette generator'),
+      h('div',{class:'skgtabs'},tab('set','Eras & moods'),tab('wheel','Colour wheel'),tab('img','From image'),tab('fav','Favourites'+(F.length?' · '+F.length:''))),
+      h('div',{class:'skgright'},G.mode==='fav'?null:h('div',{class:'skgn',title:'How many colours'},h('button',{class:'skgib','aria-label':'Fewer colours',disabled:G.n<=3,onclick:()=>{G.n--;G.cur=G.cur&&G.cur.slice(0,G.n);G.lock=G.lock.slice(0,G.n);render();}},'−'),h('span',null,G.n),h('button',{class:'skgib','aria-label':'More colours',disabled:G.n>=8,onclick:()=>{G.n++;skGenRoll();}},'+')),
+        G.mode==='fav'?null:h('button',{class:'skgroll',title:'Roll again (Space)',onclick:skGenRoll},skIcoL('reset'),'Roll'),
+        h('button',{class:'skgib skgx',title:'Close (Esc)','aria-label':'Close the palette generator',onclick:skGenClose},skIcoL('x')))),
+    h('div',{class:'skgbody'},body));
+  el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();skGenClose();}else if(e.key===' '&&!/INPUT|TEXTAREA/.test(e.target.tagName)&&G.mode!=='fav'){e.preventDefault();e.stopPropagation();skGenRoll();}});
+  requestAnimationFrame(()=>{if(document.activeElement===document.body||!el.contains(document.activeElement))try{el.focus({preventScroll:true});}catch(_){}});
+  return el;}
 /* ---------- time on a drawing, and a countdown timer for timed sketching ---------- */
 /* time spent: while a drawing is open, the page is in view and you've drawn or tapped in the last minute, its clock runs (d.tspent, seconds) */
 let SKACT=0;for(const ev of ['pointerdown','keydown'])addEventListener(ev,()=>{if(SKW)SKACT=Date.now();},true);
@@ -10474,7 +10657,7 @@ function skStackBottom(){skScrollKeep();const els=['.skframes:not(.infloat)','.s
 addEventListener('resize',()=>{if(SKW)skStackBottom();});
 function sketchView(){const head=h('div',{class:'monthhead'},h('div',{class:'bigrow'},h('h1',{class:'wkh1 fith','aria-label':'Sketch'},'SKETCH'),bigClock()));
   if(SKW){const doc=SKW.doc;requestAnimationFrame(skStackBottom);
-    const pl=!!(SKW&&SKW.playing);return [h('div',{class:'skeditor skfs'+(S.skFloat?' floating':'')+(pl?' skplaying'+(skPlayRect(SKW.doc)?' skplayfr':''):'')},S.skFloat?skCorner():null,skToolbar(),skEditor(),skIsoBar(),skUndoView(),skCompass(),skStripView(),skLayersFloatView(),skFramesView(),skTLMenuView(),skTimerView(),skSelBar(),skCtxView(),skKeysView(),skSBNoteView(),skPalFloatView(),skPalSoloViews(),skPFFloatView(),skColFloatView(),skPenFloatView(),skSizeFloatView(),skBoardNav(),skTweenView(),skPasteView(),pl?skPlayVeil():null,skPlayFab())];}
+    const pl=!!(SKW&&SKW.playing);return [h('div',{class:'skeditor skfs'+(S.skFloat?' floating':'')+(pl?' skplaying'+(skPlayRect(SKW.doc)?' skplayfr':''):'')},S.skFloat?skCorner():null,skToolbar(),skEditor(),skIsoBar(),skUndoView(),skCompass(),skStripView(),skLayersFloatView(),skFramesView(),skTLMenuView(),skTimerView(),skSelBar(),skCtxView(),skKeysView(),skSBNoteView(),skPalFloatView(),skPalSoloViews(),skPFFloatView(),skColFloatView(),skPenFloatView(),skSizeFloatView(),skBoardNav(),skTweenView(),skPasteView(),pl?skPlayVeil():null,skPlayFab(),skGenView())];}
   const all=[...(S.sketches||new Map()).entries()].sort((a,b)=>String(b[1].updated||'').localeCompare(String(a[1].updated||'')));
   skBooksEnsure();const books=skBookList().slice().sort((a,b)=>(b.def?1:0)-(a.def?1:0)),has=new Set(books.map(b=>b.id)),BC=skBookCtx(),inB=(id,d)=>skBooksOf(id,d,BC);
   if(S.skBoardOpen){const v=skBoardEditor();if(v)return [v];}
@@ -11048,6 +11231,8 @@ function skListen(db){
   db.collection('sketches').onSnapshot(s=>{S.skMain=new Map(s.docs.map(d=>[d.id,d.data()]));skSyncFromDb();},()=>{});
   db.collection('skparts').onSnapshot(s=>{S.skParts=new Map(s.docs.map(d=>[d.id,d.data()]));if(S.skMain)skSyncFromDb();},()=>{});
   try{db.doc('settings/skboards').onSnapshot(s=>{if(!s.exists)return;const b=skDeep(s.data().boards);if(Array.isArray(b)&&JSON.stringify(b)!==JSON.stringify(skBoards())){S.skBoards=b;saveUI();if(S.tab==='sketch')renderSoon();}},()=>{});}catch(e){}
+  try{const lf=JSON.parse(localStorage.getItem('skPalFavs')||'null');if(Array.isArray(lf)&&!S.skPalFavs)S.skPalFavs=lf;}catch(e){}
+  try{db.doc('settings/skpalfavs').onSnapshot(s=>{if(!s.exists)return;const b=skDeep(s.data().favs);if(Array.isArray(b)&&JSON.stringify(b)!==JSON.stringify(skGenFavs())){S.skPalFavs=b;try{localStorage.setItem('skPalFavs',JSON.stringify(b));}catch(e){}if(S.skGenOpen)renderSoon();}},()=>{});}catch(e){}
   try{db.doc('settings/skpalettes').onSnapshot(s=>{if(!s.exists)return;const b=skDeep(s.data().pals);if(Array.isArray(b)&&JSON.stringify(b)!==JSON.stringify(skPals())){S.skPals=b;saveUI();if(S.tab==='sketch')renderSoon();}},()=>{});}catch(e){}
   try{db.doc('settings/skbooks').onSnapshot(s=>{S.skBooksSynced=true;if(!s.exists){if(S.tab==='sketch'&&!SKW)renderSoon();return;}const b=skDeep(s.data().books);if(Array.isArray(b)&&JSON.stringify(b)!==JSON.stringify(S.skBooks||[])){S.skBooks=b;saveUI();if(S.tab==='sketch'&&!SKW)renderSoon();}},()=>{});}catch(e){}
   try{db.doc('settings/skkeys').onSnapshot(s=>{if(!s.exists)return;const m=skDeep(s.data().map);if(m&&typeof m==='object'&&JSON.stringify(m)!==JSON.stringify(S.skKeymap||{})){S.skKeymap=m;saveUI();if(S.skKeys)renderSoon();}},()=>{});}catch(e){}
