@@ -3282,7 +3282,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261201123353',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261201124323',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -9850,7 +9850,7 @@ function skStackLayout(){document.querySelectorAll('.skdockstrip').forEach(b=>{b
   document.querySelectorAll('.skdocked').forEach(el=>{const st=skStackOf(el.dataset.skp);if(!st||!st.dock){el.classList.remove('skdocked','skdockhide','skdockfly');const fb=el.querySelector('.skdockfold');if(fb)fb.remove();}});
   document.querySelectorAll('.skstacked').forEach(el=>{if(!skStackOf(el.dataset.skp))el.classList.remove('skstacked','skstackhead','skstacklast');});}
 /* ---------- docking: drag a panel to the left or right edge and it joins that side's column; the column folds toward its edge into a strip of icons ---------- */
-const SK_DOCKICO={layers:'layers',pals:'palette',pf:'pf_unite',tl:'tlrows',col:'tint',pen:'pressure',size:'sizestrip','sec:Recent':'reset','sec:Background':'bg_blank','sec:Gradient':'tint'};
+const SK_DOCKICO={'sec:Colors':'palette','sec:Stroke & fill':'tint',layers:'layers',pals:'palette',pf:'pf_unite',tl:'tlrows',col:'tint',pen:'pressure',size:'sizestrip','sec:Recent':'reset','sec:Background':'bg_blank','sec:Gradient':'tint'};
 const skDockIco=k=>SK_DOCKICO[k]||(String(k).startsWith('pal:')?'palette':'more');
 const skDockName=k=>{const el=skPanelEl(k),t=el&&el.querySelector('.sklfh span');return (t&&t.textContent.trim())||k;};
 function skDockFoldBtn(el,st,head){let b=el.querySelector(':scope > .sklfh > .skdockfold');if(!(st.dock&&head)){if(b)b.remove();return;}
@@ -10596,11 +10596,11 @@ function skColorItems(only){const sw=c=>h('button',{class:'skcol'+(skLightC(c)?'
                   h('label',{class:'skpent'},h('input',{type:'checkbox',checked:fOn,onchange:e=>skPenFillSet(e.target.checked)}),'Fill (closed paths)'))];})():[];
           const eye=h('button',{class:'skcol skeyecol',title:'Eyedropper: pick a color from anywhere on the screen (or the canvas)','aria-label':'Eyedropper',onclick:e=>{e.stopPropagation();skEyeDrop();}},skIcoL('eyedrop'));
           /* the sections; any of them can float on its own (S.skSecFl[name] = {x,y}) and then leaves the menu */
-          const SEC={Recent:()=>recent.map(sw),Background:()=>SKW?[h('div',{class:'skgrow'},skBgColorRow(SKW.doc,true)),S.skBgWheel?skWheelPanel({get:()=>(SKW.doc.bgc||'#FFFFFF'),live:c=>{const st=document.querySelector('#app .skstage');if(st)st.style.background=c;},commit:c=>skBgApply(SKW.doc,c)}):null]:[],
+          const SEC={'Stroke & fill':()=>pc.length?pc:[h('p',{class:'skpale skgrow',style:'padding:4px 6px'},'For Pen paths: pick the Pen tool or select a path.')],Colors:()=>[...SK_COLORS.map(sw),pick,eye,S.skWheel?skWheelPanel():null],Recent:()=>recent.map(sw),Background:()=>SKW?[h('div',{class:'skgrow'},skBgColorRow(SKW.doc,true)),S.skBgWheel?skWheelPanel({get:()=>(SKW.doc.bgc||'#FFFFFF'),live:c=>{const st=document.querySelector('#app .skstage');if(st)st.style.background=c;},commit:c=>skBgApply(SKW.doc,c)}):null]:[],
             Gradient:()=>[skGradPanel()],Palettes:()=>[S.skPalFloat?h('button',{class:'skrow skgrow',onclick:()=>{S.skPalShow=!S.skPalShow;S.skPop=null;saveUI();render();}},skIcoL('palette'),(S.skPalShow?'Hide':'Show')+' Palettes panel  (Shift+P)'):h('div',{class:'skgrow skpalwrap'},skPalettesView(false))]};
           if(only)return SEC[only]?SEC[only]():[];
-          const FL=S.skSecFl||{},sec=n=>FL[n]||(n==='Recent'&&!recent.length)||(n==='Background'&&!SKW)?[]:[h('div',{class:'skgh'},n),SEC[n]()];
-          return skSecs('col',pc.concat(SK_COLORS.map(sw),[pick,eye],S.skWheel?[skWheelPanel()]:[],sec('Recent'),sec('Background'),sec('Gradient'),sec('Palettes'),[h('hr',{class:'sksecend'})],S.skColFloat?[]:[h('button',{class:'skrow skgrow',onclick:()=>{S.skPop=null;S.skColFloat={x:Math.max(8,innerWidth-380),y:90};S.skColHide=false;saveUI();render();}},skIcoL('float'),'Float the color panel')]),true,n=>skSecFloat(n));}
+          const FL=S.skSecFl||{},sec=n=>FL[n]||(n==='Recent'&&!recent.length)||(n==='Background'&&!SKW)||(n==='Stroke & fill'&&!pc.length)?[]:[h('div',{class:'skgh'},n),SEC[n]()];
+          return skSecs('col',[].concat(sec('Stroke & fill'),sec('Colors'),sec('Recent'),sec('Background'),sec('Gradient'),sec('Palettes'),[h('hr',{class:'sksecend'})],S.skColFloat?[]:[h('button',{class:'skrow skgrow',onclick:()=>{S.skPop=null;S.skColFloat={x:Math.max(8,innerWidth-380),y:90};S.skColHide=false;saveUI();render();}},skIcoL('float'),'Float the color panel')]),true,n=>skSecFloat(n));}
 /* float one section of the color menu on its own */
 function skSecFloat(n){if(n==='Palettes'){S.skPalFloat=true;S.skPalShow=true;S.skPop=null;saveUI();render();return;}
   const k=Object.keys(S.skSecFl||{}).length;S.skSecFl=Object.assign({},S.skSecFl||{},{[n]:{x:Math.max(8,Math.min(innerWidth-340,innerWidth/2-150+k*30)),y:110+k*40}});S.skPop=null;saveUI();render();}
