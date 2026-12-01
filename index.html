@@ -1026,8 +1026,8 @@ html:root #app{max-width:none!important;padding-inline:var(--gut)!important}
 .sksz{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid transparent;border-radius:8px;background:none;cursor:pointer;color:var(--ink)}
 .sksz i{display:block;border-radius:50%;background:currentColor}
 .sksz[aria-pressed="true"]{border-color:var(--ink)}
-.skcol{width:24px;height:24px;border-radius:7px;border:0;box-shadow:0 1px 3px rgba(0,0,0,.22),0 0 1px rgba(0,0,0,.18);background:var(--c);cursor:pointer;padding:0;position:relative;transition:transform .12s}
-.skcol.white{}
+.skcol{width:24px;height:24px;border-radius:6px;border:0;box-shadow:none;background:var(--c);cursor:pointer;padding:0;position:relative;transition:transform .12s}
+.skcol.white{box-shadow:inset 0 0 0 1px rgba(0,0,0,.13)}
 .skcol.skcustom{position:relative;display:block;background:conic-gradient(#f44,#fb0,#ee4,#4c6,#2bd,#46f,#b4e,#f44);overflow:hidden}
 .skwheel{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;padding-top:6px;border-top:1px solid var(--line,#e5e5e5);margin-top:2px}
 .skwh{position:relative;width:260px;height:260px;margin:0 auto;touch-action:none;cursor:crosshair}
@@ -1040,7 +1040,7 @@ html:root #app{max-width:none!important;padding-inline:var(--gut)!important}
 .skwrow b{width:30px;height:30px;border-radius:8px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);flex:none}
 .skwrow input{flex:1;min-width:0;font:inherit;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line,#ddd);border-radius:8px;padding:.35rem .5rem;background:var(--sheet,#fff);color:var(--ink)}
 .skcol.skcustom input{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);opacity:0;cursor:pointer;border:0;padding:0}
-.skcol[aria-pressed="true"]{transform:scale(1.14);box-shadow:0 3px 8px rgba(0,0,0,.28),0 0 1px rgba(0,0,0,.2)}
+.skcol[aria-pressed="true"]{transform:scale(1.08)}
 .skcol[aria-pressed="true"]::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.45)}
 .sktxt{gap:.3rem 1rem;font-size:.9rem}
 .sktxt .tlink:disabled{opacity:.35}
@@ -1083,7 +1083,7 @@ body.grabbing .sklive{cursor:grabbing}
 .skdot{display:block;border-radius:50%;background:currentColor;color:var(--ink)}
 .skpb .skdot{background:var(--ink)}
 .skcol.cur{display:block;width:22px;height:22px;border-radius:7px;background:var(--c)}
-.skcol.cur.white{}
+.skcol.cur.white{box-shadow:inset 0 0 0 1px rgba(0,0,0,.13)}
 .skpop{position:absolute;top:calc(100% + 6px);left:0;z-index:40;background:var(--sheet,#fff);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;display:flex;gap:4px}
 .skpop.row{flex-direction:row;align-items:center}
 .skpop.grid{display:grid;grid-template-columns:repeat(5,28px);gap:8px;padding:10px}
@@ -1173,9 +1173,9 @@ input.sklname{background:var(--sheet,#fff);border:1px solid var(--line,#ddd);cur
 .sksimpb{display:flex;gap:6px;justify-content:flex-end}.sksimpb .skpri{background:var(--ink);color:var(--paper,#fff)}
 .skgh{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.55;padding:8px 6px 2px}
 .skguide .sklname svg{width:15px;height:15px;vertical-align:-2px;opacity:.7}
-.skpop.grid.skcolpop{grid-template-columns:repeat(10,26px);gap:7px;max-height:calc(100vh - 120px);overflow:auto}.skgrow{grid-column:1/-1}.skpop.grid .skgh.skgrow{padding:2px 0 0}
+.skpop.grid.skcolpop{grid-template-columns:repeat(10,26px);gap:4px;max-height:calc(100vh - 120px);overflow:auto}.skgrow{grid-column:1/-1}.skpop.grid .skgh.skgrow{padding:2px 0 0}
 .skwnum{display:flex;align-items:center;gap:6px}.skwnum span{width:34px;font-size:.72rem;font-weight:700;letter-spacing:.04em;opacity:.6}.skwnum input{flex:1;min-width:0;width:0;font:inherit;font-size:.85rem;border:1px solid var(--line,#ddd);border-radius:8px;padding:.3rem .35rem;background:var(--sheet,#fff);color:var(--ink)}
-.skpals{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line,#e5e5e5);padding-top:6px}.skpal{display:flex;flex-direction:column;gap:6px}.skpalh{display:flex;align-items:center;gap:2px}.skpaln{flex:1;min-width:0;font:inherit;font-weight:700;font-size:.85rem;border:0;background:transparent;color:inherit;padding:2px 4px;border-radius:6px}.skpaln:focus{outline:1px solid var(--rule,#ccc)}.skpalc{display:flex;flex-wrap:wrap;gap:7px;padding:0 4px}.skpale{font-size:.78rem;opacity:.6}.skpalae{font-size:.7rem;font-weight:800;letter-spacing:.03em}.skpalbtns{display:flex;flex-direction:column}.skpalfloat{width:300px;max-height:calc(100vh - 100px);overflow:auto}
+.skpals{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line,#e5e5e5);padding-top:6px}.skpal{display:flex;flex-direction:column;gap:6px}.skpalh{display:flex;align-items:center;gap:2px}.skpaln{flex:1;min-width:0;font:inherit;font-weight:700;font-size:.85rem;border:0;background:transparent;color:inherit;padding:2px 4px;border-radius:6px}.skpaln:focus{outline:1px solid var(--rule,#ccc)}.skpalc{display:flex;flex-wrap:wrap;gap:4px;padding:0 4px}.skpale{font-size:.78rem;opacity:.6}.skpalae{font-size:.7rem;font-weight:800;letter-spacing:.03em}.skpalbtns{display:flex;flex-direction:column}.skpalfloat{width:300px;max-height:calc(100vh - 100px);overflow:auto}
 .sbed{display:flex;flex-direction:column}.sbbar{position:relative;z-index:5}.sbname{font:inherit;font-weight:900;font-size:1.05rem;border:0;background:transparent;color:inherit;width:14ch;padding:2px 4px;border-radius:6px}.sbname:focus{outline:1px solid var(--rule,#ccc)}.sbzl{min-width:3.4em;font-weight:700;font-size:.82rem}
 .sbstage{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;position:relative;flex:1;min-height:calc(100vh - 70px);overflow:hidden;background:color-mix(in srgb,var(--ink,#111) 7%,var(--paper,#fff));touch-action:none;cursor:default}.sbstage.grabbing,body.spacegrab .sbstage{cursor:grab}.sbsheet{position:absolute;left:0;top:0;transform-origin:0 0}
 .sbpage{position:absolute;left:0;background:#FBFBFB;box-shadow:0 1px 0 1px var(--rule,#ddd)}.sbimg{position:absolute;box-sizing:border-box;border:2px solid #1a1a1a;background:#fff;overflow:hidden;cursor:pointer}.sbimg canvas{display:block;width:100%;height:100%;pointer-events:none}
@@ -1413,7 +1413,7 @@ button.skpb:not(.sktool){border:1.5px solid transparent;border-radius:8px;font:i
 .skn[title]{cursor:default}
 /* background color (⋯ menu) */
 .skbgc{display:grid;gap:6px;padding:6px 10px}
-.skbgcs{display:flex;flex-wrap:wrap;gap:6px}
+.skbgcs{display:flex;flex-wrap:wrap;gap:4px}
 .skbgcs .skcol{width:24px;height:24px}
 .skbgcs .skcustom{position:relative;overflow:hidden;display:inline-block}
 .skbgcs .skcustom input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
@@ -1722,6 +1722,16 @@ body:has(.sbplayer) .toast{z-index:10060;bottom:110px}
 .skpaladd:hover{opacity:.9}.skpaladd:disabled{opacity:.18;cursor:default}
 .skpalc .skpalmore{margin-left:auto}
 .skpals{gap:14px}
+
+.skgrow .skcol,.skgrow .skcol{}.skcolpop .skbgc{padding:0}
+.skwp{flex:none;border-radius:50%;position:relative}.skwp svg{display:block}
+.skgcurtop{display:flex;gap:14px;align-items:stretch}.skgcurtop .skwp{align-self:center}
+@media (max-width:640px){.skgcurtop{flex-direction:column}.skgcurtop .skwp{align-self:center}}
+.skglib{display:flex;flex-direction:column;gap:12px}.skglibq{font:inherit;font-size:.95rem;padding:9px 14px;border:1px solid var(--rule,#ccc);border-radius:999px;background:var(--sheet,#fff);color:var(--ink);max-width:420px}
+.skgempty{display:grid;place-items:center;font-size:.8rem;opacity:.5;border:1px dashed var(--rule,#ccc)}
+.skglibuse{border:1px solid var(--rule,#ccc);background:var(--sheet,#fff);color:var(--ink);border-radius:999px;padding:7px 12px;font:700 .8rem/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.skglibuse.on{background:var(--ink);color:var(--paper,#fff);border-color:var(--ink)}
+.skpals{width:100%;align-self:stretch}
 
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
@@ -3254,7 +3264,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261201112545',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261201113929',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -10185,7 +10195,15 @@ function skClipRelease(){const d=SKW.doc,sel=skSel(),mids=new Set(sel.filter(st=
   skEditSel(all,st=>{const g=(st.g||[]).filter(x=>!gids.has(x));return {isMask:null,mv:null,clip:null,g:g.length?g:null};});flash('Clipping mask released');}
 function skClipShowMask(on){const ms=skSel().filter(st=>st.isMask);if(!ms.length)return;skEditSel(ms,()=>({mv:on}));}
 function skUseColor(c){S.skColor=c;if(skSel().length)skRecolor(c);saveUI();render();}
-function skPalNew(colors,name){const n=skPals().length+1;S.skPals=skPals().concat([{id:'p'+skNewId(),name:name||'Palette '+n,colors:colors||[]}]);skPalsSave();render();}
+function skLightC(c){try{return /^#[0-9A-F]{6}$/i.test(c)&&skLCH(c)[0]>.92;}catch(e){return false;}}
+/* palettes live in your library; each drawing shows only the ones you've added to it (pl.on = drawing ids) */
+const skPalOn=(pl,id)=>!!(id&&Array.isArray(pl.on)&&pl.on.includes(id));
+function skPalAttach(pl,id,yes){const on=new Set(Array.isArray(pl.on)?pl.on:[]);if(yes)on.add(id);else on.delete(id);pl.on=[...on];skPalsSave();render();}
+/* once: palettes made from a drawing stay with that drawing; everything else goes to the library only */
+function skPalsMigrate(){const P=skPals();if(!P.some(pl=>!Array.isArray(pl.on)))return;const D=[...(S.sketches||new Map()).entries()];if(!D.length)return;
+  for(const pl of P){if(Array.isArray(pl.on))continue;const base=String(pl.name||'').replace(/\s+colou?rs$/i,'').trim(),m=/\s+colou?rs$/i.test(pl.name||'')?D.find(([k,d])=>(d.name||'').trim()===base):null;pl.on=m?[m[0]]:[];}
+  skPalsSave();}
+function skPalNew(colors,name){const n=skPals().length+1,pl={id:'p'+skNewId(),name:name||'Palette '+n,colors:colors||[],on:SKW&&SKW.id?[SKW.id]:[]};S.skPals=skPals().concat([pl]);skPalsSave();render();return pl;}
 function skDocColors(d){const m=new Map();for(const st of skAllStrokes()){const c=String(st.c||'').toUpperCase();if(/^#[0-9A-F]{6}$/.test(c))m.set(c,(m.get(c)||0)+1);}return [...m.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0]).slice(0,24);}
 /* a palette as a grid of square shape layers in After Effects, each named with its hex code */
 function skPalAEScript(pl){const cell=120,gap=16,cols=Math.min(6,Math.max(1,pl.colors.length)),rows=Math.ceil(pl.colors.length/cols),D={name:('Palette – '+pl.name).slice(0,60),w:gap+cols*(cell+gap),h:gap+rows*(cell+gap),cell,gap,cols,c:pl.colors.map(c=>({hex:c,rgb:skHex(c).map(v=>Math.round(v*1000)/1000)}))};
@@ -10207,7 +10225,7 @@ async function skPalToAE(pl){if(!pl.colors.length){flash('This palette is empty.
 /* the name worth showing: nothing for made-up names ("Palette 3"), and no dates or "colors" on names made from a drawing */
 function skPalShowName(n){n=String(n||'').trim();if(/^Palette \d+$/i.test(n)||/^Generated$/i.test(n))return '';
   return n.replace(/\s*·?\s*(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? \d{1,2}(,? \d{4})?/gi,'').replace(/\s+colou?rs$/i,'').replace(/\s*·\s*$/,'').trim();}
-function skPalettesView(floating){const P=skPals(),cur=skColor().toUpperCase();
+function skPalettesView(floating){skPalsMigrate();const P=skPals().filter(pl=>SKW&&skPalOn(pl,SKW.id)),cur=skColor().toUpperCase();
   /* a palette shows just its colors (and its name, if you gave it one); everything else lives in its ⋯ menu */
   const block=pl=>{const arm=S.confirm==='skpdel:'+pl.id,open=S.skPalMenu===pl.id,ren=S.skPalRen===pl.id,has=pl.colors.includes(cur),solo=skPalSoloOn(pl.id),nm=skPalShowName(pl.name);
     const close=()=>{S.skPalMenu=null;S.confirm=null;};
@@ -10218,7 +10236,7 @@ function skPalettesView(floating){const P=skPals(),cur=skColor().toUpperCase();
             onblur:e=>{const v=e.target.value.trim();if(v&&v!==pl.name){pl.name=v;pl.named=true;skPalsSave();}S.skPalRen=null;render();}})
           :h('span',{class:'skpalnm'},nm),
         moreB):null,
-      h('div',{class:'skpalc'},pl.colors.map(c=>h('button',{class:'skcol'+(c==='#FFFFFF'?' white':''),'aria-pressed':String(cur===c),title:c+' · right-click (or Alt+click) to remove',style:`--c:${c}`,
+      h('div',{class:'skpalc'},pl.colors.map(c=>h('button',{class:'skcol'+(skLightC(c)?' white':''),'aria-pressed':String(cur===c),title:c+' · right-click (or Alt+click) to remove',style:`--c:${c}`,
         onclick:e=>{if(e.altKey){pl.colors=pl.colors.filter(x=>x!==c);skPalsSave();render();return;}skUseColor(c);},oncontextmenu:e=>{e.preventDefault();pl.colors=pl.colors.filter(x=>x!==c);skPalsSave();render();}})),
         h('button',{class:'skpaladd',title:has?'The current color is already in this palette':'Add the current color','aria-label':'Add the current color to this palette',disabled:has,onclick:()=>{if(!has){pl.colors=pl.colors.concat([cur]);skPalsSave();render();}}},'+'),nm||ren?null:moreB),
       open?h('div',{class:'skpalmenu'},
@@ -10227,10 +10245,11 @@ function skPalettesView(floating){const P=skPals(),cur=skColor().toUpperCase();
         mi('rename','Rename',()=>{S.skPalRen=pl.id;close();render();setTimeout(()=>{const el=document.querySelector('#app .skpaln');if(el){el.focus();el.select();}},30);}),
         mi(solo?'dock':'float',solo?'Dock this palette back':'Float this palette on its own',()=>{close();skPalSolo(pl.id);}),
         mi('export',window.AEP?'Send to the comp as swatches':'After Effects swatches (script)',()=>{close();render();skPalToAE(pl);}),
-        h('button',{class:'skrow'+(arm?' skarm':''),onclick:e=>{e.stopPropagation();if(S.confirm!=='skpdel:'+pl.id)return armConfirm('skpdel:'+pl.id);S.confirm=null;S.skPalMenu=null;S.skPals=skPals().filter(x=>x!==pl);skPalsSave();render();flash('Deleted the palette'+(nm?' “'+nm+'”':''));}},skIcoL('clear'),arm?'Tap again to delete this palette':'Delete palette')):null);};
+        mi('x','Remove from this drawing',()=>{close();skPalAttach(pl,SKW.id,false);flash('Taken off this drawing. It’s still in your palette library.');}),
+        h('button',{class:'skrow'+(arm?' skarm':''),onclick:e=>{e.stopPropagation();if(S.confirm!=='skpdel:'+pl.id)return armConfirm('skpdel:'+pl.id);S.confirm=null;S.skPalMenu=null;S.skPals=skPals().filter(x=>x!==pl);skPalsSave();render();flash('Deleted the palette'+(nm?' “'+nm+'”':''));}},skIcoL('clear'),arm?'Tap again to delete it everywhere':'Delete from the library')):null);};
   const dockBtn=h('button',{class:'skrow',onclick:()=>{S.skPalFloat=!S.skPalFloat;S.skPalShow=true;S.skPop=null;saveUI();render();}},skIcoL(floating?'dock':'float'),floating?'Dock in the color menu':'Float the palettes');
   return h('div',{class:'skpals'},P.map(block),
-    h('div',{class:'skpalbtns'},h('button',{class:'skrow',onclick:()=>skPalNew([cur])},skIcoL('palplus'),'New palette'),h('button',{class:'skrow',title:'Open the full-screen palette generator: eras & moods, color wheel, from an image',onclick:()=>{S.skGenOpen=true;S.skPop=null;render();}},skIcoL('palette'),'Generate…'),
+    h('div',{class:'skpalbtns'},h('button',{class:'skrow',title:'Browse all your palettes and add one to this drawing',onclick:()=>{const G=skGen();G.mode='lib';S.skGenOpen=true;S.skPop=null;render();}},skIcoL('palette'),'Palette library…'),h('button',{class:'skrow',onclick:()=>skPalNew([cur])},skIcoL('palplus'),'New palette'),h('button',{class:'skrow',title:'Open the full-screen palette generator: eras & moods, color wheel, from an image',onclick:()=>{S.skGenOpen=true;S.skPop=null;render();}},skIcoL('palette'),'Generate…'),
       SKW&&SKW.doc.strokes.length?h('button',{class:'skrow',title:'The colors used in this drawing, most used first',onclick:()=>skPalNew(skDocColors(SKW.doc),(SKW.doc.name||'Drawing')+' colors')},skIcoL('palette'),'From this drawing'):null,dockBtn));}
 /* ---------- Palette generator: a full-screen place to roll, compare, favorite and save palettes (no network, no AI) ---------- */
 /* color maths in OKLab / OKLCH, so steps look even to the eye */
@@ -10352,8 +10371,16 @@ function skGenSave(cols,name){skPalNew(cols.slice(),name||'Generated');flash('Sa
 function skGenFavToggle(cols,src){const key=cols.join(','),F=skGenFavs(),i=F.findIndex(f=>f.c.join(',')===key);if(i>=0)S.skPalFavs=F.filter((_,j)=>j!==i);else S.skPalFavs=[{c:cols.slice(),src:src||'',at:Date.now()}].concat(F).slice(0,200);skGenFavsSave();render();}
 const skGenIsFav=cols=>skGenFavs().some(f=>f.c.join(',')===cols.join(','));
 function skGenClose(){S.skGenOpen=false;render();}
-function skGenView(){if(!S.skGenOpen)return null;const G=skGen();if(!G.cur&&G.mode!=='img'&&G.mode!=='fav'){setTimeout(skGenRoll,0);}
-  const tab=(k,l)=>h('button',{class:'skgtab'+(G.mode===k?' on':''),'aria-pressed':String(G.mode===k),onclick:()=>{G.mode=k;if(k!=='fav'&&k!=='img'){G.cur=null;G.lock=[];skGenRoll();}else render();}},l);
+/* a palette on a color wheel: hue around the circle, stronger colors further out; spokes make the relationships easy to read */
+let SKWPBG=null;
+function skWheelPlot(cols,size){if(!SKWPBG){const st=[];for(let a=0;a<=360;a+=30)st.push(skFromLCH(.78,.13,a)+' '+a+'deg');SKWPBG='radial-gradient(circle,#c9c9c9 0,rgba(201,201,201,0) 72%),conic-gradient('+st.join(',')+')';}
+  const R=size/2,pts=cols.map(c=>{const [L,C,H]=skLCH(c),r=Math.min(1,Math.sqrt(C/.25))*(R-5),a=H*Math.PI/180;return {c,x:R+r*Math.sin(a),y:R-r*Math.cos(a)};});
+  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 '+size+' '+size);svg.setAttribute('width',size);svg.setAttribute('height',size);
+  for(const q of pts){const l=document.createElementNS(ns,'line');l.setAttribute('x1',R);l.setAttribute('y1',R);l.setAttribute('x2',q.x);l.setAttribute('y2',q.y);l.setAttribute('stroke','rgba(0,0,0,.35)');l.setAttribute('stroke-width',size>80?1.5:1);svg.appendChild(l);}
+  const dr=size>80?7:3.6;for(const q of pts){const d=document.createElementNS(ns,'circle');d.setAttribute('cx',q.x);d.setAttribute('cy',q.y);d.setAttribute('r',dr);d.setAttribute('fill',q.c);d.setAttribute('stroke','#fff');d.setAttribute('stroke-width',size>80?2:1.2);svg.appendChild(d);}
+  return h('div',{class:'skwp',style:`width:${size}px;height:${size}px;background:${SKWPBG}`,title:'These colors on the color wheel'},svg);}
+function skGenView(){if(!S.skGenOpen)return null;const G=skGen();if(!G.cur&&G.mode!=='img'&&G.mode!=='fav'&&G.mode!=='lib'){setTimeout(skGenRoll,0);}
+  const tab=(k,l)=>h('button',{class:'skgtab'+(G.mode===k?' on':''),'aria-pressed':String(G.mode===k),onclick:()=>{G.mode=k;if(k!=='fav'&&k!=='img'&&k!=='lib'){G.cur=null;G.lock=[];skGenRoll();}else render();}},l);
   const strip=(cols,big,lockable)=>h('div',{class:'skgstrip'+(big?' big':'')},cols.map((c,i)=>{const lk=lockable&&G.lock[i];return h('button',{class:'skgsw'+(lk?' locked':''),style:`--c:${c}`,title:lockable?(lk?'Locked: tap to unlock':'Tap to lock this color'):c,'aria-label':c+(lockable?(lk?' (locked)':''):''),
       onclick:lockable?()=>{G.lock[i]=!G.lock[i];render();}:null},h('span',{class:'skghex',style:'color:'+(skLCH(c)[0]>.66?'#111':'#fff')},c),lockable?h('span',{class:'skglk'},skIcoL(lk?'lock':'unlock')):null);}));
   const acts=(cols,src,row)=>h('div',{class:'skgacts'},
@@ -10368,17 +10395,23 @@ function skGenView(){if(!S.skGenOpen)return null;const G=skGen();if(!G.cur&&G.mo
   else if(G.mode==='img')ctl=h('div',{class:'skgimg'},G.img?h('img',{src:G.img,alt:'Your image'}):null,h('div',{class:'skgchips'},h('button',{class:'skgchip',onclick:skGenPickFile},skIcoL('image'),G.img?'Another image':'Pick an image'),
       window.aeGrab?h('button',{class:'skgchip',onclick:skGenGrabAE},skIcoL('camera'),'Grab the comp frame'):null));
   const F=skGenFavs();
-  const body=G.mode==='fav'?h('div',{class:'skghist'},F.length?F.map(f=>h('div',{class:'skgrow'},strip(f.c),h('span',{class:'skgsrc'},f.src||''),acts(f.c,f.src))):h('p',{class:'skpale'},'Tap ♡ on any palette to keep it here.'))
-    :[ctl,G.cur?h('div',{class:'skgcur'},strip(G.cur,true,true),h('div',{class:'skgcurbar'},h('span',{class:'skgsrc'},G.src||''),acts(G.cur,G.src))):null,
-      G.hist.length?h('div',{class:'skghist'},h('div',{class:'skgh'},'Earlier'),G.hist.map((r,i)=>h('div',{class:'skgrow'},strip(r.c),h('span',{class:'skgsrc'},r.src||''),acts(r.c,r.src,i)))):null];
+  const lib=()=>{const q=(S.skLibQ||'').trim().toLowerCase(),id=SKW&&SKW.id,L=skPals().filter(pl=>!q||String(pl.name||'').toLowerCase().includes(q)||pl.colors.some(c=>c.toLowerCase().includes(q)));
+    return h('div',{class:'skglib'},h('input',{class:'skglibq',type:'search',placeholder:'Search your palettes','aria-label':'Search your palettes',value:S.skLibQ||'','data-keep':'1',onkeydown:e=>e.stopPropagation(),oninput:e=>{S.skLibQ=e.target.value;clearTimeout(skGenView.t);skGenView.t=setTimeout(()=>{render();setTimeout(()=>{const el=document.querySelector('#app .skglibq');if(el){el.focus();const n=el.value.length;el.setSelectionRange(n,n);}},0);},180);}}),
+      L.length?h('div',{class:'skghist'},L.map(pl=>{const on=skPalOn(pl,id),arm=S.confirm==='sklibdel:'+pl.id,nm=skPalShowName(pl.name)||'Untitled';
+        return h('div',{class:'skgrow'},skWheelPlot(pl.colors,40),pl.colors.length?strip(pl.colors):h('div',{class:'skgstrip skgempty'},'Empty'),h('span',{class:'skgsrc'},nm),
+          h('div',{class:'skgacts'},id?h('button',{class:'skglibuse'+(on?' on':''),title:on?'Take it off this drawing (it stays in the library)':'Add it to this drawing',onclick:()=>{skPalAttach(pl,id,!on);flash(on?'Taken off this drawing':'Added to this drawing');}},on?'✓ In this drawing':'+ Use here'):null,
+            h('button',{class:'skgib'+(arm?' skarm':''),title:arm?'Tap again to delete it from the library and every drawing':'Delete from the library','aria-label':'Delete '+nm,onclick:()=>{if(!arm)return armConfirm('sklibdel:'+pl.id);S.confirm=null;S.skPals=skPals().filter(x=>x!==pl);skPalsSave();render();flash('Deleted “'+nm+'”');}},skIcoL('clear'))));})):h('p',{class:'skpale'},q?'No palettes match.':'No palettes yet. Save one from the other tabs.'));};
+  const body=G.mode==='lib'?lib():G.mode==='fav'?h('div',{class:'skghist'},F.length?F.map(f=>h('div',{class:'skgrow'},skWheelPlot(f.c,40),strip(f.c),h('span',{class:'skgsrc'},f.src||''),acts(f.c,f.src))):h('p',{class:'skpale'},'Tap ♡ on any palette to keep it here.'))
+    :[ctl,G.cur?h('div',{class:'skgcur'},h('div',{class:'skgcurtop'},skWheelPlot(G.cur,150),strip(G.cur,true,true)),h('div',{class:'skgcurbar'},h('span',{class:'skgsrc'},G.src||''),acts(G.cur,G.src))):null,
+      G.hist.length?h('div',{class:'skghist'},h('div',{class:'skgh'},'Earlier'),G.hist.map((r,i)=>h('div',{class:'skgrow'},skWheelPlot(r.c,40),strip(r.c),h('span',{class:'skgsrc'},r.src||''),acts(r.c,r.src,i)))):null];
   const el=h('div',{class:'skgen',role:'dialog','aria-label':'Palette generator',tabindex:'-1'},
     h('div',{class:'skghead'},h('b',{class:'skgtitle'},'Palette generator'),
-      h('div',{class:'skgtabs'},tab('set','Eras & moods'),tab('wheel','Color wheel'),tab('img','From image'),tab('fav','Favorites'+(F.length?' · '+F.length:''))),
-      h('div',{class:'skgright'},G.mode==='fav'?null:h('div',{class:'skgn',title:'How many colors'},h('button',{class:'skgib','aria-label':'Fewer colors',disabled:G.n<=3,onclick:()=>{G.n--;G.cur=G.cur&&G.cur.slice(0,G.n);G.lock=G.lock.slice(0,G.n);render();}},'−'),h('span',null,G.n),h('button',{class:'skgib','aria-label':'More colors',disabled:G.n>=8,onclick:()=>{G.n++;skGenRoll();}},'+')),
-        G.mode==='fav'?null:h('button',{class:'skgroll',title:'Roll again (Space)',onclick:skGenRoll},skIcoL('reset'),'Roll'),
+      h('div',{class:'skgtabs'},tab('set','Eras & moods'),tab('wheel','Color wheel'),tab('img','From image'),tab('fav','Favorites'+(F.length?' · '+F.length:'')),tab('lib','Library')),
+      h('div',{class:'skgright'},G.mode==='fav'||G.mode==='lib'?null:h('div',{class:'skgn',title:'How many colors'},h('button',{class:'skgib','aria-label':'Fewer colors',disabled:G.n<=3,onclick:()=>{G.n--;G.cur=G.cur&&G.cur.slice(0,G.n);G.lock=G.lock.slice(0,G.n);render();}},'−'),h('span',null,G.n),h('button',{class:'skgib','aria-label':'More colors',disabled:G.n>=8,onclick:()=>{G.n++;skGenRoll();}},'+')),
+        G.mode==='fav'||G.mode==='lib'?null:h('button',{class:'skgroll',title:'Roll again (Space)',onclick:skGenRoll},skIcoL('reset'),'Roll'),
         h('button',{class:'skgib skgx',title:'Close (Esc)','aria-label':'Close the palette generator',onclick:skGenClose},skIcoL('x')))),
     h('div',{class:'skgbody'},body));
-  el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();skGenClose();}else if(e.key===' '&&!/INPUT|TEXTAREA/.test(e.target.tagName)&&G.mode!=='fav'){e.preventDefault();e.stopPropagation();skGenRoll();}});
+  el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();skGenClose();}else if(e.key===' '&&!/INPUT|TEXTAREA/.test(e.target.tagName)&&G.mode!=='fav'&&G.mode!=='lib'){e.preventDefault();e.stopPropagation();skGenRoll();}});
   requestAnimationFrame(()=>{if(document.activeElement===document.body||!el.contains(document.activeElement))try{el.focus({preventScroll:true});}catch(_){}});
   return el;}
 /* ---------- time on a drawing, and a countdown timer for timed sketching ---------- */
@@ -10442,7 +10475,7 @@ function skPalSoloViews(){if(!SKW)return null;const P=skPals(),cur=skColor().toU
           const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);saveUI();};g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up);}},
         h('span',null,skPalShowName(pl.name)),skEyeBtn(),
         h('button',{class:'sklb',title:'Close (it stays in the Palettes list)','aria-label':'Close '+pl.name,onclick:()=>skPalSolo(pl.id)},skIcoL('x'))),
-      h('div',{class:'skpalc'},pl.colors.length?pl.colors.map(c=>h('button',{class:'skcol'+(c==='#FFFFFF'?' white':''),'aria-pressed':String(cur===c),title:c+' · Alt+click (or right-click) to remove',style:`--c:${c}`,
+      h('div',{class:'skpalc'},pl.colors.length?pl.colors.map(c=>h('button',{class:'skcol'+(skLightC(c)?' white':''),'aria-pressed':String(cur===c),title:c+' · Alt+click (or right-click) to remove',style:`--c:${c}`,
         onclick:e=>{if(e.altKey){pl.colors=pl.colors.filter(x=>x!==c);skPalsSave();render();return;}skUseColor(c);},oncontextmenu:e=>{e.preventDefault();pl.colors=pl.colors.filter(x=>x!==c);skPalsSave();render();}})):null,
         h('button',{class:'skpaladd',title:'Add the current color','aria-label':'Add the current color to this palette',disabled:pl.colors.includes(cur),onclick:()=>{if(!pl.colors.includes(cur)){pl.colors=pl.colors.concat([cur]);skPalsSave();render();}}},'+')));
     requestAnimationFrame(()=>{const x=Math.max(4,Math.min(innerWidth-el.getBoundingClientRect().width-4,o.x)),y=Math.max(4,Math.min(innerHeight-el.getBoundingClientRect().height-4,o.y));el.style.left=x+'px';el.style.top=y+'px';});
@@ -10495,7 +10528,7 @@ function skSizeFloatView(){if(!SKW||!S.skSizeFloat)return null;
   const close=h('button',{class:'sklb skszx',title:'Close the size panel','aria-label':'Close the size panel',onclick:()=>{S.skSizeFloat=null;saveUI();render();}},skIcoL('x'));
   return skFloatPanel('sksizefloat','Size',S.skSizeFloat,'size',[skSizePad(true)],[close]);}
 /* the color menu and the pen settings, as functions so each can also live in its own floating panel */
-function skColorItems(){const sw=c=>h('button',{class:'skcol'+(c==='#FFFFFF'?' white':''),'aria-pressed':String(skColor().toUpperCase()===c),title:c==='#FFFFFF'?'White':c,'aria-label':c==='#FFFFFF'?'White':c,style:`--c:${c}`,onclick:skPick(()=>{S.skColor=c;if(skSel().length)skRecolor(c);})});
+function skColorItems(){const sw=c=>h('button',{class:'skcol'+(skLightC(c)?' white':''),'aria-pressed':String(skColor().toUpperCase()===c),title:c==='#FFFFFF'?'White':c,'aria-label':c==='#FFFFFF'?'White':c,style:`--c:${c}`,onclick:skPick(()=>{S.skColor=c;if(skSel().length)skRecolor(c);})});
           /* the rainbow swatch opens the system color picker; the last few custom colors are kept after the standard ones */
           const recent=(S.skRecent||[]).slice(0,8);
           const pick=h('button',{class:'skcol skcustom','aria-pressed':String(!!S.skWheel),title:'Color wheel: pick any color','aria-label':'Color wheel','aria-expanded':String(!!S.skWheel),onclick:()=>{S.skWheel=!S.skWheel;render();}});
@@ -10506,7 +10539,7 @@ function skColorItems(){const sw=c=>h('button',{class:'skcol'+(c==='#FFFFFF'?' w
                 h('div',{class:'skpenc skgrow'},h('label',{class:'skpent'},h('input',{type:'checkbox',checked:sOn||!fOn,disabled:!fOn,onchange:e=>skPenStrokeSet(e.target.checked)}),'Stroke'),
                   h('label',{class:'skpent'},h('input',{type:'checkbox',checked:fOn,onchange:e=>skPenFillSet(e.target.checked)}),'Fill (closed paths)'))];})():[];
           const eye=h('button',{class:'skcol skeyecol',title:'Eyedropper: pick a color from anywhere on the screen (or the canvas)','aria-label':'Eyedropper',onclick:e=>{e.stopPropagation();skEyeDrop();}},skIcoL('eyedrop'));
-          return skSecs('col',pc.concat(SK_COLORS.map(sw),[pick,eye],S.skWheel?[skWheelPanel()]:[],recent.length?[h('div',{class:'skgh'},'Recent'),...recent.map(sw)]:[],[h('div',{class:'skgh'},'Gradient'),skGradPanel()],[h('div',{class:'skgh'},'Palettes'),S.skPalFloat?h('button',{class:'skrow skgrow',onclick:()=>{S.skPalShow=!S.skPalShow;S.skPop=null;saveUI();render();}},skIcoL('palette'),(S.skPalShow?'Hide':'Show')+' Palettes panel  (Shift+P)'):h('div',{class:'skgrow skpalwrap'},skPalettesView(false))],[h('hr',{class:'sksecend'})],S.skColFloat?[]:[h('button',{class:'skrow skgrow',onclick:()=>{S.skPop=null;S.skColFloat={x:Math.max(8,innerWidth-380),y:90};S.skColHide=false;saveUI();render();}},skIcoL('float'),'Float the color panel')]),true);}
+          return skSecs('col',pc.concat(SK_COLORS.map(sw),[pick,eye],S.skWheel?[skWheelPanel()]:[],recent.length?[h('div',{class:'skgh'},'Recent'),...recent.map(sw)]:[],SKW?[h('div',{class:'skgh'},'Background'),h('div',{class:'skgrow'},skBgColorRow(SKW.doc,true))]:[],[h('div',{class:'skgh'},'Gradient'),skGradPanel()],[h('div',{class:'skgh'},'Palettes'),S.skPalFloat?h('button',{class:'skrow skgrow',onclick:()=>{S.skPalShow=!S.skPalShow;S.skPop=null;saveUI();render();}},skIcoL('palette'),(S.skPalShow?'Hide':'Show')+' Palettes panel  (Shift+P)'):h('div',{class:'skgrow skpalwrap'},skPalettesView(false))],[h('hr',{class:'sksecend'})],S.skColFloat?[]:[h('button',{class:'skrow skgrow',onclick:()=>{S.skPop=null;S.skColFloat={x:Math.max(8,innerWidth-380),y:90};S.skColHide=false;saveUI();render();}},skIcoL('float'),'Float the color panel')]),true);}
 function skSizeItems(){const raw=skSizeItems0(),pad=raw[0],fl=raw[1],flat=raw.slice(2).flat(Infinity).filter(Boolean),isC=(e,c)=>e&&e.classList&&e.classList.contains(c);
   const k=flat.findIndex(e=>isC(e,'skszrow')),tpr=k>0?flat.slice(0,k):[],rest=k>=0?flat.slice(k):flat,pi=rest.findIndex(e=>isC(e,'skmh')),sizeP=pi<0?rest:rest.slice(0,pi),penP=pi<0?[]:rest.slice(pi);
   for(const e of tpr.concat(penP))if(isC(e,'skmh')){e.classList.remove('skmh');e.classList.add('skgh');}
@@ -10585,7 +10618,6 @@ function skToolbar(){try{skSelColorSync();}catch(e){}const fl=!!S.skFloat,t=skTo
             h('button',{class:'skrow',onclick:skMakeInf},skIcoL('infinite'),'Make it infinite')]):null,
         doc.inf?null:h('button',{class:'skrow','aria-pressed':String(S.skBox!==false),onclick:()=>{S.skBox=S.skBox===false;saveUI();render();}},skIcoL('outline'),'Canvas outline '+(S.skBox!==false?'on':'off')),
         h('button',{class:'skrow',onclick:()=>{doc.bg=doc.bg==='grid'?'dots':doc.bg==='dots'?'blank':'grid';S.skBg=doc.bg;saveUI();skSave();render();}},skIcoL('bg_'+(doc.bg||'blank')),'Background: '+(doc.bg==='grid'?'grid':doc.bg==='dots'?'dots':'blank')),
-        skBgColorRow(doc),
         h('div',{class:'skgh'},'Interface'),
         h('div',{class:'skuisz'},h('span',null,'Interface size'),h('div',{class:'skuiszb'},SK_UI.map(([v,l])=>h('button',{class:'skpb'+(skUI()===v?' on':''),'aria-pressed':String(skUI()===v),title:l,onclick:()=>skUISet(v)},l[0]==='E'?'XL':l[0])))),
         h('button',{class:'skrow',onclick:skPick(()=>{S.skFloat=!fl;})},skIcoL(fl?'dock':'float'),fl?'Dock the toolbar':'Float the toolbar'),
@@ -10624,9 +10656,9 @@ function skBgApply(doc,c){const v=c==='T'?'T':c&&c.toUpperCase()!=='#FFFFFF'?c.t
 /* pick the background from anything on screen (where the browser allows it), otherwise from a line or fill in the drawing */
 async function skBgPick(doc){if(window.EyeDropper){S.skPop=null;render();try{const r=await new EyeDropper().open();if(r&&r.sRGBHex){const c=/^#/.test(r.sRGBHex)?r.sRGBHex:'#'+r.sRGBHex.match(/\d+/g).slice(0,3).map(v=>skHex2(+v)).join('');skBgApply(doc,c.toUpperCase());flash('Background color picked');}}catch(e){}return;}
   S.skPickBg=true;if(skTool()!=='pick')S.skPrevTool=skTool();S.skTool='pick';S.skPop=null;flash('Tap a line or fill to use its color for the background');render();}
-function skBgColorRow(doc){const cur=doc.bgt?'T':(doc.bgc||'#FFFFFF').toUpperCase(),set=c=>skBgApply(doc,c);
-  const sw=c=>h('button',{class:'skcol'+(c==='#FFFFFF'?' white':''),'aria-pressed':String(cur===c),title:c==='#FFFFFF'?'White':c,'aria-label':'Background '+(c==='#FFFFFF'?'white':c),style:`--c:${c}`,onclick:()=>set(c)});
-  return h('div',{class:'skbgc'},h('div',{class:'skmh'},'Background color'),h('div',{class:'skbgcs'},h('button',{class:'skcol sktransw','aria-pressed':String(cur==='T'),title:'Transparent (checkerboard, like After Effects). PNG exports keep it see-through','aria-label':'Transparent background',onclick:()=>set('T')}),['#FFFFFF'].concat(SK_COLORS.filter(c=>c!=='#FFFFFF')).map(sw),
+function skBgColorRow(doc,noHead){const cur=doc.bgt?'T':(doc.bgc||'#FFFFFF').toUpperCase(),set=c=>skBgApply(doc,c);
+  const sw=c=>h('button',{class:'skcol'+(skLightC(c)?' white':''),'aria-pressed':String(cur===c),title:c==='#FFFFFF'?'White':c,'aria-label':'Background '+(c==='#FFFFFF'?'white':c),style:`--c:${c}`,onclick:()=>set(c)});
+  return h('div',{class:'skbgc'},noHead?null:h('div',{class:'skmh'},'Background color'),h('div',{class:'skbgcs'},h('button',{class:'skcol sktransw','aria-pressed':String(cur==='T'),title:'Transparent (checkerboard, like After Effects). PNG exports keep it see-through','aria-label':'Transparent background',onclick:()=>set('T')}),['#FFFFFF'].concat(SK_COLORS.filter(c=>c!=='#FFFFFF')).map(sw),
     h('button',{class:'skcol skcustom','aria-pressed':String(!!S.skBgWheel),title:'Any color (color wheel)','aria-label':'Pick any background color',onclick:()=>{S.skBgWheel=!S.skBgWheel;render();}}),
     h('button',{class:'skbgpick',title:window.EyeDropper?'Pick the background color from anywhere on screen':'Pick the background color from a line or fill in the drawing','aria-label':'Eyedropper for the background color',onclick:()=>skBgPick(doc)},skIcoL('eyedrop'))),
     S.skBgWheel?skWheelPanel({get:()=>(doc.bgc||'#FFFFFF'),live:c=>{const st=document.querySelector('#app .skstage');if(st)st.style.background=c;},commit:c=>set(c)}):null);}
