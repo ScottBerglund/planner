@@ -1737,8 +1737,8 @@ body:has(.sbplayer) .toast{z-index:10060;bottom:110px}
 
 /* docked columns and their icon strip */
 .skdockfold{font:700 1rem/1 system-ui,sans-serif;opacity:.6}.skdockfold:hover{opacity:1}
-.skdockstrip{position:fixed;left:6px;z-index:96;display:flex;flex-direction:column;gap:4px;padding:5px;border-radius:12px;background:var(--sheet,#fff);box-shadow:0 4px 18px rgba(0,0,0,.16)}
-.skdockstrip.right{left:auto;right:6px}
+.skdockstrip{position:fixed;left:0;border-top-left-radius:0!important;border-bottom-left-radius:0!important;z-index:96;display:flex;flex-direction:column;gap:4px;padding:5px;border-radius:12px;background:var(--sheet,#fff);box-shadow:0 4px 18px rgba(0,0,0,.16)}
+.skdockstrip.right{left:auto;right:0;border-radius:12px 0 0 12px!important}
 .skdockb{width:34px;height:34px;border:0;border-radius:9px;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;font:700 1rem/1 system-ui,sans-serif}
 .skdockb svg{width:18px;height:18px}.skdockb:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}.skdockb.on{background:var(--ink);color:var(--paper,#fff)}
 .skdockun{opacity:.55;height:24px}
@@ -1750,6 +1750,8 @@ body:has(.sbplayer) .toast{z-index:10060;bottom:110px}
 .sksecfl{flex:none;width:26px;height:22px;border:0;background:none;color:var(--ink);opacity:.35;display:grid;place-items:center;cursor:pointer;padding:0;border-radius:6px}.sksecfl svg{width:14px;height:14px}
 .sksecfl:hover{opacity:.9;background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .sksecpanel{width:320px}
+.skdockL:not(.skdockfly){border-top-left-radius:0!important;border-bottom-left-radius:0!important;border-left:0!important}
+.skdockR:not(.skdockfly){border-top-right-radius:0!important;border-bottom-right-radius:0!important;border-right:0!important}
 
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
@@ -3282,7 +3284,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261201124323',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261201144129',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8173,10 +8175,11 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
       if(hd==='piv'){const now=Date.now();if(now-(SKW.pivTap||0)<350){SKW.pivTap=0;SKW.piv=null;flash('Anchor point back in the middle');drawLive();return;}SKW.pivTap=now;
         cur={piv:true,id:e.pointerId,touch:e.pointerType==='touch',at:[x,y],k:pivKey(sel),b};drawLive();return;}
       if(hd!=null||(b&&!e.shiftKey&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h))xfStart(e,x,y,hd==null?'move':hd);
-      else if(skTool()==='ptr'&&(()=>{/* Selection tool: press on a line to select it and drag it straight away (Shift adds or removes, Alt removes) */
+      else if(skTool()==='ptr'&&(()=>{/* Selection tool: press on a line to select it and drag it straight away (Shift adds or removes, Alt drags a copy) */
         const hs=new Set(hits(x,y,st=>skSelable(doc,st))),order=skVisStrokes(doc);let hit=null;for(let i=order.length-1;i>=0;i--)if(hs.has(doc.strokes.indexOf(order[i]))){hit=order[i];break;}
         if(!hit)return false;const cs=skSel();
-        if(e.altKey){const gg=skGroupExpand([hit]);SKW.sel=cs.filter(x=>!gg.includes(x));S.inking=false;render();return true;}
+        /* Alt+drag: a copy of it moves, the original stays (like Illustrator) */
+        if(e.altKey){if(!cs.includes(hit))SKW.sel=skGroupExpand([hit]);xfStart(e,x,y,'move');S.inkRender=true;return true;}
         if(e.shiftKey){const gg=skGroupExpand([hit]);SKW.sel=cs.includes(hit)?cs.filter(x=>!gg.includes(x)):cs.concat(gg);S.inking=false;render();return true;}
         if(!cs.includes(hit))SKW.sel=[hit];xfStart(e,x,y,'move');S.inkRender=true;return true;})()){}
       else cur={sel:skTool()==='ptr'?'rect':skTool(),id:e.pointerId,touch:e.pointerType==='touch',pts:[x,y],ss:[e.clientX-lr.left,e.clientY-lr.top],add:e.shiftKey,sub:e.altKey};
@@ -9838,16 +9841,16 @@ function skStackSoon(){if(SKSTQ)return;SKSTQ=true;queueMicrotask(()=>{SKSTQ=fals
 function skStackLayout(){document.querySelectorAll('.skdockstrip').forEach(b=>{b._live=0;});
   for(const st of skStacks()){let els=st.k.map(skPanelEl).filter(Boolean);if(!els.length)continue;
     const k=parseFloat(getComputedStyle(els[0]).getPropertyValue('--skui'))||1;if(st.w)els.forEach(el=>{el.style.width=st.w+'px';});
-    els.forEach(el=>{el.classList.toggle('skdocked',!!st.dock);el.classList.remove('skdockhide');skDockFoldBtn(el,st,el===els[0]);});
+    els.forEach(el=>{el.classList.toggle('skdocked',!!st.dock);el.classList.toggle('skdockL',st.dock==='L');el.classList.toggle('skdockR',st.dock==='R');el.classList.remove('skdockhide');skDockFoldBtn(el,st,el===els[0]);});
     if(st.dock&&st.fold){skDockStrip(st,els);continue;}
-    const W=els[0].getBoundingClientRect().width;let x=st.dock==='L'?6:st.dock==='R'?innerWidth-W-6:Math.max(4,Math.min(innerWidth-W-4,st.x)),y=Math.max(4,Math.min(innerHeight-40,st.y));
+    const W=els[0].getBoundingClientRect().width;let x=st.dock==='L'?0:st.dock==='R'?innerWidth-W:Math.max(4,Math.min(innerWidth-W-4,st.x)),y=Math.max(4,Math.min(innerHeight-40,st.y));
     const y0=y;els.forEach((el,i)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.right='auto';el.style.bottom='auto';el.classList.add('skstacked');el.classList.toggle('skstackhead',i===0);el.classList.toggle('skstacklast',i===els.length-1);y+=el.getBoundingClientRect().height;});
     /* one shadow and one rounded outline for the whole stack, drawn behind it */
     const par=els[0].parentElement;let bg=par&&[...par.querySelectorAll(':scope > .skstackbg')].find(b=>b.dataset.head===els[0].dataset.skp);
-    if(els.length>1&&par){if(!bg){bg=h('div',{class:'skstackbg','aria-hidden':'true'});bg.dataset.head=els[0].dataset.skp;par.insertBefore(bg,els[0]);}bg.style.cssText=`left:${x}px;top:${y0}px;width:${W}px;height:${y-y0}px`;bg._live=1;}else if(bg)bg.remove();}
+    if(els.length>1&&par){if(!bg){bg=h('div',{class:'skstackbg','aria-hidden':'true'});bg.dataset.head=els[0].dataset.skp;par.insertBefore(bg,els[0]);}bg.style.cssText=`left:${x}px;top:${y0}px;width:${W}px;height:${y-y0}px`;bg.classList.toggle('skdockL',st.dock==='L');bg.classList.toggle('skdockR',st.dock==='R');bg._live=1;}else if(bg)bg.remove();}
   document.querySelectorAll('.skstackbg').forEach(b=>{if(!b._live)b.remove();b._live=0;});
   document.querySelectorAll('.skdockstrip').forEach(b=>{if(!b._live)b.remove();});
-  document.querySelectorAll('.skdocked').forEach(el=>{const st=skStackOf(el.dataset.skp);if(!st||!st.dock){el.classList.remove('skdocked','skdockhide','skdockfly');const fb=el.querySelector('.skdockfold');if(fb)fb.remove();}});
+  document.querySelectorAll('.skdocked').forEach(el=>{const st=skStackOf(el.dataset.skp);if(!st||!st.dock){el.classList.remove('skdocked','skdockhide','skdockfly','skdockL','skdockR');const fb=el.querySelector('.skdockfold');if(fb)fb.remove();}});
   document.querySelectorAll('.skstacked').forEach(el=>{if(!skStackOf(el.dataset.skp))el.classList.remove('skstacked','skstackhead','skstacklast');});}
 /* ---------- docking: drag a panel to the left or right edge and it joins that side's column; the column folds toward its edge into a strip of icons ---------- */
 const SK_DOCKICO={'sec:Colors':'palette','sec:Stroke & fill':'tint',layers:'layers',pals:'palette',pf:'pf_unite',tl:'tlrows',col:'tint',pen:'pressure',size:'sizestrip','sec:Recent':'reset','sec:Background':'bg_blank','sec:Gradient':'tint'};
@@ -9862,7 +9865,7 @@ function skDockStrip(st,els){const par=els[0].parentElement;if(!par)return;let s
   sb.style.top=Math.max(4,Math.min(innerHeight-80,st.y))+'px';
   const un=h('button',{class:'skdockb skdockun',title:'Unfold the column','aria-label':'Unfold the column',onclick:e=>{e.stopPropagation();st.fold=false;st.open=null;saveUI();skStackLayout();}},st.dock==='L'?'»':'«');sb.appendChild(un);
   for(const el of els){const key=el.dataset.skp,on=st.open===key,b=h('button',{class:'skdockb'+(on?' on':''),title:skDockName(key),'aria-label':skDockName(key),'aria-pressed':String(on),onclick:e=>{e.stopPropagation();st.open=on?null:key;skStackLayout();}},skIcoL(skDockIco(key)));sb.appendChild(b);
-    if(on){el.classList.remove('skdockhide');requestAnimationFrame(()=>{const sr=sb.getBoundingClientRect(),br=b.getBoundingClientRect(),W=el.getBoundingClientRect().width;el.style.left=(st.dock==='L'?sr.right+8:sr.left-8-W)+'px';el.style.top=Math.max(4,Math.min(innerHeight-el.getBoundingClientRect().height-4,br.top-6))+'px';el.style.right='auto';el.style.bottom='auto';});el.classList.add('skdockfly');}
+    if(on){el.classList.remove('skdockhide');requestAnimationFrame(()=>{const sr=sb.getBoundingClientRect(),br=b.getBoundingClientRect(),W=el.getBoundingClientRect().width;el.style.left=(st.dock==='L'?sr.right+6:sr.left-6-W)+'px';el.style.top=Math.max(4,Math.min(innerHeight-el.getBoundingClientRect().height-4,br.top-6))+'px';el.style.right='auto';el.style.bottom='auto';});el.classList.add('skdockfly');}
     else{el.classList.add('skdockhide');el.classList.remove('skdockfly');}}
   els.forEach(el=>{if(st.open!==el.dataset.skp)el.classList.remove('skdockfly');});}
 /* picking the background: a tap on any swatch (a palette, the color menu, the generator) uses that color too */
