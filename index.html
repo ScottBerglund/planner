@@ -3144,13 +3144,17 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
       tc=google.accounts.oauth2.initTokenClient({client_id:window.GC_CLIENT_ID,scope:SCOPE,hint,
         callback:r=>{busy=null;if(r.error)return rej(err('needs_reauth',r.error));
           tok={t:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1000};
-          try{localStorage.setItem('gcTok',JSON.stringify(tok));localStorage.setItem('gcOK','1');}catch(e){}
+          try{localStorage.setItem('gcTok',JSON.stringify(tok));localStorage.setItem('gcOK','1');localStorage.removeItem('gcAuto');}catch(e){}
           res();refreshAll();},
         error_callback:e=>{busy=null;rej(err('needs_reauth',(e&&e.type)||'popup closed'));}});
       tc.requestAccessToken({prompt:prompt==null?(had()?'':'consent'):prompt});});
     return busy;}
   /* after the hour runs out, the next click anywhere renews it (Google only lets the popup open from a click) */
-  addEventListener('pointerdown',()=>{if(!live()&&had()&&!busy&&W.size)connect('').catch(()=>{});},true);
+  /* ...but never over and over: at most one automatic try every 30 minutes, and none after two that didn't finish
+     (then the Calendar's Reconnect button is the way back; a successful sign-in clears the count) */
+  const AK='gcAuto',ag=()=>{try{return JSON.parse(localStorage.getItem(AK)||'{}');}catch(e){return {};}},as=v=>{try{localStorage.setItem(AK,JSON.stringify(v));}catch(e){}};
+  addEventListener('pointerdown',()=>{if(live()||!had()||busy||!W.size)return;const a=ag();if((a.fail||0)>=2||Date.now()-(a.at||0)<30*60000)return;
+    as({at:Date.now(),fail:(a.fail||0)+1});connect('').then(()=>as({at:Date.now(),fail:0})).catch(()=>{});},true);
   async function api(path,{method='GET',q,body}={}){
     if(!live())throw err('needs_reauth','Google Calendar needs connecting');
     const u=new URL(API+path);if(q)for(const k in q)if(q[k]!=null&&q[k]!=='')u.searchParams.set(k,q[k]);
@@ -3203,7 +3207,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261130115435',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261201105547',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
