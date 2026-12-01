@@ -1026,9 +1026,9 @@ html:root #app{max-width:none!important;padding-inline:var(--gut)!important}
 .sksz{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid transparent;border-radius:8px;background:none;cursor:pointer;color:var(--ink)}
 .sksz i{display:block;border-radius:50%;background:currentColor}
 .sksz[aria-pressed="true"]{border-color:var(--ink)}
-.skcol{width:24px;height:24px;border-radius:50%;border:2px solid var(--paper);box-shadow:0 0 0 1.5px var(--rule);background:var(--c);cursor:pointer;padding:0}
-.skcol.white{box-shadow:0 0 0 1.5px var(--graphite)}
-.skcol.skcustom{position:relative;display:block;background:conic-gradient(#f44,#fb0,#ee4,#4c6,#2bd,#46f,#b4e,#f44);box-shadow:0 0 0 1.5px var(--rule);overflow:hidden}
+.skcol{width:24px;height:24px;border-radius:7px;border:0;box-shadow:0 1px 3px rgba(0,0,0,.22),0 0 1px rgba(0,0,0,.18);background:var(--c);cursor:pointer;padding:0;position:relative;transition:transform .12s}
+.skcol.white{}
+.skcol.skcustom{position:relative;display:block;background:conic-gradient(#f44,#fb0,#ee4,#4c6,#2bd,#46f,#b4e,#f44);overflow:hidden}
 .skwheel{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;padding-top:6px;border-top:1px solid var(--line,#e5e5e5);margin-top:2px}
 .skwh{position:relative;width:260px;height:260px;margin:0 auto;touch-action:none;cursor:crosshair}
 .skwh canvas{width:260px;height:260px;border-radius:50%;display:block}
@@ -1040,7 +1040,8 @@ html:root #app{max-width:none!important;padding-inline:var(--gut)!important}
 .skwrow b{width:30px;height:30px;border-radius:8px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);flex:none}
 .skwrow input{flex:1;min-width:0;font:inherit;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line,#ddd);border-radius:8px;padding:.35rem .5rem;background:var(--sheet,#fff);color:var(--ink)}
 .skcol.skcustom input{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);opacity:0;cursor:pointer;border:0;padding:0}
-.skcol[aria-pressed="true"]{box-shadow:0 0 0 2.5px var(--ink)}
+.skcol[aria-pressed="true"]{transform:scale(1.14);box-shadow:0 3px 8px rgba(0,0,0,.28),0 0 1px rgba(0,0,0,.2)}
+.skcol[aria-pressed="true"]::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.45)}
 .sktxt{gap:.3rem 1rem;font-size:.9rem}
 .sktxt .tlink:disabled{opacity:.35}
 .skexp{position:relative}
@@ -1081,8 +1082,8 @@ body.grabbing .sklive{cursor:grabbing}
 .skcar{font-size:.6rem;color:var(--graphite);margin-left:1px}
 .skdot{display:block;border-radius:50%;background:currentColor;color:var(--ink)}
 .skpb .skdot{background:var(--ink)}
-.skcol.cur{display:block;width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1.5px var(--rule)}
-.skcol.cur.white{box-shadow:0 0 0 1.5px var(--graphite)}
+.skcol.cur{display:block;width:22px;height:22px;border-radius:7px;background:var(--c)}
+.skcol.cur.white{}
 .skpop{position:absolute;top:calc(100% + 6px);left:0;z-index:40;background:var(--sheet,#fff);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:6px;display:flex;gap:4px}
 .skpop.row{flex-direction:row;align-items:center}
 .skpop.grid{display:grid;grid-template-columns:repeat(5,28px);gap:8px;padding:10px}
@@ -1534,7 +1535,7 @@ body:has(.sbplayer) .toast{z-index:10060;bottom:110px}
 .skpenfloat .skscr{display:flex;flex-direction:column;gap:2px}
 .sksizefloat{width:11rem}
 .skszfl{display:flex;gap:12px;padding:0 6px 6px}.skszfl .tlink{display:inline-flex;align-items:center;gap:5px;font-size:.8rem}.skszfl svg{width:16px;height:16px}
-.skeyecol{display:flex;align-items:center;justify-content:center;background:var(--sheet,#fff)!important;box-shadow:0 0 0 1.5px var(--rule)}.skeyecol svg{width:16px;height:16px}
+.skeyecol{display:flex;align-items:center;justify-content:center;background:none!important;box-shadow:none;color:var(--ink)}.skeyecol:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)!important}.skeyecol svg{width:16px;height:16px}
 .skeyeb svg{width:18px;height:18px}
 /* collapsible sections inside grid menus (colour) */
 .sksecgrid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(26px,1fr));gap:7px;justify-items:center}
@@ -1709,6 +1710,11 @@ body:has(.sbplayer) .toast{z-index:10060;bottom:110px}
 .skgacts{display:flex;gap:6px;margin-left:auto;flex:none}
 .skghist{display:flex;flex-direction:column;gap:8px}.skgrow{display:flex;align-items:center;gap:10px}.skgrow .skgsrc{width:150px;flex:none}
 @media (max-width:640px){.skgrow{flex-wrap:wrap}.skgrow .skgstrip{flex-basis:100%}.skgrow .skgsrc{width:auto;flex:1}.skgright{margin-left:0;width:100%}.skgroll{margin-left:auto}}
+
+.skbgpick{width:24px;height:24px;border:0;border-radius:7px;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}.skbgpick svg{width:18px;height:18px}
+.skbgpick:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+
+.skpals{min-width:0;max-width:100%}.skpalbtns{display:flex;flex-wrap:wrap;column-gap:4px}.skpalbtns .skrow{min-width:0}
 
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
@@ -3241,7 +3247,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261201111131',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261201111731',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8111,6 +8117,7 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
       const top=keep=>{for(let i=order.length-1;i>=0;i--){const st=order[i];if(keep(st)&&hs.has(doc.strokes.indexOf(st)))return st;}return null;};
       const found=top(()=>true);
       if(!found){flash('No colour there. Tap on a line or a filled area.');return;}const fc=colAt(found,x,y).c;
+      if(S.skPickBg){S.skPickBg=false;S.skTool=S.skPrevTool&&S.skPrevTool!=='pick'?S.skPrevTool:'pen';skBgApply(doc,fc);flash('Background colour picked');return;}
       /* something selected: copy the colour onto it (lines take it as their line colour, fills as their fill; with Fill active it always sets the fill) and stay on the eyedropper */
       const hasSel=skSel().length||(S.skColTarget==='fill'&&skPenSel().length);
       if(hasSel){S.skColor=fc;S.skGStop=null;skRecolor(fc);saveUI();flash('Colour applied to the selection');render();return;}
@@ -10202,7 +10209,7 @@ function skPalettesView(floating){const P=skPals(),cur=skColor().toUpperCase();
       h('div',{class:'skpalc'},pl.colors.length?pl.colors.map(c=>h('button',{class:'skcol'+(c==='#FFFFFF'?' white':''),'aria-pressed':String(cur===c),title:c+' · Alt+click (or right-click) to remove',style:`--c:${c}`,
         onclick:e=>{if(e.altKey){pl.colors=pl.colors.filter(x=>x!==c);skPalsSave();render();return;}skUseColor(c);},oncontextmenu:e=>{e.preventDefault();pl.colors=pl.colors.filter(x=>x!==c);skPalsSave();render();}})):h('span',{class:'skpale'},'Empty. + adds the current colour.')));};
   const dockBtn=h('button',{class:'skrow',onclick:()=>{S.skPalFloat=!S.skPalFloat;S.skPalShow=true;S.skPop=null;saveUI();render();}},skIcoL(floating?'dock':'float'),floating?'Dock in the colour menu':'Float the palettes');
-  return h('div',{class:'skpals'},floating?null:h('div',{class:'skgh'},'Palettes'),P.map(block),
+  return h('div',{class:'skpals'},P.map(block),
     h('div',{class:'skpalbtns'},h('button',{class:'skrow',onclick:()=>skPalNew([cur])},skIcoL('palplus'),'New palette'),h('button',{class:'skrow',title:'Open the full-screen palette generator: eras & moods, colour wheel, from an image',onclick:()=>{S.skGenOpen=true;S.skPop=null;render();}},skIcoL('palette'),'Generate…'),
       SKW&&SKW.doc.strokes.length?h('button',{class:'skrow',title:'The colours used in this drawing, most used first',onclick:()=>skPalNew(skDocColors(SKW.doc),(SKW.doc.name||'Drawing')+' colours')},skIcoL('palette'),'From this drawing'):null,dockBtn));}
 /* ---------- Palette generator: a full-screen place to roll, compare, favourite and save palettes (no network, no AI) ---------- */
@@ -10592,10 +10599,16 @@ addEventListener('pointerup',e=>{if(e.button>0)return;const el=e.target.closest&
 /* background colour: shows on the canvas and in PNG / SVG / PDF; in After Effects it only sets a new comp's background (the comp stays transparent) */
 /* background: a colour, white (null) or 'T' = transparent (shown as a checkerboard) */
 function skBgSet(d,v){if(v==='T'){d.bgt=true;d.bgc=null;}else{delete d.bgt;d.bgc=v||null;}}
-function skBgColorRow(doc){const cur=doc.bgt?'T':(doc.bgc||'#FFFFFF').toUpperCase(),set=c=>{const v=c==='T'?'T':c&&c.toUpperCase()!=='#FFFFFF'?c.toUpperCase():null;const b=doc.bgt?'T':doc.bgc||null;if(b===v)return;skBgSet(doc,v);SKW.undo.push({type:'bgc',a:b,b:v});SKW.redo.length=0;skSave();render();};
+/* set the background colour (one undo) */
+function skBgApply(doc,c){const v=c==='T'?'T':c&&c.toUpperCase()!=='#FFFFFF'?c.toUpperCase():null;const b=doc.bgt?'T':doc.bgc||null;if(b===v)return;skBgSet(doc,v);SKW.undo.push({type:'bgc',a:b,b:v});SKW.redo.length=0;skSave();render();}
+/* pick the background from anything on screen (where the browser allows it), otherwise from a line or fill in the drawing */
+async function skBgPick(doc){if(window.EyeDropper){S.skPop=null;render();try{const r=await new EyeDropper().open();if(r&&r.sRGBHex){const c=/^#/.test(r.sRGBHex)?r.sRGBHex:'#'+r.sRGBHex.match(/\d+/g).slice(0,3).map(v=>skHex2(+v)).join('');skBgApply(doc,c.toUpperCase());flash('Background colour picked');}}catch(e){}return;}
+  S.skPickBg=true;if(skTool()!=='pick')S.skPrevTool=skTool();S.skTool='pick';S.skPop=null;flash('Tap a line or fill to use its colour for the background');render();}
+function skBgColorRow(doc){const cur=doc.bgt?'T':(doc.bgc||'#FFFFFF').toUpperCase(),set=c=>skBgApply(doc,c);
   const sw=c=>h('button',{class:'skcol'+(c==='#FFFFFF'?' white':''),'aria-pressed':String(cur===c),title:c==='#FFFFFF'?'White':c,'aria-label':'Background '+(c==='#FFFFFF'?'white':c),style:`--c:${c}`,onclick:()=>set(c)});
   return h('div',{class:'skbgc'},h('div',{class:'skmh'},'Background colour'),h('div',{class:'skbgcs'},h('button',{class:'skcol sktransw','aria-pressed':String(cur==='T'),title:'Transparent (checkerboard, like After Effects). PNG exports keep it see-through','aria-label':'Transparent background',onclick:()=>set('T')}),['#FFFFFF'].concat(SK_COLORS.filter(c=>c!=='#FFFFFF')).map(sw),
-    h('button',{class:'skcol skcustom','aria-pressed':String(!!S.skBgWheel),title:'Any colour (colour wheel)','aria-label':'Pick any background colour',onclick:()=>{S.skBgWheel=!S.skBgWheel;render();}})),
+    h('button',{class:'skcol skcustom','aria-pressed':String(!!S.skBgWheel),title:'Any colour (colour wheel)','aria-label':'Pick any background colour',onclick:()=>{S.skBgWheel=!S.skBgWheel;render();}}),
+    h('button',{class:'skbgpick',title:window.EyeDropper?'Pick the background colour from anywhere on screen':'Pick the background colour from a line or fill in the drawing','aria-label':'Eyedropper for the background colour',onclick:()=>skBgPick(doc)},skIcoL('eyedrop'))),
     S.skBgWheel?skWheelPanel({get:()=>(doc.bgc||'#FFFFFF'),live:c=>{const st=document.querySelector('#app .skstage');if(st)st.style.background=c;},commit:c=>set(c)}):null);}
 function skCorner(){const doc=SKW.doc;return h('div',{class:'skcorner'},skBackBtn(),skNameView(doc));}
 function skCornerOld(){const doc=SKW.doc;return h('div',{class:'skcorner'},h('button',{class:'tlink skback',title:'Back to all sketches','aria-label':'Back to all sketches',onclick:skClose},tri('l')),
