@@ -1173,7 +1173,7 @@ input.sklname{background:var(--sheet,#fff);border:1px solid var(--line,#ddd);cur
 .sksimpb{display:flex;gap:6px;justify-content:flex-end}.sksimpb .skpri{background:var(--ink);color:var(--paper,#fff)}
 .skgh{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.55;padding:8px 6px 2px}
 .skguide .sklname svg{width:15px;height:15px;vertical-align:-2px;opacity:.7}
-.skpop.grid.skcolpop{grid-template-columns:repeat(10,26px);gap:4px;max-height:calc(100vh - 120px);overflow:auto}.skgrow{grid-column:1/-1}.skpop.grid .skgh.skgrow{padding:2px 0 0}
+.skpop.grid.skcolpop{grid-template-columns:repeat(10,29px);gap:4px;max-height:calc(100vh - 120px);overflow:auto}.skgrow{grid-column:1/-1}.skpop.grid .skgh.skgrow{padding:2px 0 0}
 .skwnum{display:flex;align-items:center;gap:6px}.skwnum span{width:34px;font-size:.72rem;font-weight:700;letter-spacing:.04em;opacity:.6}.skwnum input{flex:1;min-width:0;width:0;font:inherit;font-size:.85rem;border:1px solid var(--line,#ddd);border-radius:8px;padding:.3rem .35rem;background:var(--sheet,#fff);color:var(--ink)}
 .skpals{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line,#e5e5e5);padding-top:6px}.skpal{display:flex;flex-direction:column;gap:6px}.skpalh{display:flex;align-items:center;gap:2px}.skpaln{flex:1;min-width:0;font:inherit;font-weight:700;font-size:.85rem;border:0;background:transparent;color:inherit;padding:2px 4px;border-radius:6px}.skpaln:focus{outline:1px solid var(--rule,#ccc)}.skpalc{display:flex;flex-wrap:wrap;gap:4px;padding:0 4px}.skpale{font-size:.78rem;opacity:.6}.skpalae{font-size:.7rem;font-weight:800;letter-spacing:.03em}.skpalbtns{display:flex;flex-direction:column}.skpalfloat{width:300px;max-height:calc(100vh - 100px);overflow:auto}
 .sbed{display:flex;flex-direction:column}.sbbar{position:relative;z-index:5}.sbname{font:inherit;font-weight:900;font-size:1.05rem;border:0;background:transparent;color:inherit;width:14ch;padding:2px 4px;border-radius:6px}.sbname:focus{outline:1px solid var(--rule,#ccc)}.sbzl{min-width:3.4em;font-weight:700;font-size:.82rem}
@@ -1732,6 +1732,7 @@ body:has(.sbplayer) .toast{z-index:10060;bottom:110px}
 .skglibuse{border:1px solid var(--rule,#ccc);background:var(--sheet,#fff);color:var(--ink);border-radius:999px;padding:7px 12px;font:700 .8rem/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .skglibuse.on{background:var(--ink);color:var(--paper,#fff);border-color:var(--ink)}
 .skpals{width:100%;align-self:stretch}
+.skpop.grid.skcolpop>.skcol{width:29px;height:29px}.skcolpop .skbgcs .skcol,.skcolpop .skbgcs .skbgpick{width:29px;height:29px}
 
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
@@ -3264,7 +3265,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261201113929',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261201114740',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8133,7 +8134,10 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
     if(skTool()==='pick'||(e.altKey&&e.pointerType==='mouse'&&!skSelTool()&&skTool()!=='pt'&&skTool()!=='vpen'&&skTool()!=='shape')){S.inking=false;const [x,y]=pt(e),order=skVisStrokes(doc),hs=new Set(hits(x,y));
       const top=keep=>{for(let i=order.length-1;i>=0;i--){const st=order[i];if(keep(st)&&hs.has(doc.strokes.indexOf(st)))return st;}return null;};
       const found=top(()=>true);
-      if(!found){flash('No color there. Tap on a line or a filled area.');return;}const fc=colAt(found,x,y).c;
+      /* nothing vector under the tap: take the pixel you see there instead (guide pictures included) */
+      let fc=found?colAt(found,x,y).c:null;
+      if(!fc){try{const cv=document.querySelector('#app .skstage canvas.skcv'),r=cv.getBoundingClientRect(),k=cv.width/r.width,d=cv.getContext('2d').getImageData(Math.floor((e.clientX-r.left)*k),Math.floor((e.clientY-r.top)*k),1,1).data;if(d[3]>8)fc=('#'+skHex2(d[0])+skHex2(d[1])+skHex2(d[2])).toUpperCase();}catch(_){}}
+      if(!fc){flash('No color there. Tap on a line, a fill or a picture.');return;}
       if(S.skPickBg){S.skPickBg=false;S.skTool=S.skPrevTool&&S.skPrevTool!=='pick'?S.skPrevTool:'pen';skBgApply(doc,fc);flash('Background color picked');return;}
       /* something selected: copy the color onto it (lines take it as their line color, fills as their fill; with Fill active it always sets the fill) and stay on the eyedropper */
       const hasSel=skSel().length||(S.skColTarget==='fill'&&skPenSel().length);
@@ -10539,7 +10543,7 @@ function skColorItems(){const sw=c=>h('button',{class:'skcol'+(skLightC(c)?' whi
                 h('div',{class:'skpenc skgrow'},h('label',{class:'skpent'},h('input',{type:'checkbox',checked:sOn||!fOn,disabled:!fOn,onchange:e=>skPenStrokeSet(e.target.checked)}),'Stroke'),
                   h('label',{class:'skpent'},h('input',{type:'checkbox',checked:fOn,onchange:e=>skPenFillSet(e.target.checked)}),'Fill (closed paths)'))];})():[];
           const eye=h('button',{class:'skcol skeyecol',title:'Eyedropper: pick a color from anywhere on the screen (or the canvas)','aria-label':'Eyedropper',onclick:e=>{e.stopPropagation();skEyeDrop();}},skIcoL('eyedrop'));
-          return skSecs('col',pc.concat(SK_COLORS.map(sw),[pick,eye],S.skWheel?[skWheelPanel()]:[],recent.length?[h('div',{class:'skgh'},'Recent'),...recent.map(sw)]:[],SKW?[h('div',{class:'skgh'},'Background'),h('div',{class:'skgrow'},skBgColorRow(SKW.doc,true))]:[],[h('div',{class:'skgh'},'Gradient'),skGradPanel()],[h('div',{class:'skgh'},'Palettes'),S.skPalFloat?h('button',{class:'skrow skgrow',onclick:()=>{S.skPalShow=!S.skPalShow;S.skPop=null;saveUI();render();}},skIcoL('palette'),(S.skPalShow?'Hide':'Show')+' Palettes panel  (Shift+P)'):h('div',{class:'skgrow skpalwrap'},skPalettesView(false))],[h('hr',{class:'sksecend'})],S.skColFloat?[]:[h('button',{class:'skrow skgrow',onclick:()=>{S.skPop=null;S.skColFloat={x:Math.max(8,innerWidth-380),y:90};S.skColHide=false;saveUI();render();}},skIcoL('float'),'Float the color panel')]),true);}
+          return skSecs('col',pc.concat(SK_COLORS.map(sw),[pick,eye],S.skWheel?[skWheelPanel()]:[],recent.length?[h('div',{class:'skgh'},'Recent'),...recent.map(sw)]:[],SKW?[h('div',{class:'skgh'},'Background'),h('div',{class:'skgrow'},skBgColorRow(SKW.doc,true)),S.skBgWheel?skWheelPanel({get:()=>(SKW.doc.bgc||'#FFFFFF'),live:c=>{const st=document.querySelector('#app .skstage');if(st)st.style.background=c;},commit:c=>skBgApply(SKW.doc,c)}):null]:[],[h('div',{class:'skgh'},'Gradient'),skGradPanel()],[h('div',{class:'skgh'},'Palettes'),S.skPalFloat?h('button',{class:'skrow skgrow',onclick:()=>{S.skPalShow=!S.skPalShow;S.skPop=null;saveUI();render();}},skIcoL('palette'),(S.skPalShow?'Hide':'Show')+' Palettes panel  (Shift+P)'):h('div',{class:'skgrow skpalwrap'},skPalettesView(false))],[h('hr',{class:'sksecend'})],S.skColFloat?[]:[h('button',{class:'skrow skgrow',onclick:()=>{S.skPop=null;S.skColFloat={x:Math.max(8,innerWidth-380),y:90};S.skColHide=false;saveUI();render();}},skIcoL('float'),'Float the color panel')]),true);}
 function skSizeItems(){const raw=skSizeItems0(),pad=raw[0],fl=raw[1],flat=raw.slice(2).flat(Infinity).filter(Boolean),isC=(e,c)=>e&&e.classList&&e.classList.contains(c);
   const k=flat.findIndex(e=>isC(e,'skszrow')),tpr=k>0?flat.slice(0,k):[],rest=k>=0?flat.slice(k):flat,pi=rest.findIndex(e=>isC(e,'skmh')),sizeP=pi<0?rest:rest.slice(0,pi),penP=pi<0?[]:rest.slice(pi);
   for(const e of tpr.concat(penP))if(isC(e,'skmh')){e.classList.remove('skmh');e.classList.add('skgh');}
@@ -10654,14 +10658,14 @@ function skBgSet(d,v){if(v==='T'){d.bgt=true;d.bgc=null;}else{delete d.bgt;d.bgc
 /* set the background color (one undo) */
 function skBgApply(doc,c){const v=c==='T'?'T':c&&c.toUpperCase()!=='#FFFFFF'?c.toUpperCase():null;const b=doc.bgt?'T':doc.bgc||null;if(b===v)return;skBgSet(doc,v);SKW.undo.push({type:'bgc',a:b,b:v});SKW.redo.length=0;skSave();render();}
 /* pick the background from anything on screen (where the browser allows it), otherwise from a line or fill in the drawing */
-async function skBgPick(doc){if(window.EyeDropper){S.skPop=null;render();try{const r=await new EyeDropper().open();if(r&&r.sRGBHex){const c=/^#/.test(r.sRGBHex)?r.sRGBHex:'#'+r.sRGBHex.match(/\d+/g).slice(0,3).map(v=>skHex2(+v)).join('');skBgApply(doc,c.toUpperCase());flash('Background color picked');}}catch(e){}return;}
-  S.skPickBg=true;if(skTool()!=='pick')S.skPrevTool=skTool();S.skTool='pick';S.skPop=null;flash('Tap a line or fill to use its color for the background');render();}
+async function skBgPick(doc){if(window.EyeDropper){try{const r=await new EyeDropper().open();if(r&&r.sRGBHex){const c=/^#/.test(r.sRGBHex)?r.sRGBHex:'#'+r.sRGBHex.match(/\d+/g).slice(0,3).map(v=>skHex2(+v)).join('');skBgApply(doc,c.toUpperCase());flash('Background color picked');}}catch(e){if(!(e&&e.name==='AbortError')){S.skPickBg=true;if(skTool()!=='pick')S.skPrevTool=skTool();S.skTool='pick';S.skPop=null;flash('Tap anywhere in the drawing to use that color for the background');render();}}return;}
+  S.skPickBg=true;if(skTool()!=='pick')S.skPrevTool=skTool();S.skTool='pick';S.skPop=null;flash('Tap anywhere in the drawing to use that color for the background');render();}
 function skBgColorRow(doc,noHead){const cur=doc.bgt?'T':(doc.bgc||'#FFFFFF').toUpperCase(),set=c=>skBgApply(doc,c);
   const sw=c=>h('button',{class:'skcol'+(skLightC(c)?' white':''),'aria-pressed':String(cur===c),title:c==='#FFFFFF'?'White':c,'aria-label':'Background '+(c==='#FFFFFF'?'white':c),style:`--c:${c}`,onclick:()=>set(c)});
   return h('div',{class:'skbgc'},noHead?null:h('div',{class:'skmh'},'Background color'),h('div',{class:'skbgcs'},h('button',{class:'skcol sktransw','aria-pressed':String(cur==='T'),title:'Transparent (checkerboard, like After Effects). PNG exports keep it see-through','aria-label':'Transparent background',onclick:()=>set('T')}),['#FFFFFF'].concat(SK_COLORS.filter(c=>c!=='#FFFFFF')).map(sw),
     h('button',{class:'skcol skcustom','aria-pressed':String(!!S.skBgWheel),title:'Any color (color wheel)','aria-label':'Pick any background color',onclick:()=>{S.skBgWheel=!S.skBgWheel;render();}}),
     h('button',{class:'skbgpick',title:window.EyeDropper?'Pick the background color from anywhere on screen':'Pick the background color from a line or fill in the drawing','aria-label':'Eyedropper for the background color',onclick:()=>skBgPick(doc)},skIcoL('eyedrop'))),
-    S.skBgWheel?skWheelPanel({get:()=>(doc.bgc||'#FFFFFF'),live:c=>{const st=document.querySelector('#app .skstage');if(st)st.style.background=c;},commit:c=>set(c)}):null);}
+    S.skBgWheel&&!noHead?skWheelPanel({get:()=>(doc.bgc||'#FFFFFF'),live:c=>{const st=document.querySelector('#app .skstage');if(st)st.style.background=c;},commit:c=>set(c)}):null);}
 function skCorner(){const doc=SKW.doc;return h('div',{class:'skcorner'},skBackBtn(),skNameView(doc));}
 function skCornerOld(){const doc=SKW.doc;return h('div',{class:'skcorner'},h('button',{class:'tlink skback',title:'Back to all sketches','aria-label':'Back to all sketches',onclick:skClose},tri('l')),
   h('input',{id:'skname',class:'skname','data-keep':'1',value:doc.name||'',size:String(Math.max(3,(doc.name||'').length+1)),'aria-label':'Sketch name (tap to rename)',title:'Tap to rename',maxlength:'80',oninput:e=>{e.target.size=Math.max(3,e.target.value.length+1);},onchange:e=>{doc.name=e.target.value.trim()||'Untitled';skSave();}}));}
