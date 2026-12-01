@@ -1733,6 +1733,7 @@ body:has(.sbplayer) .toast{z-index:10060;bottom:110px}
 .skglibuse.on{background:var(--ink);color:var(--paper,#fff);border-color:var(--ink)}
 .skpals{width:100%;align-self:stretch}
 .skpop.grid.skcolpop>.skcol{width:29px;height:29px}.skcolpop .skbgcs .skcol,.skcolpop .skbgcs .skbgpick{width:29px;height:29px}
+.skpalfl svg{width:14px;height:14px}.skpalfl.on{opacity:.9}
 
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
@@ -3265,7 +3266,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261201114740',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261201114826',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -10242,7 +10243,7 @@ function skPalettesView(floating){skPalsMigrate();const P=skPals().filter(pl=>SK
         moreB):null,
       h('div',{class:'skpalc'},pl.colors.map(c=>h('button',{class:'skcol'+(skLightC(c)?' white':''),'aria-pressed':String(cur===c),title:c+' · right-click (or Alt+click) to remove',style:`--c:${c}`,
         onclick:e=>{if(e.altKey){pl.colors=pl.colors.filter(x=>x!==c);skPalsSave();render();return;}skUseColor(c);},oncontextmenu:e=>{e.preventDefault();pl.colors=pl.colors.filter(x=>x!==c);skPalsSave();render();}})),
-        h('button',{class:'skpaladd',title:has?'The current color is already in this palette':'Add the current color','aria-label':'Add the current color to this palette',disabled:has,onclick:()=>{if(!has){pl.colors=pl.colors.concat([cur]);skPalsSave();render();}}},'+'),nm||ren?null:moreB),
+        h('button',{class:'skpaladd',title:has?'The current color is already in this palette':'Add the current color','aria-label':'Add the current color to this palette',disabled:has,onclick:()=>{if(!has){pl.colors=pl.colors.concat([cur]);skPalsSave();render();}}},'+'),h('button',{class:'skpaladd skpalfl'+(solo?' on':''),title:solo?'Dock this palette back':'Float this palette on its own','aria-label':(solo?'Dock ':'Float ')+(nm||'this palette'),'aria-pressed':String(solo),onclick:()=>skPalSolo(pl.id)},skIcoL(solo?'dock':'float')),nm||ren?null:moreB),
       open?h('div',{class:'skpalmenu'},
         mi('swatchplus','Add the current color',()=>{if(!has){pl.colors=pl.colors.concat([cur]);skPalsSave();}close();render();},{disabled:has}),
         mi('swatchminus','Remove the selected color',()=>{pl.colors=pl.colors.filter(x=>x!==cur);skPalsSave();close();render();},{disabled:!has,title:has?'Takes '+cur+' out of this palette':'Tap one of this palette’s colors first (or right-click a color to remove it)'}),
@@ -10478,7 +10479,7 @@ function skPalSoloViews(){if(!SKW)return null;const P=skPals(),cur=skColor().toU
           const mv=ev=>{const x=Math.max(4,Math.min(innerWidth-el.getBoundingClientRect().width-4,ev.clientX-ox)),y=Math.max(4,Math.min(innerHeight-el.getBoundingClientRect().height-4,ev.clientY-oy));el.style.left=x+'px';el.style.top=y+'px';o.x=Math.round(x);o.y=Math.round(y);};
           const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);saveUI();};g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up);}},
         h('span',null,skPalShowName(pl.name)),skEyeBtn(),
-        h('button',{class:'sklb',title:'Close (it stays in the Palettes list)','aria-label':'Close '+pl.name,onclick:()=>skPalSolo(pl.id)},skIcoL('x'))),
+        h('button',{class:'sklb',title:'Dock it back in the Palettes list','aria-label':'Dock '+(skPalShowName(pl.name)||'this palette'),onclick:()=>skPalSolo(pl.id)},skIcoL('dock'))),
       h('div',{class:'skpalc'},pl.colors.length?pl.colors.map(c=>h('button',{class:'skcol'+(skLightC(c)?' white':''),'aria-pressed':String(cur===c),title:c+' · Alt+click (or right-click) to remove',style:`--c:${c}`,
         onclick:e=>{if(e.altKey){pl.colors=pl.colors.filter(x=>x!==c);skPalsSave();render();return;}skUseColor(c);},oncontextmenu:e=>{e.preventDefault();pl.colors=pl.colors.filter(x=>x!==c);skPalsSave();render();}})):null,
         h('button',{class:'skpaladd',title:'Add the current color','aria-label':'Add the current color to this palette',disabled:pl.colors.includes(cur),onclick:()=>{if(!pl.colors.includes(cur)){pl.colors=pl.colors.concat([cur]);skPalsSave();render();}}},'+')));
