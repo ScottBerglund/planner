@@ -1026,7 +1026,7 @@ html:root #app{max-width:none!important;padding-inline:var(--gut)!important}
 .sksz{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid transparent;border-radius:8px;background:none;cursor:pointer;color:var(--ink)}
 .sksz i{display:block;border-radius:50%;background:currentColor}
 .sksz[aria-pressed="true"]{border-color:var(--ink)}
-.skcol{width:24px;height:24px;border-radius:6px;border:0;box-shadow:none;background:var(--c);cursor:pointer;padding:0;position:relative;transition:transform .12s}
+.skcol{width:28px;height:28px;border-radius:0;border:0;box-shadow:none;background:var(--c);cursor:pointer;padding:0;position:relative;transition:transform .12s}
 .skcol.white{box-shadow:inset 0 0 0 1px rgba(0,0,0,.13)}
 .skcol.skcustom{position:relative;display:block;background:conic-gradient(#f44,#fb0,#ee4,#4c6,#2bd,#46f,#b4e,#f44);overflow:hidden}
 .skwheel{grid-column:1/-1;display:flex;flex-direction:column;gap:10px;padding-top:6px;border-top:1px solid var(--line,#e5e5e5);margin-top:2px}
@@ -1040,8 +1040,8 @@ html:root #app{max-width:none!important;padding-inline:var(--gut)!important}
 .skwrow b{width:30px;height:30px;border-radius:8px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12);flex:none}
 .skwrow input{flex:1;min-width:0;font:inherit;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line,#ddd);border-radius:8px;padding:.35rem .5rem;background:var(--sheet,#fff);color:var(--ink)}
 .skcol.skcustom input{position:absolute;inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px);opacity:0;cursor:pointer;border:0;padding:0}
-.skcol[aria-pressed="true"]{transform:scale(1.08)}
-.skcol[aria-pressed="true"]::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.45)}
+.skcol[aria-pressed="true"]{transform:none;box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 3.5px var(--paper,#fff)!important;z-index:1}
+
 .sktxt{gap:.3rem 1rem;font-size:.9rem}
 .sktxt .tlink:disabled{opacity:.35}
 .skexp{position:relative}
@@ -1173,9 +1173,9 @@ input.sklname{background:var(--sheet,#fff);border:1px solid var(--line,#ddd);cur
 .sksimpb{display:flex;gap:6px;justify-content:flex-end}.sksimpb .skpri{background:var(--ink);color:var(--paper,#fff)}
 .skgh{font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.55;padding:8px 6px 2px}
 .skguide .sklname svg{width:15px;height:15px;vertical-align:-2px;opacity:.7}
-.skpop.grid.skcolpop{grid-template-columns:repeat(10,29px);gap:4px;max-height:calc(100vh - 120px);overflow:auto}.skgrow{grid-column:1/-1}.skpop.grid .skgh.skgrow{padding:2px 0 0}
+.skpop.grid.skcolpop{grid-template-columns:repeat(10,32px);gap:0;max-height:calc(100vh - 120px);overflow:auto}.skgrow{grid-column:1/-1}.skpop.grid .skgh.skgrow{padding:2px 0 0}
 .skwnum{display:flex;align-items:center;gap:6px}.skwnum span{width:34px;font-size:.72rem;font-weight:700;letter-spacing:.04em;opacity:.6}.skwnum input{flex:1;min-width:0;width:0;font:inherit;font-size:.85rem;border:1px solid var(--line,#ddd);border-radius:8px;padding:.3rem .35rem;background:var(--sheet,#fff);color:var(--ink)}
-.skpals{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line,#e5e5e5);padding-top:6px}.skpal{display:flex;flex-direction:column;gap:6px}.skpalh{display:flex;align-items:center;gap:2px}.skpaln{flex:1;min-width:0;font:inherit;font-weight:700;font-size:.85rem;border:0;background:transparent;color:inherit;padding:2px 4px;border-radius:6px}.skpaln:focus{outline:1px solid var(--rule,#ccc)}.skpalc{display:flex;flex-wrap:wrap;gap:4px;padding:0 4px}.skpale{font-size:.78rem;opacity:.6}.skpalae{font-size:.7rem;font-weight:800;letter-spacing:.03em}.skpalbtns{display:flex;flex-direction:column}.skpalfloat{width:300px;max-height:calc(100vh - 100px);overflow:auto}
+.skpals{grid-column:1/-1;display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line,#e5e5e5);padding-top:6px}.skpal{display:flex;flex-direction:column;gap:6px}.skpalh{display:flex;align-items:center;gap:2px}.skpaln{flex:1;min-width:0;font:inherit;font-weight:700;font-size:.85rem;border:0;background:transparent;color:inherit;padding:2px 4px;border-radius:6px}.skpaln:focus{outline:1px solid var(--rule,#ccc)}.skpalc{display:flex;flex-wrap:wrap;gap:0;padding:0 4px}.skpale{font-size:.78rem;opacity:.6}.skpalae{font-size:.7rem;font-weight:800;letter-spacing:.03em}.skpalbtns{display:flex;flex-direction:column}.skpalfloat{width:300px;max-height:calc(100vh - 100px);overflow:auto}
 .sbed{display:flex;flex-direction:column}.sbbar{position:relative;z-index:5}.sbname{font:inherit;font-weight:900;font-size:1.05rem;border:0;background:transparent;color:inherit;width:14ch;padding:2px 4px;border-radius:6px}.sbname:focus{outline:1px solid var(--rule,#ccc)}.sbzl{min-width:3.4em;font-weight:700;font-size:.82rem}
 .sbstage{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;position:relative;flex:1;min-height:calc(100vh - 70px);overflow:hidden;background:color-mix(in srgb,var(--ink,#111) 7%,var(--paper,#fff));touch-action:none;cursor:default}.sbstage.grabbing,body.spacegrab .sbstage{cursor:grab}.sbsheet{position:absolute;left:0;top:0;transform-origin:0 0}
 .sbpage{position:absolute;left:0;background:#FBFBFB;box-shadow:0 1px 0 1px var(--rule,#ddd)}.sbimg{position:absolute;box-sizing:border-box;border:2px solid #1a1a1a;background:#fff;overflow:hidden;cursor:pointer}.sbimg canvas{display:block;width:100%;height:100%;pointer-events:none}
@@ -1413,7 +1413,7 @@ button.skpb:not(.sktool){border:1.5px solid transparent;border-radius:8px;font:i
 .skn[title]{cursor:default}
 /* background color (⋯ menu) */
 .skbgc{display:grid;gap:6px;padding:6px 10px}
-.skbgcs{display:flex;flex-wrap:wrap;gap:4px}
+.skbgcs{display:flex;flex-wrap:wrap;gap:0}
 .skbgcs .skcol{width:24px;height:24px}
 .skbgcs .skcustom{position:relative;overflow:hidden;display:inline-block}
 .skbgcs .skcustom input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}
@@ -1732,7 +1732,7 @@ body:has(.sbplayer) .toast{z-index:10060;bottom:110px}
 .skglibuse{border:1px solid var(--rule,#ccc);background:var(--sheet,#fff);color:var(--ink);border-radius:999px;padding:7px 12px;font:700 .8rem/1 system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .skglibuse.on{background:var(--ink);color:var(--paper,#fff);border-color:var(--ink)}
 .skpals{width:100%;align-self:stretch}
-.skpop.grid.skcolpop>.skcol{width:29px;height:29px}.skcolpop .skbgcs .skcol,.skcolpop .skbgcs .skbgpick{width:29px;height:29px}
+.skpop.grid.skcolpop>.skcol{width:32px;height:32px}.skcolpop .skbgcs .skcol,.skcolpop .skbgcs .skbgpick{width:32px;height:32px}
 .skpalfl svg{width:14px;height:14px}.skpalfl.on{opacity:.9}
 
 /* docked columns and their icon strip */
@@ -1755,6 +1755,9 @@ body:has(.sbplayer) .toast{z-index:10060;bottom:110px}
 .skswmenu{position:fixed;z-index:210;min-width:190px;padding:6px}.skswmh{display:flex;align-items:center;gap:8px;padding:4px 8px 6px;font:700 .78rem/1 ui-monospace,Menlo,monospace;opacity:.75}
 .skswdot{width:16px;height:16px;border-radius:5px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}.skswmenu .skrow{width:100%}
 .skswmenu{background:var(--sheet,#fff);color:var(--ink);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);display:flex;flex-direction:column}
+.skpalc .skcol{width:32px;height:32px}.skpalc .skpaladd{width:32px;height:32px;border-radius:0;margin-left:4px}.skpalc .skpalfl{margin-left:0}
+.skcoltop{display:flex;justify-content:flex-end;margin:-4px 0 -6px}
+.skgsetpick{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
@@ -3287,7 +3290,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261201144526',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261201234359',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -10466,7 +10469,8 @@ function skGenView(){if(!S.skGenOpen)return null;const G=skGen();if(!G.cur&&G.mo
     h('button',{class:'skgib',title:'Save to my palettes','aria-label':'Save to my palettes',onclick:()=>skGenSave(cols,src)},skIcoL('palplus')),
     row!=null?h('button',{class:'skgib',title:'Bring this one back to the top to keep rolling from it','aria-label':'Use this one',onclick:()=>{const old=G.cur;G.cur=cols.slice();G.lock=cols.map(()=>false);G.src=src;if(old)G.hist[row]={c:old,src:G.src};render();}},skIcoL('up')):null);
   let ctl=null;
-  if(G.mode==='set'){const groups=[...new Set(SK_GEN_SETS.map(s=>s.g))];ctl=h('div',{class:'skgsets'},groups.map(g=>h('div',{class:'skgsetg'},h('div',{class:'skgh'},g),h('div',{class:'skgchips'},SK_GEN_SETS.filter(s=>s.g===g).map(s=>h('button',{class:'skgchip'+(G.set===s.n?' on':''),'aria-pressed':String(G.set===s.n),onclick:()=>{G.set=s.n;G.lock=[];skGenRoll();}},
+  if(G.mode==='set'&&G.setsOpen===false&&G.cur){const st=SK_GEN_SETS.find(x=>x.n===G.set);ctl=h('div',{class:'skgsetpick'},h('button',{class:'skgchip',title:'Back to all the eras & moods',onclick:()=>{G.setsOpen=true;render();requestAnimationFrame(()=>{const b=document.querySelector('#app .skgbody');if(b)b.scrollTop=0;});}},'‹ All eras & moods'),st?h('span',{class:'skgchip on'},h('span',{class:'skgmini'},st.c.slice(0,4).map(c=>h('i',{style:`background:${c}`}))),st.n):null);}
+  else if(G.mode==='set'){const groups=[...new Set(SK_GEN_SETS.map(s=>s.g))];ctl=h('div',{class:'skgsets'},groups.map(g=>h('div',{class:'skgsetg'},h('div',{class:'skgh'},g),h('div',{class:'skgchips'},SK_GEN_SETS.filter(s=>s.g===g).map(s=>h('button',{class:'skgchip'+(G.set===s.n?' on':''),'aria-pressed':String(G.set===s.n),onclick:()=>{G.set=s.n;G.lock=[];G.setsOpen=false;skGenRoll();}},
       h('span',{class:'skgmini'},s.c.slice(0,4).map(c=>h('i',{style:`background:${c}`}))),s.n))))));}
   else if(G.mode==='wheel')ctl=h('div',{class:'skgwheel'},h('label',{class:'skgbase'},h('input',{type:'color',value:G.base,'aria-label':'Base color',onchange:e=>{G.base=e.target.value.toUpperCase();G.lock=[];skGenRoll();}}),h('span',null,'Base ',h('b',null,G.base.toUpperCase()))),
       h('div',{class:'skgchips'},SK_GEN_RULES.map(([k,l])=>h('button',{class:'skgchip'+(G.rule===k?' on':''),'aria-pressed':String(G.rule===k),onclick:()=>{G.rule=k;G.lock=[];skGenRoll();}},l))));
@@ -10583,7 +10587,7 @@ const skEyeBtn=()=>h('button',{class:'sklb skeyeb',title:'Eyedropper: pick a col
 function skSizePad(small){const D=small?96:120,dot=h('i'),val=h('b'),ring=h('div',{class:'skszring',style:`width:${D}px;height:${D}px`},dot),
     pad=h('div',{class:'skszpad'+(small?' sm':''),title:'Press in the circle and drag: up or right grows the brush, down or left shrinks it','aria-label':'Brush size pad',role:'slider'},ring,val);
   const sizeTool=()=>skTool()==='eraser'?'eraser':skDrawTool();
-  const show=()=>{const dt=sizeTool(),w=skBaseW(dt),z=(SKW&&SKW.view&&SKW.view.z)||1,px=Math.max(2,Math.min(D-6,w*z));dot.style.width=dot.style.height=px+'px';dot.classList.toggle('max',w*z>D-6);
+  const show=()=>{const dt=sizeTool(),w=skBaseW(dt),z=(SKW&&SKW.view&&SKW.view.z)||1,Dm=Math.round(Math.max(44,Math.min(D,skT2w(1,dt)*z+12))),px=Math.max(2,Math.min(Dm-6,w*z));ring.style.width=ring.style.height=Dm+'px';dot.style.width=dot.style.height=px+'px';dot.classList.toggle('max',w*z>Dm-6);
     val.textContent=(w<10?w.toFixed(1):Math.round(w))+' px';pad.setAttribute('aria-valuenow',String(w));};pad._show=show;
   let g=null;
   ring.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();e.stopPropagation();ring.setPointerCapture(e.pointerId);const r=ring.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
@@ -10622,7 +10626,8 @@ function skColorItems(only){const sw=c=>h('button',{class:'skcol'+(skLightC(c)?'
             Gradient:()=>[skGradPanel()],Palettes:()=>[S.skPalFloat?h('button',{class:'skrow skgrow',onclick:()=>{S.skPalShow=!S.skPalShow;S.skPop=null;saveUI();render();}},skIcoL('palette'),(S.skPalShow?'Hide':'Show')+' Palettes panel  (Shift+P)'):h('div',{class:'skgrow skpalwrap'},skPalettesView(false))]};
           if(only)return SEC[only]?SEC[only]():[];
           const FL=S.skSecFl||{},sec=n=>FL[n]||(n==='Recent'&&!recent.length)||(n==='Background'&&!SKW)||(n==='Stroke & fill'&&!pc.length)?[]:[h('div',{class:'skgh'},n),SEC[n]()];
-          return skSecs('col',[].concat(sec('Stroke & fill'),sec('Colors'),sec('Recent'),sec('Background'),sec('Gradient'),sec('Palettes'),[h('hr',{class:'sksecend'})],S.skColFloat?[]:[h('button',{class:'skrow skgrow',onclick:()=>{S.skPop=null;S.skColFloat={x:Math.max(8,innerWidth-380),y:90};S.skColHide=false;saveUI();render();}},skIcoL('float'),'Float the color panel')]),true,n=>skSecFloat(n));}
+          const flTop=S.skColFloat||only===false?[]:[h('div',{class:'skcoltop skgrow'},h('button',{class:'sksecfl',title:'Float the whole color panel','aria-label':'Float the whole color panel',onclick:()=>{S.skPop=null;S.skColFloat={x:Math.max(8,innerWidth-380),y:90};S.skColHide=false;saveUI();render();}},skIcoL('float')))];
+          return skSecs('col',flTop.concat(sec('Stroke & fill'),sec('Colors'),sec('Recent'),sec('Background'),sec('Gradient'),sec('Palettes'),[h('hr',{class:'sksecend'})],S.skColFloat?[]:[h('button',{class:'skrow skgrow',onclick:()=>{S.skPop=null;S.skColFloat={x:Math.max(8,innerWidth-380),y:90};S.skColHide=false;saveUI();render();}},skIcoL('float'),'Float the color panel')]),true,n=>skSecFloat(n));}
 /* float one section of the color menu on its own */
 function skSecFloat(n){if(n==='Palettes'){S.skPalFloat=true;S.skPalShow=true;S.skPop=null;saveUI();render();return;}
   const k=Object.keys(S.skSecFl||{}).length;S.skSecFl=Object.assign({},S.skSecFl||{},{[n]:{x:Math.max(8,Math.min(innerWidth-340,innerWidth/2-150+k*30)),y:110+k*40}});S.skPop=null;saveUI();render();}
