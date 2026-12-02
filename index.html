@@ -3346,7 +3346,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261202114659',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261202120010',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -11202,6 +11202,9 @@ function skFillCompute(strokes,region,k,wx,wy,edgesClose,gap){
     let f=[];for(let i=0;i<W*H;i++)if(m[i])f.push(i);const cap=Math.round(14*k)+2;
     while(f.length){const nf=[];for(const i of f){const x=i%W;for(const o of nb){const j=i+o;if(j<0||j>=W*H||M[j]||!line0[j])continue;const xx=j%W;if(Math.abs(xx-x)>1)continue;
       const di=m[i]?0:D[i];if(D[j]>di&&D[j]<=cap){M[j]=1;nf.push(j);}}}f=nf;}}
+  /* filled shapes (blob brush, closed shapes, other fills) get a small fixed tuck, ~2px: enough to hide the soft seam, never enough to show past them */
+  {const steps=Math.max(1,Math.round(2*k));let f=[];for(let i=0;i<W*H;i++)if(M[i])f.push(i);const nb=[-1,1,-W,W];
+    for(let st=0;st<steps&&f.length;st++){const nf=[];for(const i of f){const x=i%W;for(const o of nb){const j=i+o;if(j<0||j>=W*H||M[j]||!wall0[j]||line0[j])continue;if(Math.abs(j%W-x)>1)continue;M[j]=1;nf.push(j);}}f=nf;}}
   /* trace the edges of the filled pixels into closed rings (filled side on the left) */
   const edges=new Map(),key=(x,y)=>y*(W+1)+x,add=(x0,y0,x1,y1)=>{const k0=key(x0,y0);let a=edges.get(k0);if(!a)edges.set(k0,a=[]);a.push([x1,y1]);};
   const at=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&M[y*W+x];
