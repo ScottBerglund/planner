@@ -3346,7 +3346,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261202113217',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261202114106',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8128,6 +8128,12 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
     if(!P){const cs=skPenCols(),fo=!!S.skPenFillOn;const tn=skTaperNew();P=SKW.pen={a:[],z:false,c:cs.stroke,w:skBaseW('pen'),l:doc.cur,pf:fo?cs.fill:null,ns:fo&&!!S.skPenNoStroke,tp:tn.tp,ink:tn.ink,vp:1,id:'pen'};if(!S.skPenTip){S.skPenTip=1;flash('Click for corners, drag for curves. Click the first point to close; Enter, Esc or the last point to finish.');}}
     P.a.push([x,y,x,y,x,y,P.w,1]);cur=Object.assign(base0,{vp:'pen',i:P.a.length-1});drawLive();};
   const ptDown=e=>{const r=live.getBoundingClientRect(),sx=e.clientX-r.left,sy=e.clientY-r.top,[x,y]=pt(e),P=skPed(),rad=hsz()/2+6,base0={id:e.pointerId,sx:e.clientX,sy:e.clientY,start:[x,y],moved:false,touch:e.pointerType==='touch'};
+    /* the end of a hand-drawn brush line: drag it and only the last stretch bends to follow; the rest stays exactly as drawn (no conversion to anchors) */
+    if(!e.altKey&&!e.shiftKey){const list=(P?[P.st]:[]).concat(doc.strokes.slice().reverse());
+      for(const st of list){if(st.smp||st.r||st.vp||!st.p||st.p.length<9||skLid(doc,st)!==doc.cur||skPClosed(st)||skIsFill(st))continue;const n=st.p.length,p=st.p;
+        const atEnd=scrD(p[n-3],p[n-2],sx,sy)<rad,atStart=!atEnd&&scrD(p[0],p[1],sx,sy)<rad;if(!atEnd&&!atStart)continue;
+        const m=n/3,s=new Float32Array(m);for(let k=1;k<m;k++){const i=atEnd?m-1-k:k,j=atEnd?i+1:i-1;s[i]=s[j]+Math.hypot(p[i*3]-p[j*3],p[i*3+1]-p[j*3+1]);}
+        const e0=atEnd?m-1:0;cur=Object.assign(base0,{vp:'bend',st,s,tot:s[atEnd?0:m-1]||1,o:p.slice(),e0:[p[e0*3],p[e0*3+1]],b:{p:st.p,v:st.v||null,smp:0}});drawLive();return;}}
     if(P){const A=P.v.a;
       for(const i of vecShowH(P)){const q=A[i];for(const [side,hx,hy] of [['in',q[2],q[3]],['out',q[4],q[5]]]){if(Math.abs(hx-q[0])<.01&&Math.abs(hy-q[1])<.01)continue;
         if(scrD(hx,hy,sx,sy)<rad){cur=Object.assign(base0,{vp:'h',i,side,b:skPedBefore(P),o:A.map(a=>a.slice())});return;}}}
@@ -8150,6 +8156,9 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
     if(c.vp==='pen'){const P=SKW.pen;if(!P)return;const A=P.a[c.i];if(e.shiftKey)[x,y]=snap45(A[0],A[1],x,y);
       A[4]=x;A[5]=y;if(e.altKey)A[7]=1;else{A[2]=2*A[0]-x;A[3]=2*A[1]-y;A[7]=0;}drawLive();return;}
     if(c.vp==='mq'){const r=live.getBoundingClientRect();c.cs=[e.clientX-r.left,e.clientY-r.top];drawLive();return;}
+    if(c.vp==='bend'){const st=c.st,o=c.o,s=c.s,dx=x-c.e0[0],dy=y-c.e0[1],L=Math.min(c.tot*.6,Math.max(12,3*Math.hypot(dx,dy))),q=o.slice();
+      for(let i=0;i<s.length;i++){if(s[i]>=L)continue;const t=1-s[i]/L,w=t*t*(3-2*t);q[i*3]+=dx*w;q[i*3+1]+=dy*w;}
+      st.p=q;SKSM.delete(st);st.m=Date.now();paintTo(base,doc.strokes);drawLive();return;}
     const P=skPed();if(!P)return;const A=P.v.a;
     if(c.vp==='a'){let dx=x-c.start[0],dy=y-c.start[1];if(e.shiftKey){if(Math.abs(dx)>Math.abs(dy))dy=0;else dx=0;}
       for(const i of P.sel){const o=c.o[i],q=A[i];if(!o||!q)continue;for(let k=0;k<6;k+=2){q[k]=o[k]+dx;q[k+1]=o[k+1]+dy;}}}
@@ -8166,6 +8175,8 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
   const vecEnd=c=>{if(c.vp==='symc'){skSave();drawLive();return;}
     if(c.vp==='shape'){const st=c.moved&&c.tmp;if(st){const r=skBoxOf([st]);if(r&&(r.w*V.z>3||r.h*V.z>3)){skAddWithSym(st);paintTo(base,doc.strokes);}}drawLive();skBarSync();return;}
     if(c.vp==='pen'){if(c.close||(c.last&&!c.moved&&!c.cont))skPenFinish();else drawLive();return;}
+    if(c.vp==='bend'){const st=c.st;if(c.moved&&st.p!==c.b.p){SKW.undo.push({type:'edit',items:[{st,b:c.b,a:{p:st.p,v:st.v||null,smp:0}}]});SKW.redo.length=0;skSave();}
+      else if(!c.moved){SKW.ped={st,p:null,sel:new Set()};skPed();}paintTo(base,doc.strokes);drawLive();return;}
     const P=skPed();
     if(c.vp==='mq'){if(P){const a=c.ss,b=c.cs,x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);
         if(x1-x0<3&&y1-y0<3){if(!c.add)SKW.ped=null;}else{const s2=c.add?new Set(P.sel):new Set();P.v.a.forEach((q,i)=>{const s3=toS(q[0],q[1]);if(s3[0]>=x0&&s3[0]<=x1&&s3[1]>=y0&&s3[1]<=y1)s2.add(i);});P.sel=s2;}}drawLive();return;}
