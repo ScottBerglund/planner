@@ -1815,6 +1815,10 @@ html.skdark .skeditor .skstage.pg,html.skdark .skeditor .skstage.pg.notint{backg
 .skbrmenu{grid-column:1/-1;display:flex;flex-direction:column;margin:2px 0 6px 8px;padding-left:8px;border-left:2px solid var(--rule,#ddd)}
 .skbrbtns{display:flex;flex-wrap:wrap;margin-top:4px}
 
+.skexpseg{display:flex;gap:2px;margin:4px 6px 6px;padding:2px;border-radius:8px;background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.skexpseg button{flex:1;border:0;background:none;color:inherit;font:inherit;font-size:.8rem;padding:5px 8px;border-radius:6px;cursor:pointer;opacity:.6}
+.skexpseg button.on{background:var(--paper,#fff);opacity:1;box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 12%,transparent)}
+
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
 .intfst{font-weight:900;font-size:clamp(1.6rem,4vw,2.6rem);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
@@ -3346,7 +3350,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261202120010',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261202121558',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -10889,10 +10893,20 @@ function skToolbar(){try{skSelColorSync();}catch(e){}const fl=!!S.skFloat,t=skTo
         h('button',{class:'skrow',onclick:skPick(()=>{S.skKeys=true;})},skIcoL('keys'),'Keyboard shortcuts'),
         h('hr',{class:'sksecend'}),
         h('button',{class:'skrow skclear'+(S.confirm==='skclr'?' skarm':''),disabled:!doc.strokes.length,onclick:skClear},skIcoL('clear'),S.confirm==='skclr'?'Tap again to clear everything':'Clear everything')])}),
-      skPopBtn('export',S.skBusy?'Exporting…':'Export',skIcoL('export'),{cls:'skexpk',disabled:!doc.strokes.length||!!S.skBusy,popCls:'list',items:()=>
-        (window.AEP?[['comp','strokes','Send to comp · strokes'],['comp','replay','Send to comp · strokes + replay'],['comp','outline','Send to comp · outlined shapes'],['newcomp','strokes','New comp · strokes'],['newcomp','replay','New comp · strokes + replay'],['newcomp','outline','New comp · outlined shapes']]:[]).concat([['ae','strokes','After Effects · strokes'],['ae','replay','After Effects · strokes + replay'],['ae','outline','After Effects · outlined shapes'],['pdf','strokes','PDF · editable strokes'],['pdf','outline','PDF · outlined shapes'],['svg','strokes','SVG · editable strokes'],['svg','outline','SVG · outlined shapes'],['png',null,'PNG image'],['file',null,window.AEP?'Drawing file (to share or move)':'Drawing file · for Planner ↔ After Effects']]).concat(skSBMenu())
-          .map(([f,m,l])=>h('button',{class:'skrow',role:'menuitem',onclick:()=>{S.skPop=null;render();skExport(f,m);}},l))}),
+      skPopBtn('export',S.skBusy?'Exporting…':'Export',skIcoL('export'),{cls:'skexpk',disabled:!doc.strokes.length||!!S.skBusy,popCls:'list',items:()=>skExpMenu()}),
       fl?ib('collapse','Hide the toolbar',()=>{S.skMini=true;S.skPop=null;saveUI();render();}):null,skMaxBtn())));}
+/* Export menu: one row per destination; After Effects, PDF and SVG open to their choices. In the panel, "Send to After Effects" goes straight
+   into This comp or a New comp (remembered); the script file is only offered outside the panel, where it's the way into AE */
+function skExpMenu(){const o=S.skExpOpen||null,tw=x=>h('span',{class:'skplt'},h('span',{class:'sksecc'},x?'▾':'▸')),go=(f,m)=>{S.skPop=null;S.skExpOpen=null;render();skExport(f,m);};
+  let nc=false;try{nc=localStorage.getItem('skCompNew')==='1';}catch(e){}
+  const grp=(k,label,kids)=>{const on=o===k;return [h('button',{class:'skrow','aria-expanded':String(on),onclick:e=>{e.stopPropagation();S.skExpOpen=on?null:k;render();}},label,tw(on))].concat(on?[h('div',{class:'skpllist'},kids)]:[]);};
+  const kinds=[['strokes','Strokes'],['replay','Strokes + replay'],['outline','Outlined shapes']],out=[];
+  if(window.AEP){const seg=h('div',{class:'skexpseg'},[['0','This comp'],['1','New comp']].map(([v,l])=>h('button',{class:(nc?'1':'0')===v?'on':'',onclick:e=>{e.stopPropagation();try{localStorage.setItem('skCompNew',v);}catch(er){}render();}},l)));
+    out.push(...grp('ae','Send to After Effects',[seg].concat(kinds.map(([m,l])=>h('button',{class:'skrow',role:'menuitem',onclick:()=>go(nc?'newcomp':'comp',m)},l)))));}
+  else out.push(...grp('ae','After Effects script',kinds.map(([m,l])=>h('button',{class:'skrow',role:'menuitem',onclick:()=>go('ae',m)},l))));
+  for(const [f,l] of [['pdf','PDF'],['svg','SVG']])out.push(...grp(f,l,[['strokes','Editable strokes'],['outline','Outlined shapes']].map(([m,t])=>h('button',{class:'skrow',role:'menuitem',onclick:()=>go(f,m)},t))));
+  out.push(h('button',{class:'skrow',role:'menuitem',onclick:()=>go('png',null)},'PNG image'),h('button',{class:'skrow',role:'menuitem',onclick:()=>go('file',null)},window.AEP?'Drawing file (to share or move)':'Drawing file · for Planner ↔ After Effects'));
+  return out.concat(skSBMenu().map(([f,m,l])=>h('button',{class:'skrow',role:'menuitem',onclick:()=>go(f,m)},l)));}
 /* the docked toolbar is one row that scrolls sideways when it doesn't fit (its menus open outside the scrolling part) */
 function skBarRow(el){if(!el.classList.contains('dock')&&!el.classList.contains('vert'))return el;const w=h('div',{class:'skrowin'}),kids=[...el.childNodes],nav=kids.filter(n=>n.classList&&n.classList.contains('sknav')),pin=el.classList.contains('dock')?kids.filter(n=>n.classList&&n.classList.contains('skacts')):[];
   /* the settings and export buttons stay pinned at the right; only the tools scroll */
