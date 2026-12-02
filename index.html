@@ -1273,7 +1273,7 @@ input.sklname{background:var(--sheet,#fff);border:1px solid var(--line,#ddd);cur
 .skpchip.on{border-color:var(--ink)}
 .skpcs{display:inline-block;width:20px;height:20px;border-radius:5px;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 .skpcs.stroke{border-radius:50%;background:none;box-shadow:inset 0 0 0 5px var(--c),0 0 0 1px rgba(0,0,0,.12)}
-.skpcs.none{background:linear-gradient(135deg,transparent 46%,#E5484D 46%,#E5484D 54%,transparent 54%),#fff}
+.skpcs.none{background:linear-gradient(135deg,transparent 46%,var(--nwov,var(--ink)) 46%,var(--nwov,var(--ink)) 54%,transparent 54%),#fff}
 .skpcs.stroke.none{box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
 .skpent{display:inline-flex;align-items:center;gap:5px;font-size:.82rem;font-weight:500;color:var(--ink);padding:2px 6px 2px 2px}
 .skpenb{position:relative;display:inline-block;width:26px;height:26px}
@@ -1759,6 +1759,28 @@ body:has(.sbplayer) .toast{z-index:10060;bottom:110px}
 .skcoltop{display:flex;justify-content:flex-end;margin:-4px 0 -6px}
 .skgsetpick{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .skswrow{display:flex;flex-wrap:wrap;gap:0;align-items:center}.skswrow>.skcol{width:32px;height:32px;flex:none}.skswrow>.skeyecol,.skswrow>.skcustom{width:32px;height:32px}
+
+/* fill & stroke squares (Illustrator style) */
+.sksfw{display:flex;align-items:center;gap:14px;padding:4px 2px 8px}
+.sksf{position:relative;width:66px;height:66px;flex:none}
+.sksfq{position:absolute;width:40px;height:40px;border:0;padding:0;cursor:pointer;border-radius:0}
+.sksfq.fill{left:0;top:0;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25);z-index:1}
+.sksfq.stroke{right:0;bottom:0;background:var(--paper,#fff);box-shadow:inset 0 0 0 9px var(--c),inset 0 0 0 10px rgba(0,0,0,.25),0 0 0 1px rgba(0,0,0,.25);z-index:1}
+.sksfq.stroke::after{content:'';position:absolute;inset:9px;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.sksfq.front{z-index:2}
+.sksfq.none{background:linear-gradient(135deg,transparent 47%,var(--nwov,var(--ink)) 47%,var(--nwov,var(--ink)) 53%,transparent 53%),var(--paper,#fff)!important;box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)!important}
+.sksfq.none::after{display:none}
+.sksfswap{position:absolute;right:-2px;top:-4px;width:22px;height:22px;border:0;background:none;color:var(--ink);font:700 .9rem/1 system-ui,sans-serif;cursor:pointer;padding:0}
+.sksfdef{position:absolute;left:-2px;bottom:-2px;width:20px;height:20px;border:0;background:none;padding:0;cursor:pointer}
+.sksfdef i{position:absolute;width:10px;height:10px}.sksfdef i:first-child{left:3px;top:3px;background:#fff;box-shadow:inset 0 0 0 1px #000;z-index:1}.sksfdef i:last-child{left:7px;top:7px;background:#fff;box-shadow:inset 0 0 0 3px #000}
+.sksfmodes{display:flex;gap:0}
+.sksfm{width:32px;height:32px;border:0;background:none;padding:6px;cursor:pointer;border-radius:6px}.sksfm.on{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+.sksfmc{display:block;width:100%;height:100%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+.sksfmn{display:block;width:100%;height:100%;background:linear-gradient(135deg,transparent 45%,var(--nwov,var(--ink)) 45%,var(--nwov,var(--ink)) 55%,transparent 55%),var(--paper,#fff);box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
+.sksflab{font-weight:700;font-size:.8rem;opacity:.6}
+.skpenb .skpcs.fill,.skpenb .skpcs.stroke{border-radius:0}.skpenb .skpcs.stroke{box-shadow:inset 0 0 0 4px var(--c),0 0 0 1px rgba(0,0,0,.2)}.skpenb.ffront .skpcs.fill{z-index:2}
+.skpenb .skpcs.stroke.none{box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.skpenb .skpcs.stroke{z-index:1}
 
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
@@ -3291,7 +3313,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261201235527',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261202070041',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8491,6 +8513,22 @@ function skPenFillSet(on){S.skPenFillOn=on;const L=skPenSel();if(L.length){const
 function skPenStrokeSet(on){S.skPenNoStroke=!on;const L=skPenSel();if(L.length)skEditSel(L,()=>({ns:!on}));saveUI();render();}
 function skPenSwap(){const c=skPenCols();if(S.skColTarget==='fill'){S.skPenStrokeC=c.fill;S.skColor=c.stroke;S._skColCur=c.stroke;}else{S.skPenFill=c.stroke;S.skColor=c.fill;S._skColCur=c.fill;}
   const L=skPenSel();if(L.length)skEditSel(L,st=>st.pf?{c:st.pf,pf:st.c}:{});saveUI();render();}
+/* Illustrator's defaults: black stroke, white fill (D) */
+function skPenDefaults(){S.skPenStrokeC='#000000';S.skPenFill='#FFFFFF';S.skPenNoStroke=false;S.skPenFillOn=true;const t=S.skColTarget==='fill'?'#FFFFFF':'#000000';S.skColor=t;S._skColCur=t;
+  const L=skPenSel();if(L.length)skEditSel(L,st=>({c:'#000000',ns:false,pf:'#FFFFFF'}));saveUI();render();}
+/* the fill/stroke squares, like Illustrator: the one in front gets the swatch you pick */
+function skSFWidget(){const cs=skPenCols(),tg=S.skColTarget==='fill'?'fill':'stroke',L=skPenSel(),fOn=L.length?L.some(skHasPFill):!!S.skPenFillOn,sOn=L.length?L.some(st=>!st.ns):!S.skPenNoStroke;
+  const sq=(k,on,c,lab)=>h('button',{class:'sksfq '+k+(tg===k?' front':'')+(on?'':' none'),style:`--c:${c}`,title:lab+(tg===k?' (in front: swatches color it)':' (tap to bring to front · X)'),'aria-label':lab,'aria-pressed':String(tg===k),onclick:e=>{e.stopPropagation();skColTargetSet(k);render();}});
+  const none=()=>{if(tg==='fill'){if(!sOn){flash('A path needs a stroke or a fill');return;}skPenFillSet(false);}else{if(!fOn){flash('A path needs a stroke or a fill');return;}skPenStrokeSet(false);}};
+  const solid=()=>{if(tg==='fill')skPenFillSet(true);else skPenStrokeSet(true);};
+  return h('div',{class:'sksfw skgrow'},
+    h('div',{class:'sksf'},sq('fill',fOn,cs.fill,'Fill'),sq('stroke',sOn,cs.stroke,'Stroke'),
+      h('button',{class:'sksfswap',title:'Swap fill and stroke (Shift+X)','aria-label':'Swap fill and stroke',onclick:e=>{e.stopPropagation();skPenSwap();}},'⇄'),
+      h('button',{class:'sksfdef',title:'Default: black stroke, white fill (D)','aria-label':'Default fill and stroke',onclick:e=>{e.stopPropagation();skPenDefaults();}},h('i'),h('i'))),
+    h('div',{class:'sksfmodes'},
+      h('button',{class:'sksfm'+((tg==='fill'?fOn:sOn)?' on':''),title:'Color','aria-label':'Use a color for the '+tg,onclick:e=>{e.stopPropagation();solid();}},h('i',{class:'sksfmc',style:`--c:${tg==='fill'?cs.fill:cs.stroke}`})),
+      h('button',{class:'sksfm'+((tg==='fill'?fOn:sOn)?'':' on'),title:'None','aria-label':'No '+tg,onclick:e=>{e.stopPropagation();none();}},h('i',{class:'sksfmn'}))),
+    h('span',{class:'sksflab'},tg==='fill'?'Fill':'Stroke'));}
 /* Close path (Ctrl+Alt+J): the two ends of each selected line are joined with a straight segment */
 function skCloseSel(){if(!SKW)return;const list=skTool()==='pt'&&skPed()?[skPed().st]:skSel();const L=list.filter(st=>!st.r&&st.p&&st.p.length>=9);
   const todo=L.filter(st=>{const v=skVecFrom(st);return v&&!v.z&&v.a.length>=2;});if(!todo.length){flash(L.length?'Already closed.':'Select a line to close.');return;}
@@ -8911,6 +8949,7 @@ addEventListener('keydown',e=>{if(!skActive()||(e.target.closest&&e.target.close
   else if(k==='['||k===']'){e.preventDefault();if(skTool()==='eraser'){skSetW(skBaseW('eraser')*(k===']'?1.2:1/1.2),'eraser');saveUI();render();}else{skSetW(skBaseW()*(k===']'?1.2:1/1.2));skSizeSync();saveUI();}}
   else if(lk==='x'&&skPenCtx()){e.preventDefault();if(e.shiftKey)skPenSwap();else{skColTargetSet(S.skColTarget==='fill'?'stroke':'fill');render();flash(S.skColTarget==='fill'?'Editing the fill color':'Editing the stroke color');}}
   else if(lk==='x'){e.preventDefault();if(S.skColorPrev){S.skColor=S.skColorPrev;saveUI();render();}}
+  else if(lk==='d'&&skPenCtx()){e.preventDefault();skPenDefaults();flash('Black stroke, white fill');}
   else if(lk==='d'){e.preventDefault();S.skColor=skTool()==='hl'?'#FFC107':'#23374A';saveUI();render();}
   else if(c==='Equal'||c==='NumpadAdd')tool('padd');
   else if(c==='Minus'||c==='NumpadSubtract')tool('pdel');
@@ -10615,12 +10654,7 @@ function skColorItems(only){const sw=c=>h('button',{class:'skcol'+(skLightC(c)?'
           /* the rainbow swatch opens the system color picker; the last few custom colors are kept after the standard ones */
           const recent=(S.skRecent||[]).slice(0,8);
           const pick=h('button',{class:'skcol skcustom','aria-pressed':String(!!S.skWheel),title:'Color wheel: pick any color','aria-label':'Color wheel','aria-expanded':String(!!S.skWheel),onclick:()=>{S.skWheel=!S.skWheel;render();}});
-          const pc=skPenCtx()?(()=>{const cs=skPenCols(),tg=S.skColTarget==='fill'?'fill':'stroke',L=skPenSel(),fOn=L.length?L.some(skHasPFill):!!S.skPenFillOn,sOn=L.length?L.some(st=>!st.ns):!S.skPenNoStroke;
-              const chip=(k,lab,c,on)=>h('button',{class:'skpchip'+(tg===k?' on':''),'aria-pressed':String(tg===k),title:'Pick the '+lab.toLowerCase()+' color (X switches)',onclick:()=>{skColTargetSet(k);render();}},h('i',{class:'skpcs '+k+(on?'':' none'),style:`--c:${c}`}),lab);
-              return [h('div',{class:'skpenc skgrow'},chip('stroke','Stroke',cs.stroke,sOn),chip('fill','Fill',cs.fill,fOn),
-                h('button',{class:'sklb',title:'Swap fill and stroke colors (Shift+X)','aria-label':'Swap fill and stroke colors',onclick:skPenSwap},'⇄')),
-                h('div',{class:'skpenc skgrow'},h('label',{class:'skpent'},h('input',{type:'checkbox',checked:sOn||!fOn,disabled:!fOn,onchange:e=>skPenStrokeSet(e.target.checked)}),'Stroke'),
-                  h('label',{class:'skpent'},h('input',{type:'checkbox',checked:fOn,onchange:e=>skPenFillSet(e.target.checked)}),'Fill (closed paths)'))];})():[];
+          const pc=skPenCtx()?[skSFWidget()]:[];
           const eye=h('button',{class:'skcol skeyecol',title:'Eyedropper: pick a color from anywhere on the screen (or the canvas)','aria-label':'Eyedropper',onclick:e=>{e.stopPropagation();skEyeDrop();}},skIcoL('eyedrop'));
           /* the sections; any of them can float on its own (S.skSecFl[name] = {x,y}) and then leaves the menu */
           const SEC={'Stroke & fill':()=>pc.length?pc:[h('p',{class:'skpale skgrow',style:'padding:4px 6px'},'For Pen paths: pick the Pen tool or select a path.')],Colors:()=>[h('div',{class:'skswrow skgrow'},...SK_COLORS.map(sw),pick,eye),S.skWheel?skWheelPanel():null],Recent:()=>[h('div',{class:'skswrow skgrow'},...recent.map(sw))],Background:()=>SKW?[h('div',{class:'skgrow'},skBgColorRow(SKW.doc,true)),S.skBgWheel?skWheelPanel({get:()=>(SKW.doc.bgc||'#FFFFFF'),live:c=>{const st=document.querySelector('#app .skstage');if(st)st.style.background=c;},commit:c=>skBgApply(SKW.doc,c)}):null]:[],
@@ -10687,7 +10721,7 @@ function skToolbar(){try{skSelColorSync();}catch(e){}const fl=!!S.skFloat,t=skTo
             oninput:e=>{skSetW(skT2w(+e.target.value/1000,'eraser'),'eraser');const v=document.querySelector('#app .skszv');if(v)v.textContent=Math.round(skBaseW('eraser'))+' px';},onchange:()=>saveUI()}),h('span',{class:'skszv'},Math.round(w)+' px')):null,
           h('div',{class:'skszhint'},'Shift+E switches modes · [ and ] change the eraser size')];}}),'eraser'):
       skSizeDragOn((S.skPenFloat?skPanelTgl:skPopBtn)('size','Size: '+skBaseW(dt)+' px · drag left/right to change',dot(skBaseW(dt),dt),{cls:nd?'skoff':'',popCls:'list skszpop',items:skSizeItems}),dt),
-      (S.skColFloat?skPanelTgl:skPopBtn)('color','Color',skPenCtx()?(()=>{const cs=skPenCols(),fo=skPenSel().length?skPenSel().some(skHasPFill):!!S.skPenFillOn;return h('span',{class:'skpenb'},h('i',{class:'skpcs fill'+(fo?'':' none'),style:`--c:${cs.fill}`}),h('i',{class:'skpcs stroke',style:`--c:${cs.stroke}`}));})():h('i',{class:'skcol cur'+(skColor().toUpperCase()==='#FFFFFF'?' white':''),style:`--c:${skColor()}`}),{cls:nc?'skoff':'',popCls:'grid skcolpop',
+      (S.skColFloat?skPanelTgl:skPopBtn)('color','Color',skPenCtx()?(()=>{const cs=skPenCols(),fo=skPenSel().length?skPenSel().some(skHasPFill):!!S.skPenFillOn;const so=skPenSel().length?skPenSel().some(st=>!st.ns):!S.skPenNoStroke,fr=S.skColTarget==='fill';return h('span',{class:'skpenb'+(fr?' ffront':'')},h('i',{class:'skpcs fill'+(fo?'':' none'),style:`--c:${cs.fill}`}),h('i',{class:'skpcs stroke'+(so?'':' none'),style:`--c:${cs.stroke}`}));})():h('i',{class:'skcol cur'+(skColor().toUpperCase()==='#FFFFFF'?' white':''),style:`--c:${skColor()}`}),{cls:nc?'skoff':'',popCls:'grid skcolpop',
         items:skColorItems})),
     S.skPFFloat?ib('pf_unite','Pathfinder panel is floating — tap to close it',()=>{S.skPFFloat=null;saveUI();render();},{pressed:true}):skPopBtn('pathbar','Pathfinder (select two or more items)',skIcoL('pf_unite'),{popCls:'list skpfpop',items:()=>[h('div',{class:'skgh'},'Pathfinder'),skSel().length>1?null:h('div',{class:'skszhint'},'Select two or more shapes or lines.'),skPFRow(),skPFFloatBtn()]}),
     S.skLFloat?ib('layers',(S.skLHide?'Show':'Hide')+' the Layers panel',()=>{S.skLHide=!S.skLHide;saveUI();render();},{pressed:!S.skLHide}):skPopBtn('layers','Layers: '+skCurLayer(doc).name,skIcoL('layers'),{popCls:'list layers',items:skLayersPanel}),
