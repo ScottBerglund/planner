@@ -1781,6 +1781,11 @@ body:has(.sbplayer) .toast{z-index:10060;bottom:110px}
 .skpenb .skpcs.fill,.skpenb .skpcs.stroke{border-radius:0}.skpenb .skpcs.stroke{box-shadow:inset 0 0 0 4px var(--c),0 0 0 1px rgba(0,0,0,.2)}.skpenb.ffront .skpcs.fill{z-index:2}
 .skpenb .skpcs.stroke.none{box-shadow:0 0 0 1px rgba(0,0,0,.25)}
 .skpenb .skpcs.stroke{z-index:1}
+.skcurrow{display:flex;align-items:center;gap:8px}.skcurrow .skcurc{width:40px;height:40px;flex:none}
+.skcurhex{font:700 .78rem/1 ui-monospace,Menlo,monospace;opacity:.65;min-width:84px}
+.skcurb{width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}.skcurb svg{width:18px;height:18px}
+.skcurb:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}.skcurb.on{background:color-mix(in srgb,var(--ink) 14%,transparent)}
+.skchk{display:block;width:18px;height:18px;background:repeating-conic-gradient(#bbb 0 25%,#fff 0 50%) 0 0/9px 9px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
 
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
@@ -3313,7 +3318,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261202070041',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261202072902',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -10657,7 +10662,7 @@ function skColorItems(only){const sw=c=>h('button',{class:'skcol'+(skLightC(c)?'
           const pc=skPenCtx()?[skSFWidget()]:[];
           const eye=h('button',{class:'skcol skeyecol',title:'Eyedropper: pick a color from anywhere on the screen (or the canvas)','aria-label':'Eyedropper',onclick:e=>{e.stopPropagation();skEyeDrop();}},skIcoL('eyedrop'));
           /* the sections; any of them can float on its own (S.skSecFl[name] = {x,y}) and then leaves the menu */
-          const SEC={'Stroke & fill':()=>pc.length?pc:[h('p',{class:'skpale skgrow',style:'padding:4px 6px'},'For Pen paths: pick the Pen tool or select a path.')],Colors:()=>[h('div',{class:'skswrow skgrow'},...SK_COLORS.map(sw),pick,eye),S.skWheel?skWheelPanel():null],Recent:()=>[h('div',{class:'skswrow skgrow'},...recent.map(sw))],Background:()=>SKW?[h('div',{class:'skgrow'},skBgColorRow(SKW.doc,true)),S.skBgWheel?skWheelPanel({get:()=>(SKW.doc.bgc||'#FFFFFF'),live:c=>{const st=document.querySelector('#app .skstage');if(st)st.style.background=c;},commit:c=>skBgApply(SKW.doc,c)}):null]:[],
+          const SEC={'Stroke & fill':()=>pc.length?pc:[h('p',{class:'skpale skgrow',style:'padding:4px 6px'},'For Pen paths: pick the Pen tool or select a path.')],Colors:()=>{const c=skColor().toUpperCase();return [h('div',{class:'skcurrow skgrow'},h('button',{class:'skcol skcurc'+(skLightC(c)?' white':''),style:`--c:${c}`,'aria-expanded':String(!!S.skWheel),title:'Current color: tap for the color wheel','aria-label':'Current color, open the color wheel',onclick:()=>{S.skWheel=!S.skWheel;render();}}),h('span',{class:'skcurhex'},c),h('button',{class:'skcurb',title:'Eyedropper: pick a color from anywhere on the screen (or the canvas)','aria-label':'Eyedropper',onclick:e=>{e.stopPropagation();skEyeDrop();}},skIcoL('eyedrop'))),S.skWheel?skWheelPanel():null];},Recent:()=>[h('div',{class:'skswrow skgrow'},...recent.map(sw))],Background:()=>SKW?[h('div',{class:'skgrow'},skBgColorRow(SKW.doc,true)),S.skBgWheel?skWheelPanel({get:()=>(SKW.doc.bgc||'#FFFFFF'),live:c=>{const st=document.querySelector('#app .skstage');if(st)st.style.background=c;},commit:c=>skBgApply(SKW.doc,c)}):null]:[],
             Gradient:()=>[skGradPanel()],Palettes:()=>[S.skPalFloat?h('button',{class:'skrow skgrow',onclick:()=>{S.skPalShow=!S.skPalShow;S.skPop=null;saveUI();render();}},skIcoL('palette'),(S.skPalShow?'Hide':'Show')+' Palettes panel  (Shift+P)'):h('div',{class:'skgrow skpalwrap'},skPalettesView(false))]};
           if(only)return SEC[only]?SEC[only]():[];
           const FL={},sec=n=>FL[n]||(n==='Recent'&&!recent.length)||(n==='Background'&&!SKW)||(n==='Stroke & fill'&&!pc.length)?[]:[h('div',{class:'skgh'},n),SEC[n]()];
@@ -10791,6 +10796,12 @@ function skBgPickBar(){if(!(S.skPickBg||S.skPickBrush)||!SKW)return null;return 
 async function skBgPick(){if(window.EyeDropper&&!window.AEP){try{const r=await new EyeDropper().open(),c=r&&skParseColor(r.sRGBHex);if(c&&SKW){skBgApply(SKW.doc,c.toUpperCase());flash('Background color picked');}}catch(e){if(!(e&&e.name==='AbortError'))skBgPickMode();}return;}
   skBgPickMode();}
 function skBgColorRow(doc,noHead){const cur=doc.bgt?'T':(doc.bgc||'#FFFFFF').toUpperCase(),set=c=>skBgApply(doc,c);
+  /* in the color menu: just the current background (tap for the wheel), a transparent switch and the eyedropper */
+  if(noHead){const T=cur==='T';return h('div',{class:'skbgc'},h('div',{class:'skcurrow'},
+      h('button',{class:'skcol skcurc'+(T?' sktransw':'')+(!T&&skLightC(cur)?' white':''),style:T?'':`--c:${cur}`,'aria-expanded':String(!!S.skBgWheel),title:'Background color: tap for the color wheel','aria-label':'Background color, open the color wheel',onclick:()=>{S.skBgWheel=!S.skBgWheel;render();}}),
+      h('span',{class:'skcurhex'},T?'Transparent':cur),
+      h('button',{class:'skcurb'+(T?' on':''),'aria-pressed':String(T),title:T?'Back to a solid background':'Transparent (checkerboard, like After Effects). PNG exports keep it see-through','aria-label':'Transparent background',onclick:()=>{if(T)set(doc._bgLast||'#FFFFFF');else{doc._bgLast=cur;set('T');}}},h('i',{class:'skchk'})),
+      h('button',{class:'skcurb',title:window.EyeDropper&&!window.AEP?'Pick the background color from anywhere on screen':'Pick the background color: tap any swatch or a spot in the drawing','aria-label':'Eyedropper for the background color',onclick:e=>{e.stopPropagation();skBgPick();}},skIcoL('eyedrop'))));}
   const sw=c=>h('button',{class:'skcol'+(skLightC(c)?' white':''),'aria-pressed':String(cur===c),title:c==='#FFFFFF'?'White':c,'aria-label':'Background '+(c==='#FFFFFF'?'white':c),style:`--c:${c}`,onclick:()=>set(c)});
   return h('div',{class:'skbgc'},noHead?null:h('div',{class:'skmh'},'Background color'),h('div',{class:'skbgcs'},h('button',{class:'skcol sktransw','aria-pressed':String(cur==='T'),title:'Transparent (checkerboard, like After Effects). PNG exports keep it see-through','aria-label':'Transparent background',onclick:()=>set('T')}),['#FFFFFF'].concat(SK_COLORS.filter(c=>c!=='#FFFFFF')).map(sw),
     h('button',{class:'skcol skcustom','aria-pressed':String(!!S.skBgWheel),title:'Any color (color wheel)','aria-label':'Pick any background color',onclick:()=>{S.skBgWheel=!S.skBgWheel;render();}}),
