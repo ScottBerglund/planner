@@ -1792,6 +1792,7 @@ body:has(.sbplayer) .toast{z-index:10060;bottom:110px}
 .skwtab.on{background:var(--ink);color:var(--paper,#fff);opacity:1}
 .skfam{width:300px;max-width:100%;height:auto;aspect-ratio:1;align-self:center;cursor:pointer;touch-action:none}
 .skguse{border:0;border-radius:10px;background:var(--ink);color:var(--paper,#fff);font:800 .85rem/1 system-ui,sans-serif;padding:0 14px;height:34px;cursor:pointer;white-space:nowrap}
+html.skpicking #app .skstage,html.skpicking #app .skstage *,html.skpicking #app .skcol,html.skpicking #app .skgsw{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2724%27%20height%3D%2724%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M19.5%203.5a2.1%202.1%200%200%200-3%200l-2.6%202.6-1.2-1.2-1.4%201.4%201.2%201.2-7.3%207.3-.7%203.6-1%201%201.4%201.4%201-1%203.6-.7%207.3-7.3%201.2%201.2%201.4-1.4-1.2-1.2%202.6-2.6a2.1%202.1%200%200%200%200-3z%27%20fill%3D%27white%27%20stroke%3D%27black%27%20stroke-width%3D%271.3%27%20stroke-linejoin%3D%27round%27/%3E%3C/svg%3E") 3 21,crosshair!important}
 
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
@@ -3324,7 +3325,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261202095757',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261202100235',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8197,11 +8198,11 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
       let fc=found?colAt(found,x,y).c:null;
       if(!fc){try{const cv=document.querySelector('#app .skstage canvas.skcv'),r=cv.getBoundingClientRect(),k=cv.width/r.width,d=cv.getContext('2d').getImageData(Math.floor((e.clientX-r.left)*k),Math.floor((e.clientY-r.top)*k),1,1).data;if(d[3]>8)fc=('#'+skHex2(d[0])+skHex2(d[1])+skHex2(d[2])).toUpperCase();}catch(_){}}
       if(!fc){flash('No color there. Tap on a line, a fill or a picture.');return;}
-      if(S.skPickBg){S.skPickBg=false;S.skTool=S.skPrevTool&&S.skPrevTool!=='pick'?S.skPrevTool:'pen';skBgApply(doc,fc);flash('Background color picked');return;}
+      if(S.skPickBg){skBgApply(doc,fc);flash('Background: '+fc);return;}
       /* something selected: copy the color onto it (lines take it as their line color, fills as their fill; with Fill active it always sets the fill) and stay on the eyedropper */
       const hasSel=skSel().length||(S.skColTarget==='fill'&&skPenSel().length);
       if(hasSel){S.skColor=fc;S.skGStop=null;skRecolor(fc);saveUI();flash('Color applied to the selection');render();return;}
-      S.skPickBrush=false;S.skColor=fc;if(skTool()==='pick')S.skTool=S.skPrevTool&&S.skPrevTool!=='pick'?S.skPrevTool:'pen';saveUI();flash('Color picked');render();return;}
+      S.skColor=fc;S._skColCur=fc;saveUI();flash('Color picked: '+fc);render();return;}
     {const L=skCurLayer(doc);if((L.hidden||L.locked)&&!skSelTool()){S.inking=false;flash(L.hidden?'“'+L.name+'” is hidden. Show it, or pick another layer, to draw.':'“'+L.name+'” is locked. Unlock it to draw on it.');return;}}
     if(S.skSym&&S.skSym!=='off'&&(SK_SIZES[skTool()]||skTool()==='vpen'||skTool()==='shape')){const r=live.getBoundingClientRect(),c=skSymC();if(scrD(c[0],c[1],e.clientX-r.left,e.clientY-r.top)<hsz()/2+8){cur={vp:'symc',id:e.pointerId,sx:e.clientX,sy:e.clientY,moved:false};return;}}
     if(skTool()==='shape'){const [x,y]=pt(e),fo=!!S.skPenFillOn;cur={vp:'shape',id:e.pointerId,sx:e.clientX,sy:e.clientY,start:[x,y],moved:false,touch:e.pointerType==='touch',kind:S.skShape||'rect'};return;}
@@ -9928,9 +9929,9 @@ function skDockStrip(st,els){const par=els[0].parentElement;if(!par)return;let s
     else{el.classList.add('skdockhide');el.classList.remove('skdockfly');}}
   els.forEach(el=>{if(st.open!==el.dataset.skp)el.classList.remove('skdockfly');});}
 /* picking the background: a tap on any swatch (a palette, the color menu, the generator) uses that color too */
-addEventListener('pointerdown',e=>{if(S.skPickBrush&&SKW){const t=e.target;if(t&&t.closest&&t.closest('.skcol:not(.skcustom):not(.sktransw):not(.skeyecol),.skgsw')){S.skPickBrush=false;if(skTool()==='pick')S.skTool=S.skPrevTool&&S.skPrevTool!=='pick'?S.skPrevTool:'pen';}return;}if(!S.skPickBg||!SKW)return;const t=e.target,sw=t&&t.closest&&t.closest('.skcol:not(.skcustom):not(.sktransw):not(.skeyecol),.skgsw');if(!sw)return;
+addEventListener('pointerdown',e=>{if(S.skPickBrush&&SKW)return;if(!S.skPickBg||!SKW)return;const t=e.target,sw=t&&t.closest&&t.closest('.skcol:not(.skcustom):not(.sktransw):not(.skeyecol),.skgsw');if(!sw)return;
   const c=(sw.style.getPropertyValue('--c')||'').trim().toUpperCase();if(!/^#[0-9A-F]{6}$/.test(c))return;e.preventDefault();e.stopPropagation();
-  SKBGSW=Date.now();SKBGSWEL=sw;S.skPickBg=false;if(skTool()==='pick')S.skTool=S.skPrevTool&&S.skPrevTool!=='pick'?S.skPrevTool:'pen';skBgApply(SKW.doc,c);flash('Background color picked');},true);
+  SKBGSW=Date.now();SKBGSWEL=sw;skBgApply(SKW.doc,c);flash('Background color picked');},true);
 let SKBGSW=0,SKBGSWEL=null;addEventListener('click',e=>{if(Date.now()-SKBGSW<800&&SKBGSWEL&&e.target&&SKBGSWEL.contains(e.target)){e.preventDefault();e.stopPropagation();SKBGSWEL=null;}},true);
 /* tapping elsewhere tucks an open panel back into its strip */
 addEventListener('pointerdown',e=>{const t=e.target;if(!t||!t.closest)return;let ch=false;for(const st of skStacks()){if(!(st.dock&&st.fold&&st.open))continue;const el=skPanelEl(st.open);if((el&&el.contains(t))||t.closest('.skdockstrip'))continue;st.open=null;ch=true;}if(ch)skStackLayout();},true);
@@ -10648,14 +10649,14 @@ function skPalFloatView(){if(!SKW||!S.skPalFloat||!S.skPalShow)return null;const
     skPalettesView(true));
   requestAnimationFrame(()=>{const x=Math.max(4,Math.min(innerWidth-el.getBoundingClientRect().width-4,pos.x)),y=Math.max(4,Math.min(innerHeight-el.getBoundingClientRect().height-4,pos.y));el.style.left=x+'px';el.style.top=y+'px';});
   return skSizer(el,'pals',(x,y)=>{S.skPPos={x,y};});}
-function skPick(fn){return ()=>{fn();S.skPop=null;saveUI();render();};}
+function skPick(fn){return ()=>{fn();if(!(S.skPickBrush||S.skPickBg))S.skPop=null;saveUI();render();};}
 function skSelColorSync(){if(!SKW)return;const sel=skSel(),sig=sel.map(st=>st.id||'').join(',');if(sig===SKW._selSig)return;SKW._selSig=sig;if(!sel.length||(skPenCtx&&skPenCtx()))return;
   const top=sel[sel.length-1];let c=null;if(S.skColTarget==='fill'){const f=sel.slice().reverse().find(st=>st.pf);c=f?f.pf:null;}if(!c)c=top.c;if(c&&/^#/.test(c))S.skColor=String(c).toUpperCase();}
 /* when a menu floats, its toolbar button shows or hides the floating panel instead */
 function skPanelTgl(key,label,content,o){const hidKey=key==='color'?'skColHide':'skPenHide',shown=!S[hidKey];
   return h('div',{class:'skpk'+(o&&o.cls?' '+o.cls:'')},h('button',{class:'sktool skpb'+(shown?' open':''),title:label+(shown?' (floating: tap to hide)':' (floating: tap to show)'),'aria-label':label,'aria-pressed':String(shown),onclick:()=>{S[hidKey]=shown;saveUI();render();}},content));}
 /* eyedropper: anywhere on the screen where the browser allows it (Chrome, Edge, the After Effects panel); otherwise the canvas eyedropper for one pick */
-async function skEyeDrop(){if(window.EyeDropper&&!window.AEP){try{const r=await new EyeDropper().open(),hx=skParseColor(r.sRGBHex);if(!hx)return;
+async function skEyeDrop(scr){if(scr&&window.EyeDropper&&!window.AEP){try{const r=await new EyeDropper().open(),hx=skParseColor(r.sRGBHex);if(!hx)return;
       S.skColor=hx;S.skGStop=null;if(skSel().length||(S.skColTarget==='fill'&&skPenSel().length))skRecolor(hx);saveUI();render();flash('Color picked: '+hx);}catch(e){}return;}
   S.skPickBg=false;S.skPickBrush=true;if(skTool()!=='pick')S.skPrevTool=skTool();S.skTool='pick';render();}
 const skEyeBtn=()=>h('button',{class:'sklb skeyeb',title:'Eyedropper: pick a color from anywhere on the screen (or the canvas)','aria-label':'Eyedropper',onclick:e=>{e.stopPropagation();skEyeDrop();}},skIcoL('eyedrop'));
@@ -10823,9 +10824,12 @@ function skBgApply(doc,c){const v=c==='T'?'T':c&&c.toUpperCase()!=='#FFFFFF'?c.t
 /* the in-app picker: tap a swatch anywhere (palettes, menus) or a spot in the drawing; a bar shows while it's on */
 function skBgPickMode(){S.skPickBrush=false;S.skPickBg=true;if(skTool()!=='pick')S.skPrevTool=skTool();S.skTool='pick';render();}
 function skBgPickEnd(){S.skPickBg=false;S.skPickBrush=false;if(skTool()==='pick')S.skTool=S.skPrevTool&&S.skPrevTool!=='pick'?S.skPrevTool:'pen';render();}
-function skBgPickBar(){if(!(S.skPickBg||S.skPickBrush)||!SKW)return null;return h('div',{class:'skbgbar',role:'status'},skIcoL('eyedrop'),h('span',null,S.skPickBg?'Picking the background color: tap any swatch or a spot in the drawing':'Picking a color: tap any swatch or a spot in the drawing'),h('button',{class:'skbgbarx',onclick:e=>{e.stopPropagation();skBgPickEnd();}},'Cancel'));}
+function skBgPickBar(){const on=!!SKW&&(S.skPickBg||S.skPickBrush||skTool()==='pick');document.documentElement.classList.toggle('skpicking',on);if(!(S.skPickBg||S.skPickBrush)||!SKW)return null;
+  const scr=window.EyeDropper&&!window.AEP;return h('div',{class:'skbgbar',role:'status'},skIcoL('eyedrop'),h('span',null,S.skPickBg?'Background eyedropper: tap swatches or spots in the drawing':'Eyedropper: tap swatches or spots in the drawing'),
+    scr?h('button',{class:'skbgbarx',title:'Pick from anywhere on your screen, even outside this app',onclick:e=>{e.stopPropagation();S.skPickBg?skBgPick(true):skEyeDrop(true);}},'From screen'):null,
+    h('button',{class:'skbgbarx',onclick:e=>{e.stopPropagation();skBgPickEnd();}},'Done'));}
 /* the screen-wide eyedropper where the browser has one (not in the After Effects panel, where it can hang); otherwise the in-app picker */
-async function skBgPick(){if(window.EyeDropper&&!window.AEP){try{const r=await new EyeDropper().open(),c=r&&skParseColor(r.sRGBHex);if(c&&SKW){skBgApply(SKW.doc,c.toUpperCase());flash('Background color picked');}}catch(e){if(!(e&&e.name==='AbortError'))skBgPickMode();}return;}
+async function skBgPick(scr){if(scr&&window.EyeDropper&&!window.AEP){try{const r=await new EyeDropper().open(),c=r&&skParseColor(r.sRGBHex);if(c&&SKW){skBgApply(SKW.doc,c.toUpperCase());flash('Background color picked');}}catch(e){if(!(e&&e.name==='AbortError'))skBgPickMode();}return;}
   skBgPickMode();}
 function skBgColorRow(doc,noHead){const cur=doc.bgt?'T':(doc.bgc||'#FFFFFF').toUpperCase(),set=c=>skBgApply(doc,c);
   /* in the color menu: just the current background (tap for the wheel), a transparent switch and the eyedropper */
