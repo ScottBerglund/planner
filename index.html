@@ -3324,7 +3324,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261202095548',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261202095757',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8397,7 +8397,8 @@ function skUngroupSel(){const sel=skSel();if(!sel.length)return;
 function skSelOk(){const L=skCurLayer(SKW.doc);if(L.hidden||L.locked){flash('“'+L.name+'” is '+(L.hidden?'hidden':'locked')+'.');return false;}return true;}
 function skSelAnyOk(){const d=SKW.doc;if((d.layers||[]).some(l=>!l.hidden&&!l.locked))return true;flash('Every layer is hidden or locked.');return false;}
 function skBoxOf(list){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const st of list){if(st.r)for(const r of st.r)for(let i=0;i<r.length;i+=2){x0=Math.min(x0,r[i]);y0=Math.min(y0,r[i+1]);x1=Math.max(x1,r[i]);y1=Math.max(y1,r[i+1]);}
-  for(let i=0;i<st.p.length;i+=3){const w=st.p[i+2]/2;x0=Math.min(x0,st.p[i]-w);y0=Math.min(y0,st.p[i+1]-w);x1=Math.max(x1,st.p[i]+w);y1=Math.max(y1,st.p[i+1]+w);}}
+  const nsw=!!(st.ns&&st.vp);/* no stroke: the box hugs the fill */
+  for(let i=0;i<st.p.length;i+=3){const w=nsw?0:st.p[i+2]/2;x0=Math.min(x0,st.p[i]-w);y0=Math.min(y0,st.p[i+1]-w);x1=Math.max(x1,st.p[i]+w);y1=Math.max(y1,st.p[i+1]+w);}}
   return x0>x1?null:{x:x0,y:y0,w:Math.max(1,x1-x0),h:Math.max(1,y1-y0)};}
 const skAff=(M,X,Y)=>[M[0]*X+M[2]*Y+M[4],M[1]*X+M[3]*Y+M[5]];
 /* moves the points only: line widths stay as drawn */
