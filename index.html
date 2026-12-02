@@ -1827,6 +1827,8 @@ html.skdark .skeditor .skstage.pg,html.skdark .skeditor .skstage.pg.notint{backg
 .sklabauto{border:0;background:none;color:inherit;font:inherit;font-size:.75rem;opacity:.6;cursor:pointer;padding:2px 6px}.sklabauto:hover{opacity:1}
 html:not(.bright):not(.warm) .sklabel,html:not(.bright):not(.warm) .sklabsw{filter:grayscale(1)}
 
+.skexchk{display:inline-block;width:16px;opacity:.7}
+
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
 .intfst{font-weight:900;font-size:clamp(1.6rem,4vw,2.6rem);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
@@ -3358,7 +3360,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261202130637',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261202131757',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -9198,6 +9200,10 @@ const SK_LBAUTO=[2,8,4,9,11,3,10,6,14,13,7,15,5,16,12,1];
 function skLabelOf(d,l){if(l&&l.lb!=null)return l.lb;const L=skLayerList(d),i=Math.max(0,L.findIndex(x=>x.id===(l&&l.id)));return SK_LBAUTO[i%16];}
 /* storyboard → After Effects: lines as Strokes (editable, one width) or Outlined (filled shapes that keep the pen pressure exactly); remembered */
 const skSBOut=()=>{try{return localStorage.getItem('skSBOut')==='1';}catch(e){return false;}};
+/* the storyboard's After Effects row opens to Strokes / Outlined shapes (like the drawing's Export menu); the pick is remembered for the panel AE buttons too */
+function skSBAEGroup(B,f,l){const on=S.skExpOpen==='sbae',o=skSBOut(),go=v=>{try{localStorage.setItem('skSBOut',v);}catch(e){}S.skPop=null;S.skExpOpen=null;render();skBoardExport(B,f);};
+  return [h('button',{class:'skrow','aria-expanded':String(on),onclick:e=>{e.stopPropagation();S.skExpOpen=on?null:'sbae';render();}},f==='aerun'?'Send to After Effects':'After Effects animatic script',h('span',{class:'skplt'},h('span',{class:'sksecc'},on?'▾':'▸')))]
+    .concat(on?[h('div',{class:'skpllist'},[['0','Strokes'],['1','Outlined shapes']].map(([v,t])=>h('button',{class:'skrow',role:'menuitem',title:v==='1'?'Keeps the pen pressure exactly; lines aren’t editable as strokes':'Editable strokes, one width per line'},h('span',{class:'skexchk'},(o?'1':'0')===v?'✓':''),t)).map((b,i)=>(b.onclick=()=>go(i?'1':'0'),b)))]:[]);}
 function skOutSeg(){const o=skSBOut();return h('div',{class:'skexpseg',title:'How lines go to After Effects: Strokes stay editable (one width); Outlined keeps the pen pressure exactly'},[['0','Strokes'],['1','Outlined']].map(([v,l])=>h('button',{class:(o?'1':'0')===v?'on':'',onclick:e=>{e.stopPropagation();try{localStorage.setItem('skSBOut',v);}catch(er){}render();}},l)));}
 function skAEOutLays(d,rgb){const {groups}=skOutlineGroups(d);let n=0;
   return skByLayer(d).map((x,ix)=>Object.assign({},x,{ix})).filter(x=>x.strokes.length).map(({l,ix})=>({id:l.id,ix,lb:skLabelOf(d,l),n:l.name||'Layer',bm:l.bm||'normal',op:Math.round((l.op==null?1:l.op)*100),
@@ -9357,7 +9363,7 @@ function skBoardView(){const B=skBoardGet(S.skBoardOpen);if(!B){S.skBoardOpen=nu
         onchange:e=>{p.note=e.target.value;skBoardsSave();}},p.note||''),
       h('div',{class:'skpdur'},'Holds '+skPanelDur(B,p)+'s'+(fr?' · loops '+fr.length+' frames':'')));};
   const exp=skPopBtn('bdexp','Export',h('span',{class:'skbdexl'},'Export'),{popCls:'list',items:()=>[['png','Board · PNG'],['pdf','Board · PDF'],['ppng','Panels · one PNG each (zip)'],['psvg','Panels · one SVG each (zip)'],['ppdf','Panels · PDF, one per page'],
-      window.aeRun?['aerun','Build / update the animatic in After Effects']:['ae','After Effects · animatic (script)'],['file',window.AEP?'Storyboard file (to share or move)':'Storyboard file · for Planner ↔ After Effects']].map(([f,l])=>h('button',{class:'skrow',role:'menuitem',onclick:()=>{S.skPop=null;render();skBoardExport(B,f);}},l)).reduce((o,el,i)=>(i===5&&o.push(skOutSeg()),o.push(el),o),[])});
+      window.aeRun?['aerun','Build / update the animatic in After Effects']:['ae','After Effects · animatic (script)'],['file',window.AEP?'Storyboard file (to share or move)':'Storyboard file · for Planner ↔ After Effects']].map(([f,l])=>f==='aerun'||f==='ae'?skSBAEGroup(B,f,l):h('button',{class:'skrow',role:'menuitem',onclick:()=>{S.skPop=null;render();skBoardExport(B,f);}},l)).flat()});
   const picker=S.skBoardAdd?h('div',{class:'skbdadd'},h('div',{class:'skbdl'},'Tap drawings to add or take them out'),h('div',{class:'skbdpick'},all.filter(([,d])=>!d.sb).map(([id,d])=>{const on=(B.panels||[]).some(x=>x.sk===id);
       return h('button',{class:'skbdpk'+(on?' on':''),'aria-pressed':String(on),onclick:()=>skBoardToggle(B,id)},skThumbEl(id,d),h('span',null,(on?'✓ ':'')+(d.name||'Sketch')));})),
       h('button',{class:'btn sm',onclick:()=>{S.skBoardAdd=false;render();}},'Done')):null;
@@ -9518,7 +9524,7 @@ function skBoardEditor(){const B=skBoardGet(S.skBoardOpen);if(!B)return null;skB
       h('hr',{class:'sksecend'}),
       h('button',{class:'skrow',onclick:()=>{S.skPop=null;if(S.confirm!=='skbddel')return armConfirm('skbddel');S.confirm=null;S.skBoards=skBoards().filter(x=>x!==B);skAudioDrop(B.audio);S.skBoardOpen=null;skBoardsSave();render();flash('Storyboard deleted. Its drawings are untouched.');}},skIcoL('clear'),S.confirm==='skbddel'?'Tap again to delete the storyboard':'Delete storyboard')]);}});
   const exp=skPopBtn('bdexp','Export',skIcoL('export'),{popCls:'list',items:()=>[['png','Pages · PNG'],['pdf','Pages · PDF'],['ppng','Panels · one PNG each (zip)'],['psvg','Panels · one SVG each (zip)'],['ppdf','Panels · PDF, one per page'],
-      window.aeRun?['aerun','Build / update the animatic in After Effects']:['ae','After Effects · animatic (script)'],['file',window.AEP?'Storyboard file (to share or move)':'Storyboard file · for Planner ↔ After Effects']].map(([f,l])=>h('button',{class:'skrow',role:'menuitem',onclick:()=>{S.skPop=null;render();skBoardExport(B,f);}},l)).reduce((o,el,i)=>(i===5&&o.push(skOutSeg()),o.push(el),o),[])});
+      window.aeRun?['aerun','Build / update the animatic in After Effects']:['ae','After Effects · animatic (script)'],['file',window.AEP?'Storyboard file (to share or move)':'Storyboard file · for Planner ↔ After Effects']].map(([f,l])=>f==='aerun'||f==='ae'?skSBAEGroup(B,f,l):h('button',{class:'skrow',role:'menuitem',onclick:()=>{S.skPop=null;render();skBoardExport(B,f);}},l)).flat()});
   const bar=h('div',{class:'skbar sbbar'},h('div',{class:'skgrp'},h('button',{class:'tlink skback',title:'Back to Storyboards',onclick:()=>{S.skBoardOpen=null;S.skFromBoard=null;S.skPop=null;SKBV=null;saveUI();render();}},tri('l')),
       h('input',{class:'skname sbname',value:B.name,maxlength:'40','aria-label':'Storyboard name',onkeydown:e=>{e.stopPropagation();if(e.key==='Enter')e.target.blur();},onchange:e=>{B.name=e.target.value.trim()||B.name;skBoardsSave();render();}})),
     h('div',{class:'skgrp'},ib('play','Play the storyboard (each panel for its own time)',()=>skBoardPlayer(B))),
