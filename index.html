@@ -1786,6 +1786,8 @@ body:has(.sbplayer) .toast{z-index:10060;bottom:110px}
 .skcurb{width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}.skcurb svg{width:18px;height:18px}
 .skcurb:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}.skcurb.on{background:color-mix(in srgb,var(--ink) 14%,transparent)}
 .skchk{display:block;width:18px;height:18px;background:repeating-conic-gradient(#bbb 0 25%,#fff 0 50%) 0 0/9px 9px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.2)}
+.skgbody>*{flex-shrink:0}
+@media (max-width:640px){.skgsets{max-height:52vh}}
 
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
@@ -3318,7 +3320,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261202072902',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261202091614',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
