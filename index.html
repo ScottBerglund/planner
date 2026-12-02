@@ -3360,7 +3360,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261202131757',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261202145756',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -7891,13 +7891,13 @@ const SKGH=new WeakMap();let SKOFF2=null;
 function skOnionPaint(ctx){const n=S.skOnionOn?(S.skOnion||1):0;if(!n||!SKW||SKW.playing)return;const d=SKW.doc;if(!skHasFrames(d)||d.frames.length<2)return;const i=d.frames.indexOf(d.fcur);
   const cv=ctx.canvas;if(!SKOFF2)SKOFF2=document.createElement('canvas');const o=SKOFF2;if(o.width!==cv.width||o.height!==cv.height){o.width=cv.width;o.height=cv.height;}
   const ghost=(st,c)=>{let g=SKGH.get(st);if(!g||g.c!==c||g.p!==st.p){g=Object.assign({},st,{c,t:st.t==='hl'?'pen':st.t},st.pf?{pf:c}:{});SKGH.set(st,g);}return g;};
-  const ALL=skAllStrokes(),LI=skLidFn(d),cur=new Map(d.layers.map(l=>[l.id,skSrcF(d,l.id,d.fcur)]));
-  for(let k=n;k>=1;k--)for(const [dir,col] of [[-1,'#E5484D'],[1,'#2F9E62']]){const j=i+dir*k;if(j<0||j>=d.frames.length)continue;const arr=skLiveAt(d.frames[j],ALL,true).filter(st=>st.f!==cur.get(LI(st)));if(!arr.length)continue;
+  const ALL=skAllStrokes(),LI=skLidFn(d),cur=new Map(d.layers.map(l=>[l.id,skSrcF(d,l.id,d.fcur)])),SOLO=SKW.solo&&d.layers.some(l=>l.id===SKW.solo)?SKW.solo:null,keep=st=>!SOLO||LI(st)===SOLO;/* ghosts follow the layers: hidden layers are skipped by the painter, a soloed layer is the only one ghosted */
+  for(let k=n;k>=1;k--)for(const [dir,col] of [[-1,'#E5484D'],[1,'#2F9E62']]){const j=i+dir*k;if(j<0||j>=d.frames.length)continue;const arr=skLiveAt(d.frames[j],ALL,true).filter(st=>st.f!==cur.get(LI(st))&&keep(st));if(!arr.length)continue;
     const c2=o.getContext('2d');c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,o.width,o.height);c2.setTransform(ctx.getTransform());
     skPaintDoc(c2,Object.assign({},d,{strokes:arr.map(st=>ghost(st,col))}),1);
     ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=.42/k;ctx.drawImage(o,0,0);ctx.restore();}
   /* frame 1 as an extra ghost (for closing a loop), in its own tint; skipped when it's already one of the onion frames */
-  if(S.skOnionF1&&i-n>0){const R=document.documentElement.classList,col=R.contains('bright')?'#2196F3':R.contains('warm')?'#8C7F7A':'#8A8A8A',arr=skLiveAt(d.frames[0],ALL,true).filter(st=>st.f!==cur.get(LI(st)));
+  if(S.skOnionF1&&i-n>0){const R=document.documentElement.classList,col=R.contains('bright')?'#2196F3':R.contains('warm')?'#8C7F7A':'#8A8A8A',arr=skLiveAt(d.frames[0],ALL,true).filter(st=>st.f!==cur.get(LI(st))&&keep(st));
     if(arr.length){const c2=o.getContext('2d');c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,o.width,o.height);c2.setTransform(ctx.getTransform());skPaintDoc(c2,Object.assign({},d,{strokes:arr.map(st=>ghost(st,col))}),1);
       ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=.42;ctx.drawImage(o,0,0);ctx.restore();}}}
 let SKISOPAINT=false;
