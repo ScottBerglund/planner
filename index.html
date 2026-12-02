@@ -3346,7 +3346,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261202112539',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261202113217',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -11153,7 +11153,10 @@ function skFillCompute(strokes,region,k,wx,wy,edgesClose,gap){
   const isIn=P=>{const m=ctx.getTransform();ctx.setTransform(1,0,0,1,0,0);const r=ctx.isPointInPath(P,wx,wy,'evenodd');ctx.setTransform(m);return r;};
   const under=st=>{try{if(skIsFill(st)){const P=new Path2D();for(const r of st.r||[]){for(let i=0;i+1<r.length;i+=2){if(i)P.lineTo(r[i],r[i+1]);else P.moveTo(r[i],r[i+1]);}P.closePath();}return isIn(P);}
       if(skHasPFill(st))return isIn(new Path2D(skPathD(st,true)));}catch(e){}return false;};
-  for(const st of strokes){if(st.t==='hl')continue;if((skIsFill(st)||skHasPFill(st))&&under(st))continue;const c=Object.assign({},st,{c:'#000'});if(c.pf)c.pf='#000';skPaint(ctx,c,1);}
+  /* the lines alone first (the fill tucks only under these), then the fills and filled shapes on top for the walls */
+  for(const st of strokes){if(st.t==='hl'||skIsFill(st))continue;if(skHasPFill(st)&&(st.ns||!skStrokeOn(st)))continue;const c=Object.assign({},st,{c:'#000'});if(c.pf)c.pf=null;skPaint(ctx,c,1);}
+  const lpx=ctx.getImageData(0,0,W,H).data,line0=new Uint8Array(W*H);for(let i=0;i<W*H;i++)line0[i]=lpx[i*4+3]>60?1:0;
+  for(const st of strokes){if(st.t==='hl')continue;if(!(skIsFill(st)||skHasPFill(st)))continue;if(under(st))continue;const c=Object.assign({},st,{c:'#000'});if(c.pf)c.pf='#000';skPaint(ctx,c,1);}
   const px=ctx.getImageData(0,0,W,H).data,wall0=new Uint8Array(W*H);for(let i=0;i<W*H;i++)wall0[i]=px[i*4+3]>60?1:0;
   /* close small gaps: lines are thickened by the gap tolerance before the search, and the fill is grown back afterwards */
   const grow=(src,rad)=>{const out=new Uint8Array(src);if(rad<1)return out;const r2=rad*rad+1;
@@ -11182,11 +11185,11 @@ function skFillCompute(strokes,region,k,wx,wy,edgesClose,gap){
      moving a line slightly can't open a seam; lines are always drawn on top, so this looks the same */
   /* each line is tucked under only as far as its own middle: distance into the line from its edge climbs to a ridge at the
      center and falls after it, so the fill climbs and stops there. Two fills sharing a line meet under its middle, in any order */
-  const M=new Uint8Array(m);{const D=new Int32Array(W*H);let q=[];for(let i=0;i<W*H;i++){if(!wall0[i])q.push(i);else D[i]=1e9;}
+  const M=new Uint8Array(m);{const D=new Int32Array(W*H);let q=[];for(let i=0;i<W*H;i++){if(!line0[i])q.push(i);else D[i]=1e9;}
     const nb=[-1,1,-W,W,-W-1,-W+1,W-1,W+1];
     while(q.length){const nq=[];for(const i of q){const x=i%W;for(const o of nb){const j=i+o;if(j<0||j>=W*H)continue;const xx=j%W;if(Math.abs(xx-x)>1)continue;if(D[j]>D[i]+1){D[j]=D[i]+1;nq.push(j);}}}q=nq;}
     let f=[];for(let i=0;i<W*H;i++)if(m[i])f.push(i);const cap=Math.round(14*k)+2;
-    while(f.length){const nf=[];for(const i of f){const x=i%W;for(const o of nb){const j=i+o;if(j<0||j>=W*H||M[j]||!wall0[j])continue;const xx=j%W;if(Math.abs(xx-x)>1)continue;
+    while(f.length){const nf=[];for(const i of f){const x=i%W;for(const o of nb){const j=i+o;if(j<0||j>=W*H||M[j]||!line0[j])continue;const xx=j%W;if(Math.abs(xx-x)>1)continue;
       const di=m[i]?0:D[i];if(D[j]>di&&D[j]<=cap){M[j]=1;nf.push(j);}}}f=nf;}}
   /* trace the edges of the filled pixels into closed rings (filled side on the left) */
   const edges=new Map(),key=(x,y)=>y*(W+1)+x,add=(x0,y0,x1,y1)=>{const k0=key(x0,y0);let a=edges.get(k0);if(!a)edges.set(k0,a=[]);a.push([x1,y1]);};
