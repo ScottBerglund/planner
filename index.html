@@ -1338,7 +1338,7 @@ input.sklname{background:var(--sheet,#fff);border:1px solid var(--line,#ddd);cur
 .skplaybtn.skdrag{opacity:1;cursor:grabbing;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 .skeditor.skplaying .skpaper{box-shadow:none!important}
 .skeditor.skplayfr{background:#ebebed!important}
-.skundofl{position:fixed;right:16px;bottom:72px;z-index:94;display:flex;flex-direction:column;gap:2px;padding:4px;border-radius:24px;background:color-mix(in srgb,var(--sheet,#fff) 88%,transparent);backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.12);transform:scale(var(--skui,1));transform-origin:100% 100%}
+.skundofl{position:fixed;right:16px;bottom:72px;z-index:98;display:flex;flex-direction:column;gap:2px;padding:4px;border-radius:24px;background:color-mix(in srgb,var(--sheet,#fff) 88%,transparent);backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(0,0,0,.12);transform:scale(var(--skui,1));transform-origin:100% 100%}
 .skundofl .sktool{width:40px;height:40px;border-radius:50%}
 
 /* layers panel: actions are a row of icons (names show on hover) */
@@ -1828,6 +1828,18 @@ html.skdark .skeditor .skstage.pg,html.skdark .skeditor .skstage.pg.notint{backg
 html:not(.bright):not(.warm) .sklabel,html:not(.bright):not(.warm) .sklabsw{filter:grayscale(1)}
 
 .skexchk{display:inline-block;width:16px;opacity:.7}
+
+/* docked to the top or bottom edge (rows, and the corners): that edge is flush and square */
+.skdockT:not(.skdockfly){border-top-left-radius:0!important;border-top-right-radius:0!important;border-top:0!important}
+.skdockB:not(.skdockfly){border-bottom-left-radius:0!important;border-bottom-right-radius:0!important;border-bottom:0!important}
+
+.skhlist{max-height:min(50vh,360px);overflow:auto;display:flex;flex-direction:column;padding:2px 0 4px}
+.skhrow{display:flex;align-items:center;gap:8px;border:0;background:none;color:inherit;font:inherit;font-size:.85rem;text-align:left;padding:5px 10px;cursor:pointer;border-radius:6px}
+.skhrow:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.skhrow.on{background:color-mix(in srgb,var(--ink) 12%,transparent);font-weight:600}
+.skhrow.redo{opacity:.45}
+.skhlbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.skhago{font-size:.72rem;opacity:.55;flex:none}
 
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
@@ -3360,7 +3372,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261202145756',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261202205634',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -7558,7 +7570,7 @@ function skReflow(d,pre,force){const lid=skLidFn(d);force=force||new Map();
 function skFramesAct(fn,msg){const d=SKW.doc;if(SKPLAY)skStop();try{skPenFinish();}catch(e){}const before=skFramesSnap();skUndoTag();skPutAway();const pre=skCellMap(d);
   let fresh;try{fresh=fn(d);}catch(e){skFramesRestore(before);throw e;}
   if(fresh===false){skFramesRestore(before);return;}skReflow(d,pre,fresh instanceof Map?fresh:fresh instanceof Set?new Map([...fresh].map(k=>[k,'key'])):null);if(!d.frames.includes(d.fcur))d.fcur=d.frames[0];skLoad(d.fcur);
-  const after=skFramesSnap();SKW.undo.push({type:'frames',before,after,fr:null,selB:[],selA:[]});SKW.redo.length=0;SKW.sel=[];skSave();render();if(msg)flash(msg);}
+  const after=skFramesSnap();SKW.undo.push({type:'frames',before,after,fr:null,selB:[],selA:[],lbl:msg||SKLBL||undefined});SKW.redo.length=0;SKW.sel=[];skSave();render();if(msg)flash(msg);}
 function skFramesCopy(){const d=SKW.doc;if(!skHasFrames(d))return;const ids=skFSel(),one=!!S.skFLayer,lid=d.cur,lname=(d.layers.find(l=>l.id===lid)||{}).name||'layer',all=skAllStrokes(),L=skLidFn(d);
   const strokesOf=f=>skLiveAt(f,all,true).filter(st=>!one||L(st)===lid).map(st=>skCopyStroke(st));
   SKFCLIP={one,lid,lname,frames:ids.map(f=>({strokes:strokesOf(f),hold:skHold(d,f)})),t:Date.now()};
@@ -7782,7 +7794,25 @@ function skOpen(id){skColTargetSet('stroke');const d=S.sketches&&S.sketches.get(
 function skClose(){skColTargetSet('stroke');S.skTween=null;if(SKPLAY){clearInterval(SKPLAY);SKPLAY=0;}try{skPenFinish();}catch(e){}if(SKW&&SKW.simp)skSimpEnd(true);if(SKW)SKW.wantThumb=true;skSaveNow();skUndoKeep();SKW=null;S.skFS=false;S.skMenu=false;render();}
 let SKSAVE=0,SKLASTSAVE=0;
 /* saves right after each change (in the background, so drawing isn't held up); quick bursts are grouped, at most every quarter second */
-function skSave(){if(!SKW)return;try{const a=SKW.undo[SKW.undo.length-1];if(a&&!a.selB){a.selB=(SKW.selIn||[]).slice();a.selA=(SKW.sel||[]).slice();}}catch(e){}SKW.dirty=true;clearTimeout(SKSAVE);SKSAVE=setTimeout(skSaveNow,Math.max(0,250-(Date.now()-SKLASTSAVE)));skUndoKeepSoon();}
+/* ---------- History: every undo step gets a short name; the History panel lists them and jumps back or forward to any one ---------- */
+let SKLBL=null;const skLbl=t=>{SKLBL=t;setTimeout(()=>{SKLBL=null;},0);};
+function skHistType(a){const st=a.st||(a.sts&&a.sts[0]);switch(a.type){
+  case 'add':return !st?'Draw':skIsFill(st)?'Bucket fill':st.t==='hl'?'Highlighter':st.t==='text'?'Text':st.vp?'Pen path':st.sh?'Shape':'Draw';
+  case 'adds':return 'Add '+a.sts.length+' item'+(a.sts.length===1?'':'s');case 'del':return 'Delete';case 'clear':return 'Clear drawing';case 'edit':return 'Edit';case 'multi':return 'Edit';
+  case 'frames':return 'Frames';case 'snap':return 'Layers';case 'board':return 'Move canvas';case 'pal':return 'Palette';case 'bgc':return 'Background color';case 'aud':return 'Sound';}return 'Change';}
+function skHistGo(n){/* n = how many steps stay done (0 = back to when the drawing was opened) */if(!SKW)return;if(SKW.pen)try{skPenFinish();}catch(e){}let g=0,l;
+  while(SKW.undo.length>n&&g++<500){l=SKW.undo.length;skUndo();if(SKW.undo.length===l)break;}while(SKW.undo.length<n&&SKW.redo.length&&g++<1000){l=SKW.undo.length;skRedo();if(SKW.undo.length===l)break;}}
+function skHistView(){if(!S.skHistOpen||!SKW)return null;if(!S.skHistPos)S.skHistPos={x:Math.max(8,innerWidth-300),y:120};
+  const U=SKW.undo,R=SKW.redo,ago=t=>{if(!t)return '';const m=Math.round((Date.now()-t)/60000);return m<1?'now':m<60?m+' min':Math.round(m/60)+' h';};
+  const row=(lbl,t,n,state)=>h('button',{class:'skhrow'+(state==='cur'?' on':state==='redo'?' redo':''),title:state==='cur'?'You are here':'Go back to this step','aria-current':state==='cur'?'step':null,onclick:()=>{skHistGo(n);}},h('span',{class:'skhlbl'},lbl),h('span',{class:'skhago'},ago(t)));
+  const list=[row('Opened',0,0,U.length?'':'cur')];U.forEach((a,i)=>list.push(row(a.lbl||skHistType(a),a.at,i+1,i===U.length-1?'cur':'')));
+  for(let i=R.length-1;i>=0;i--)list.push(row(R[i].lbl||skHistType(R[i]),R[i].at,U.length+(R.length-i),'redo'));
+  const box=h('div',{class:'skhlist'},list);requestAnimationFrame(()=>{const c=box.querySelector('.skhrow.on');if(c)c.scrollIntoView({block:'nearest'});});
+  return skFloatPanel('skhistfloat','History',S.skHistPos,'hist',[box],[
+    h('button',{class:'sklb',title:'Undo (Ctrl+Z)','aria-label':'Undo',disabled:!U.length,onclick:skUndo},skIcoL('undo')),
+    h('button',{class:'sklb',title:'Redo (Ctrl+Shift+Z)','aria-label':'Redo',disabled:!R.length,onclick:skRedo},skIcoL('redo')),
+    h('button',{class:'sklb',title:'Close the History panel','aria-label':'Close the History panel',onclick:()=>{S.skHistOpen=false;saveUI();render();}},skIcoL('x'))]);}
+function skSave(){if(!SKW)return;try{const a=SKW.undo[SKW.undo.length-1];if(a&&!a.selB){a.selB=(SKW.selIn||[]).slice();a.selA=(SKW.sel||[]).slice();}if(a&&!a.lbl){a.lbl=SKLBL||skHistType(a);a.at=Date.now();}}catch(e){}SKLBL=null;SKW.dirty=true;clearTimeout(SKSAVE);SKSAVE=setTimeout(skSaveNow,Math.max(0,250-(Date.now()-SKLASTSAVE)));skUndoKeepSoon();}
 /* undo history is kept on this device too, so Ctrl+Z still works after the page reloads (for example after an update).
    Lines still in the drawing are stored by position; lines that undo would bring back are stored in full. */
 let SKUKEEP=0;
@@ -7793,8 +7823,10 @@ function skUndoKeep(){clearTimeout(SKUKEEP);if(!SKW)return;try{const d=SKW.doc,i
     const ser=a=>{switch(a.type){case 'add':return {type:'add',st:ref(a.st)};case 'adds':return {type:'adds',sts:a.sts.map(ref)};
       case 'del':return {type:'del',items:a.items.map(it=>({i:it.i,st:ref(it.st)}))};case 'clear':return {type:'clear',all:a.all.map(ref)};
       case 'snap':{const sn=x=>({layers:x.layers,cur:x.cur,strokes:x.strokes.map(ref)});return {type:'snap',before:sn(a.before),after:sn(a.after)};}
-      case 'edit':return {type:'edit',items:a.items.map(it=>({st:ref(it.st),b:it.b,a:it.a}))};case 'multi':return {type:'multi',ops:a.ops.map(ser)};}return null;};
-    const o={sig:skUndoSig(d),undo:SKW.undo.slice(-60).map(ser).filter(Boolean),redo:SKW.redo.slice(-60).map(ser).filter(Boolean)};o.pool=pool;
+      case 'edit':return {type:'edit',items:a.items.map(it=>({st:ref(it.st),b:it.b,a:it.a}))};case 'multi':return {type:'multi',ops:a.ops.map(ser)};
+      case 'frames':{const fs=x=>Object.assign({},x,{m:[...x.m].map(([f,arr])=>[f,arr.map(ref)]),sh:x.sh.map(ref)});return {type:'frames',before:fs(a.before),after:fs(a.after)};}}return null;};
+    const ser2=a=>{const o=ser(a);if(o){o.lbl=a.lbl;o.at=a.at;}return o;};
+    const o={sig:skUndoSig(d),undo:SKW.undo.slice(-60).map(ser2).filter(Boolean),redo:SKW.redo.slice(-60).map(ser2).filter(Boolean)};o.pool=pool;
     if(!o.undo.length&&!o.redo.length){localStorage.removeItem('sk-undo-'+SKW.id);return;}
     localStorage.setItem('sk-undo-'+SKW.id,JSON.stringify(o));}catch(e){}}
 function skUndoRestore(){try{const o=JSON.parse(localStorage.getItem('sk-undo-'+SKW.id)||'null');if(!o||o.sig!==skUndoSig(SKW.doc))return;const d=SKW.doc,pool=o.pool||[];
@@ -7802,8 +7834,10 @@ function skUndoRestore(){try{const o=JSON.parse(localStorage.getItem('sk-undo-'+
     const de=a=>{switch(a.type){case 'add':return {type:'add',st:get(a.st)};case 'adds':return {type:'adds',sts:a.sts.map(get)};
       case 'del':return {type:'del',items:a.items.map(it=>({i:it.i,st:get(it.st)}))};case 'clear':return {type:'clear',all:a.all.map(get)};
       case 'snap':{const sn=x=>({layers:x.layers,cur:x.cur,strokes:x.strokes.map(get)});return {type:'snap',before:sn(a.before),after:sn(a.after)};}
-      case 'edit':return {type:'edit',items:a.items.map(it=>({st:get(it.st),b:it.b,a:it.a}))};case 'multi':return {type:'multi',ops:a.ops.map(de)};}return null;};
-    SKW.undo=(o.undo||[]).map(de).filter(Boolean);SKW.redo=(o.redo||[]).map(de).filter(Boolean);}catch(e){}}
+      case 'edit':return {type:'edit',items:a.items.map(it=>({st:get(it.st),b:it.b,a:it.a}))};case 'multi':return {type:'multi',ops:a.ops.map(de)};
+      case 'frames':{const fs=x=>Object.assign({},x,{m:new Map(x.m.map(([f,arr])=>[f,arr.map(get)])),sh:x.sh.map(get)});return {type:'frames',before:fs(a.before),after:fs(a.after),fr:null,selB:[],selA:[]};}}return null;};
+    const de2=a=>{const o=de(a);if(o){o.lbl=a.lbl;o.at=a.at;}return o;};
+    SKW.undo=(o.undo||[]).map(de2).filter(Boolean);SKW.redo=(o.redo||[]).map(de2).filter(Boolean);}catch(e){}}
 /* before the page goes away (closing, switching apps, or reloading after an update), save the drawing and its undo history straight away */
 const skFlush=()=>{if(!SKW)return;if(SKW.dirty)skSaveNow();skUndoKeep();};
 addEventListener('pagehide',skFlush);addEventListener('beforeunload',skFlush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')skFlush();});
@@ -9976,18 +10010,18 @@ function skLayerAct(fn){const d=SKW.doc;
     SKW.undo.push({type:'frames',before,after:skFramesSnap(),fr:null,selB:[],selA:[]});SKW.redo.length=0;skSave();render();return;}
   const before=skSnap();if(fn(d)===false)return;SKW.undo.push({type:'snap',before,after:skSnap()});SKW.redo.length=0;skSave();render();}
 /* duplicate a layer with everything on it: the copy sits just above, named "… copy", and becomes the current layer (one undo) */
-function skLayerDup(lid){skLayerAct(d=>{const L=d.layers.find(l=>l.id===(lid||d.cur));if(!L)return false;const id='l'+Date.now().toString(36)+Math.random().toString(36).slice(2,4);
+function skLayerDup(lid){skLbl('Duplicate layer');skLayerAct(d=>{const L=d.layers.find(l=>l.id===(lid||d.cur));if(!L)return false;const id='l'+Date.now().toString(36)+Math.random().toString(36).slice(2,4);
   let nm=L.name+' copy',k=2;while(d.layers.some(l=>l.name===nm))nm=L.name+' copy '+k++;
   d.layers.splice(d.layers.indexOf(L)+1,0,Object.assign(skDeep(L),{id,name:nm,locked:false}));
   const gmap=new Map(),gid=g=>{if(!gmap.has(g))gmap.set(g,'g'+skNewId());return gmap.get(g);};
   const copies=d.strokes.filter(st=>st.l===L.id).map(st=>{const c=Object.assign(skDeep(st),{id:'s'+skNewId(),l:id});if(st.strokes)c.strokes=st.strokes;if(Array.isArray(c.g))c.g=c.g.map(gid);return c;});
   d.strokes.push(...copies);if(SKW.fr)for(const [f,arr] of SKW.fr){const c2=arr.filter(st=>st.l===L.id).map(st=>{const c=Object.assign(skDeep(st),{id:'s'+skNewId(),l:id});if(st.strokes)c.strokes=st.strokes;if(Array.isArray(c.g))c.g=c.g.map(gid);return c;});if(c2.length)SKW.fr.set(f,arr.concat(c2));}
   d.cur=id;flash('Duplicated “'+L.name+'”'+(copies.length?' ('+copies.length+' item'+(copies.length===1?'':'s')+')':''));});}
-function skLayerAdd(){skLayerAct(d=>{let n=d.layers.length+1;while(d.layers.some(l=>l.name==='Layer '+n))n++;const id='l'+Date.now().toString(36)+Math.random().toString(36).slice(2,4);
+function skLayerAdd(){skLbl('New layer');skLayerAct(d=>{let n=d.layers.length+1;while(d.layers.some(l=>l.name==='Layer '+n))n++;const id='l'+Date.now().toString(36)+Math.random().toString(36).slice(2,4);
   d.layers.splice(d.layers.findIndex(l=>l.id===d.cur)+1,0,{id,name:'Layer '+n,op:1});d.cur=id;});}
-function skLayerDel(id){const d=SKW.doc;if(d.layers.length<2)return;const has=skAllStrokes().some(st=>st.l===id);if(has&&S.confirm!=='skldel:'+id)return armConfirm('skldel:'+id);S.confirm=null;
+function skLayerDel(id){const d=SKW.doc;if(d.layers.length<2)return;const has=skAllStrokes().some(st=>st.l===id);if(has&&S.confirm!=='skldel:'+id)return armConfirm('skldel:'+id);S.confirm=null;{const L=d.layers.find(l=>l.id===id);skLbl('Delete layer “'+(L?L.name:'')+'”');}
   skLayerAct(d=>{const i=d.layers.findIndex(l=>l.id===id);d.layers.splice(i,1);d.strokes=d.strokes.filter(st=>st.l!==id);if(d.cur===id)d.cur=d.layers[Math.max(0,i-1)].id;});}
-function skLayerMove(id,dir){skLayerAct(d=>{const i=d.layers.findIndex(l=>l.id===id),j=i+dir;if(j<0||j>=d.layers.length)return false;const t=d.layers[i];d.layers[i]=d.layers[j];d.layers[j]=t;});}
+function skLayerMove(id,dir){skLbl('Move layer');skLayerAct(d=>{const i=d.layers.findIndex(l=>l.id===id),j=i+dir;if(j<0||j>=d.layers.length)return false;const t=d.layers[i];d.layers[i]=d.layers[j];d.layers[j]=t;});}
 /* Flatten: the layer's lines become outlines, each color merges into one shape, and fills are trimmed to the lines (highlighter stays as it is) */
 function skFlattenLayer(id){const d=SKW.doc,lib=skPolyLib(),L=d.layers.find(l=>l.id===id);if(!L)return;if(!lib){flash('Flatten isn’t available here.');return;}
   const mine=d.strokes.filter(st=>skLid(d,st)===id),solid=mine.filter(st=>st.t!=='hl');if(!solid.length){flash('Nothing to flatten on “'+L.name+'”.');return;}
@@ -10035,31 +10069,40 @@ function skStackSoon(){if(SKSTQ)return;SKSTQ=true;queueMicrotask(()=>{SKSTQ=fals
 function skStackLayout(){document.querySelectorAll('.skdockstrip').forEach(b=>{b._live=0;});
   for(const st of skStacks()){let els=st.k.map(skPanelEl).filter(Boolean);if(!els.length)continue;
     const k=parseFloat(getComputedStyle(els[0]).getPropertyValue('--skui'))||1;if(st.w)els.forEach(el=>{el.style.width=st.w+'px';});
-    els.forEach(el=>{el.classList.toggle('skdocked',!!st.dock);el.classList.toggle('skdockL',st.dock==='L');el.classList.toggle('skdockR',st.dock==='R');el.classList.remove('skdockhide');skDockFoldBtn(el,st,el===els[0]);});
-    if(st.dock&&st.fold){skDockStrip(st,els);continue;}
-    const W=els[0].getBoundingClientRect().width;let x=st.dock==='L'?0:st.dock==='R'?innerWidth-W:Math.max(4,Math.min(innerWidth-W-4,st.x)),y=Math.max(4,Math.min(innerHeight-40,st.y));
+    const D=st.dock||'',side=skDockSide(D),row=D==='T'||D==='B',dT=D[0]==='T',dB=D[0]==='B',topE=skDockTopE();
+    els.forEach(el=>{el.classList.toggle('skdocked',!!D);el.classList.toggle('skdockL',side==='L');el.classList.toggle('skdockR',side==='R');el.classList.toggle('skdockT',dT);el.classList.toggle('skdockB',dB);el.classList.remove('skdockhide');skDockFoldBtn(el,st,el===els[0]);});
+    if(D&&st.fold&&side){skDockStrip(st,els);continue;}
+    /* top / bottom edge: the panels sit side by side in a row */
+    if(row){let tw=0;const ws=els.map(el=>{const w=el.getBoundingClientRect().width;tw+=w;return w;});let x=Math.max(0,Math.min(innerWidth-tw,st.x||0));
+      els.forEach((el,i)=>{el.classList.remove('skstacked','skstackhead','skstacklast');el.style.left=x+'px';el.style.top=(dT?topE:innerHeight-el.getBoundingClientRect().height)+'px';el.style.right='auto';el.style.bottom='auto';x+=ws[i];});
+      const par=els[0].parentElement,bg=par&&[...par.querySelectorAll(':scope > .skstackbg')].find(b=>b.dataset.head===els[0].dataset.skp);if(bg)bg.remove();continue;}
+    const W=els[0].getBoundingClientRect().width;let tot=0;els.forEach(el=>{tot+=el.getBoundingClientRect().height;});
+    let x=side==='L'?0:side==='R'?innerWidth-W:Math.max(4,Math.min(innerWidth-W-4,st.x)),y=dT?topE:dB?Math.max(topE,innerHeight-tot):Math.max(4,Math.min(innerHeight-40,st.y));
     const y0=y;els.forEach((el,i)=>{el.style.left=x+'px';el.style.top=y+'px';el.style.right='auto';el.style.bottom='auto';el.classList.add('skstacked');el.classList.toggle('skstackhead',i===0);el.classList.toggle('skstacklast',i===els.length-1);y+=el.getBoundingClientRect().height;});
     /* one shadow and one rounded outline for the whole stack, drawn behind it */
     const par=els[0].parentElement;let bg=par&&[...par.querySelectorAll(':scope > .skstackbg')].find(b=>b.dataset.head===els[0].dataset.skp);
-    if(els.length>1&&par){if(!bg){bg=h('div',{class:'skstackbg','aria-hidden':'true'});bg.dataset.head=els[0].dataset.skp;par.insertBefore(bg,els[0]);}bg.style.cssText=`left:${x}px;top:${y0}px;width:${W}px;height:${y-y0}px`;bg.classList.toggle('skdockL',st.dock==='L');bg.classList.toggle('skdockR',st.dock==='R');bg._live=1;}else if(bg)bg.remove();}
+    if(els.length>1&&par){if(!bg){bg=h('div',{class:'skstackbg','aria-hidden':'true'});bg.dataset.head=els[0].dataset.skp;par.insertBefore(bg,els[0]);}bg.style.cssText=`left:${x}px;top:${y0}px;width:${W}px;height:${y-y0}px`;bg.classList.toggle('skdockL',side==='L');bg.classList.toggle('skdockR',side==='R');bg.classList.toggle('skdockT',dT);bg.classList.toggle('skdockB',dB);bg._live=1;}else if(bg)bg.remove();}
   document.querySelectorAll('.skstackbg').forEach(b=>{if(!b._live)b.remove();b._live=0;});
   document.querySelectorAll('.skdockstrip').forEach(b=>{if(!b._live)b.remove();});
-  document.querySelectorAll('.skdocked').forEach(el=>{const st=skStackOf(el.dataset.skp);if(!st||!st.dock){el.classList.remove('skdocked','skdockhide','skdockfly','skdockL','skdockR');const fb=el.querySelector('.skdockfold');if(fb)fb.remove();}});
+  document.querySelectorAll('.skdocked').forEach(el=>{const st=skStackOf(el.dataset.skp);if(!st||!st.dock){el.classList.remove('skdocked','skdockhide','skdockfly','skdockL','skdockR','skdockT','skdockB');const fb=el.querySelector('.skdockfold');if(fb)fb.remove();}});
   document.querySelectorAll('.skstacked').forEach(el=>{if(!skStackOf(el.dataset.skp))el.classList.remove('skstacked','skstackhead','skstacklast');});}
+/* docks: 'L' / 'R' edge columns, 'T' / 'B' edge rows (panels side by side), and the four corners 'TL' 'TR' 'BL' 'BR' (a column flush in that corner) */
+const skDockSide=D=>D==='L'||D==='TL'||D==='BL'?'L':D==='R'||D==='TR'||D==='BR'?'R':null;
+function skDockTopE(){if(S.skFloat)return 0;const b=document.querySelector('.skeditor > .skbar');return b?Math.round(b.getBoundingClientRect().bottom):0;}
 /* ---------- docking: drag a panel to the left or right edge and it joins that side's column; the column folds toward its edge into a strip of icons ---------- */
-const SK_DOCKICO={brushes:'pen','sec:Colors':'palette','sec:Stroke & fill':'tint',layers:'layers',pals:'palette',pf:'pf_unite',tl:'tlrows',col:'tint',pen:'pressure',size:'sizestrip','sec:Recent':'reset','sec:Background':'bg_blank','sec:Gradient':'tint'};
+const SK_DOCKICO={hist:'clock',brushes:'pen','sec:Colors':'palette','sec:Stroke & fill':'tint',layers:'layers',pals:'palette',pf:'pf_unite',tl:'tlrows',col:'tint',pen:'pressure',size:'sizestrip','sec:Recent':'reset','sec:Background':'bg_blank','sec:Gradient':'tint'};
 const skDockIco=k=>SK_DOCKICO[k]||(String(k).startsWith('pal:')?'palette':'more');
 const skDockName=k=>{const el=skPanelEl(k),t=el&&el.querySelector('.sklfh span');return (t&&t.textContent.trim())||k;};
-function skDockFoldBtn(el,st,head){let b=el.querySelector(':scope > .sklfh > .skdockfold');if(!(st.dock&&head)){if(b)b.remove();return;}
+function skDockFoldBtn(el,st,head){let b=el.querySelector(':scope > .sklfh > .skdockfold');const side=skDockSide(st.dock);if(!(side&&head)){if(b)b.remove();return;}
   if(!b){b=h('button',{class:'sklb skdockfold'});const hd=el.querySelector(':scope > .sklfh');if(!hd)return;hd.insertBefore(b,hd.querySelector('button'));}
-  b.textContent=st.dock==='L'?'«':'»';b.title='Fold the column into icons';b.setAttribute('aria-label','Fold the '+(st.dock==='L'?'left':'right')+' column');
+  b.textContent=side==='L'?'«':'»';b.title='Fold the column into icons';b.setAttribute('aria-label','Fold the '+(side==='L'?'left':'right')+' column');
   b.onclick=e=>{e.stopPropagation();st.fold=true;st.open=null;saveUI();skStackLayout();};}
-function skDockStrip(st,els){const par=els[0].parentElement;if(!par)return;let sb=[...par.querySelectorAll(':scope > .skdockstrip')].find(b=>b.dataset.side===st.dock);
-  if(!sb){sb=h('div',{class:'skdockstrip'});sb.dataset.side=st.dock;par.appendChild(sb);}sb._live=1;sb.innerHTML='';sb.classList.toggle('right',st.dock==='R');
-  sb.style.top=Math.max(4,Math.min(innerHeight-80,st.y))+'px';
-  const un=h('button',{class:'skdockb skdockun',title:'Unfold the column','aria-label':'Unfold the column',onclick:e=>{e.stopPropagation();st.fold=false;st.open=null;saveUI();skStackLayout();}},st.dock==='L'?'»':'«');sb.appendChild(un);
+function skDockStrip(st,els){const par=els[0].parentElement;if(!par)return;const side=skDockSide(st.dock);let sb=[...par.querySelectorAll(':scope > .skdockstrip')].find(b=>b.dataset.side===st.dock);
+  if(!sb){sb=h('div',{class:'skdockstrip'});sb.dataset.side=st.dock;par.appendChild(sb);}sb._live=1;sb.innerHTML='';sb.classList.toggle('right',side==='R');
+  sb.style.top=(st.dock[0]==='T'?skDockTopE():Math.max(4,Math.min(innerHeight-80,st.y)))+'px';if(st.dock[0]==='B')requestAnimationFrame(()=>{sb.style.top=Math.max(4,innerHeight-sb.getBoundingClientRect().height)+'px';});
+  const un=h('button',{class:'skdockb skdockun',title:'Unfold the column','aria-label':'Unfold the column',onclick:e=>{e.stopPropagation();st.fold=false;st.open=null;saveUI();skStackLayout();}},side==='L'?'»':'«');sb.appendChild(un);
   for(const el of els){const key=el.dataset.skp,on=st.open===key,b=h('button',{class:'skdockb'+(on?' on':''),title:skDockName(key),'aria-label':skDockName(key),'aria-pressed':String(on),onclick:e=>{e.stopPropagation();st.open=on?null:key;skStackLayout();}},skIcoL(skDockIco(key)));sb.appendChild(b);
-    if(on){el.classList.remove('skdockhide');requestAnimationFrame(()=>{const sr=sb.getBoundingClientRect(),br=b.getBoundingClientRect(),W=el.getBoundingClientRect().width;el.style.left=(st.dock==='L'?sr.right+6:sr.left-6-W)+'px';el.style.top=Math.max(4,Math.min(innerHeight-el.getBoundingClientRect().height-4,br.top-6))+'px';el.style.right='auto';el.style.bottom='auto';});el.classList.add('skdockfly');}
+    if(on){el.classList.remove('skdockhide');requestAnimationFrame(()=>{const sr=sb.getBoundingClientRect(),br=b.getBoundingClientRect(),W=el.getBoundingClientRect().width;el.style.left=(side==='L'?sr.right+6:sr.left-6-W)+'px';el.style.top=Math.max(4,Math.min(innerHeight-el.getBoundingClientRect().height-4,br.top-6))+'px';el.style.right='auto';el.style.bottom='auto';});el.classList.add('skdockfly');}
     else{el.classList.add('skdockhide');el.classList.remove('skdockfly');}}
   els.forEach(el=>{if(st.open!==el.dataset.skp)el.classList.remove('skdockfly');});}
 /* picking the background: a tap on any swatch (a palette, the color menu, the generator) uses that color too */
@@ -10075,16 +10118,21 @@ function skStackDrag(e,el,key){const st0=skStackOf(key),whole=!!(st0&&skStackHea
   const moving=whole?st0.k.map(skPanelEl).filter(Boolean):[el],mkeys=whole?st0.k.slice():[key];if(whole){const bg=document.querySelector('.skstackbg[data-head="'+key+'"]');if(bg)moving.push(bg);}
   const r0=el.getBoundingClientRect(),starts=moving.map(m=>{const r=m.getBoundingClientRect();return [r.left,r.top];}),sx=e.clientX,sy=e.clientY,hd=e.target.closest('.sklfh');
   try{hd.setPointerCapture(e.pointerId);}catch(_){}
-  const hint=h('div',{class:'skstackhint'});document.body.appendChild(hint);let tgt=null,edge=null;
+  const hint=h('div',{class:'skstackhint'}),hint2=h('div',{class:'skstackhint'});document.body.appendChild(hint);document.body.appendChild(hint2);let tgt=null,edge=null;
+  /* a guide line along one edge: L / R full height, T / B full width */
+  const line=(hn,sd)=>{const tE=skDockTopE();hn.style.cssText='display:block;margin:0;'+(sd==='L'||sd==='R'?`top:${tE+4}px;bottom:8px;height:auto;width:5px;${sd==='L'?'left:2px':'right:2px'}`:`left:8px;right:8px;width:auto;height:5px;${sd==='T'?'top:'+(tE+2)+'px':'bottom:2px;top:auto'}`);};
   const others=()=>[...document.querySelectorAll('[data-skp]')].filter(o=>!moving.includes(o));
   
   const mv=ev=>{let dx=ev.clientX-sx,dy=ev.clientY-sy;dx=Math.max(4-r0.left,Math.min(innerWidth-r0.width-4-r0.left,dx));dy=Math.max(4-r0.top,Math.min(innerHeight-40-r0.top,dy));
     moving.forEach((m,i)=>{m.style.left=(starts[i][0]+dx)+'px';m.style.top=(starts[i][1]+dy)+'px';});
     const L=r0.left+dx,T=r0.top+dy;tgt=null;let best=34;
     for(const o of others()){const r=o.getBoundingClientRect();if(L>r.right-40||L+r0.width<r.left+40)continue;const dd=Math.abs(T-r.bottom);if(dd<best){best=dd;tgt={o,r};}}
-    edge=tgt?null:ev.clientX<44?'L':ev.clientX>innerWidth-44?'R':null;
-    if(tgt){hint.style.cssText=`display:block;left:${tgt.r.left}px;top:${tgt.r.bottom+1}px;width:${tgt.r.width}px`;}else if(edge){hint.style.cssText=`display:block;top:56px;bottom:8px;height:auto;width:5px;margin:0;${edge==='L'?'left:2px':'right:2px'}`;}else hint.style.display='none';};
-  const up=()=>{hd.removeEventListener('pointermove',mv);hd.removeEventListener('pointerup',up);hd.removeEventListener('pointercancel',up);hint.remove();
+    const tE=skDockTopE(),nl=ev.clientX<44,nr=ev.clientX>innerWidth-44,nt=ev.clientY<tE+44,nb=ev.clientY>innerHeight-44;
+    edge=tgt?null:nt&&nl?'TL':nt&&nr?'TR':nb&&nl?'BL':nb&&nr?'BR':nl?'L':nr?'R':nt?'T':nb?'B':null;
+    hint2.style.display='none';
+    if(tgt){hint.style.cssText=`display:block;left:${tgt.r.left}px;top:${tgt.r.bottom+1}px;width:${tgt.r.width}px`;}
+    else if(edge&&edge.length===2){line(hint,edge[0]);line(hint2,edge[1]);}else if(edge)line(hint,edge);else hint.style.display='none';};
+  const up=()=>{hd.removeEventListener('pointermove',mv);hd.removeEventListener('pointerup',up);hd.removeEventListener('pointercancel',up);hint.remove();hint2.remove();
     const nr=el.getBoundingClientRect();
     if(tgt){const tk=tgt.o.dataset.skp,k=parseFloat(getComputedStyle(tgt.o).getPropertyValue('--skui'))||1;let ts=skStackOf(tk);
       if(!ts){ts={k:[tk],x:Math.round(tgt.r.left),y:Math.round(tgt.r.top),w:Math.round(tgt.r.width/k)};skStacks().push(ts);}else if(!ts.w)ts.w=Math.round(tgt.r.width/k);
@@ -10092,8 +10140,8 @@ function skStackDrag(e,el,key){const st0=skStackOf(key),whole=!!(st0&&skStackHea
       ts.k=ts.k.filter(k=>!mkeys.includes(k));ts.k.splice(ts.k.indexOf(tk)+1,0,...mkeys);skStackClean();}
     else if(edge){const k2=parseFloat(getComputedStyle(el).getPropertyValue('--skui'))||1,ds=skStacks().find(x=>x.dock===edge&&x!==(whole?st0:null));
       if(ds){if(whole)S.skStacks=skStacks().filter(x=>x!==st0);for(const x of skStacks())if(x!==ds)x.k=x.k.filter(k=>!mkeys.includes(k));ds.k=ds.k.filter(k=>!mkeys.includes(k)).concat(mkeys);ds.fold=false;}
-      else if(whole){st0.dock=edge;st0.y=Math.round(nr.top);st0.x=Math.round(nr.left);st0.fold=false;}
-      else{for(const x of skStacks())x.k=x.k.filter(k=>!mkeys.includes(k));skStacks().push({k:mkeys.slice(),dock:edge,x:Math.round(nr.left),y:Math.max(56,Math.round(nr.top)),w:Math.round(nr.width/k2)});}
+      else if(whole){st0.dock=edge;st0.y=Math.round(nr.top);st0.x=Math.round(nr.left);st0.fold=false;if(edge==='T'||edge==='B')st0.w=null;}
+      else{for(const x of skStacks())x.k=x.k.filter(k=>!mkeys.includes(k));skStacks().push({k:mkeys.slice(),dock:edge,x:Math.round(nr.left),y:Math.max(56,Math.round(nr.top)),w:edge==='T'||edge==='B'?null:Math.round(nr.width/k2)});}
       skStackClean();}
     else if(whole){st0.x=Math.round(nr.left);st0.y=Math.round(nr.top);if(st0.dock){st0.dock=null;st0.fold=false;skStackClean();}}
     else if(el._skpos)el._skpos(Math.round(nr.left),Math.round(nr.top));
@@ -10215,7 +10263,7 @@ function skLPickRow(id,e){const d=SKW.doc,L=d.layers,cur=SKW.lsel&&SKW.lsel.size
   if(e&&e.shiftKey){const a=L.findIndex(l=>l.id===(SKW.lanchor||d.cur)),b=L.findIndex(l=>l.id===id),lo=Math.min(a,b),hi=Math.max(a,b);SKW.lsel=new Set(L.slice(lo,hi+1).map(l=>l.id));}
   else{if(cur.has(id)&&cur.size>1)cur.delete(id);else cur.add(id);SKW.lsel=cur;SKW.lanchor=id;}
   if(SKW.lsel.has(id))d.cur=id;else if(!SKW.lsel.has(d.cur))d.cur=[...SKW.lsel][0];render();}
-function skLayersDel(ids){const d=SKW.doc;if(ids.length>=d.layers.length)return;if(S.confirm!=='skldels')return armConfirm('skldels');S.confirm=null;
+function skLayersDel(ids){const d=SKW.doc;if(ids.length>=d.layers.length)return;if(S.confirm!=='skldels')return armConfirm('skldels');S.confirm=null;skLbl('Delete '+ids.length+' layers');
   skLayerAct(d=>{const set=new Set(ids);d.strokes=d.strokes.filter(st=>!set.has(skLid(d,st)));d.layers=d.layers.filter(l=>!set.has(l.id));if(!d.layers.some(l=>l.id===d.cur))d.cur=d.layers[d.layers.length-1].id;});SKW.lsel=null;flash('Deleted '+ids.length+' layers · Ctrl+Z to undo');}
 /* merge: everything goes into the top selected layer, keeping the stacking (lower layers' items first) */
 function skLayersMerge(ids){const d0=SKW.doc;if(ids.length<2)return;const order=d0.layers.map(l=>l.id).filter(id=>ids.includes(id)),top=order[order.length-1];
@@ -10932,6 +10980,7 @@ function skToolbar(){try{skSelColorSync();}catch(e){}const fl=!!S.skFloat,t=skTo
         h('div',{class:'skuisz'},h('span',null,'Interface size'),h('div',{class:'skuiszb'},SK_UI.map(([v,l])=>h('button',{class:'skpb'+(skUI()===v?' on':''),'aria-pressed':String(skUI()===v),title:l,onclick:()=>skUISet(v)},l[0]==='E'?'XL':l[0])))),
         h('button',{class:'skrow',onclick:skPick(()=>{S.skFloat=!fl;})},skIcoL(fl?'dock':'float'),fl?'Dock the toolbar':'Float the toolbar'),
         fl?h('button',{class:'skrow',onclick:skPick(()=>{S.skVert=!vert;})},skIcoL(vert?'horiz':'vert'),vert?'Make the toolbar horizontal':'Make the toolbar vertical'):null,
+        h('button',{class:'skrow',onclick:skPick(()=>{S.skHistOpen=!S.skHistOpen;saveUI();})},skIcoL('clock'),S.skHistOpen?'Hide History':'History'),
         h('button',{class:'skrow',onclick:skPick(()=>{S.skKeys=true;})},skIcoL('keys'),'Keyboard shortcuts'),
         h('hr',{class:'sksecend'}),
         h('button',{class:'skrow skclear'+(S.confirm==='skclr'?' skarm':''),disabled:!doc.strokes.length,onclick:skClear},skIcoL('clear'),S.confirm==='skclr'?'Tap again to clear everything':'Clear everything')])}),
@@ -11064,7 +11113,7 @@ function skStackBottom(){skScrollKeep();const els=['.skframes:not(.infloat)','.s
 addEventListener('resize',()=>{if(SKW)skStackBottom();});
 function sketchView(){const head=h('div',{class:'monthhead'},h('div',{class:'bigrow'},h('h1',{class:'wkh1 fith','aria-label':'Sketch'},'SKETCH'),bigClock()));
   if(SKW){const doc=SKW.doc;requestAnimationFrame(skStackBottom);
-    const pl=!!(SKW&&SKW.playing);return [h('div',{class:'skeditor skfs'+(S.skFloat?' floating':'')+(pl?' skplaying'+(skPlayRect(SKW.doc)?' skplayfr':''):'')},S.skFloat?skCorner():null,skToolbar(),skEditor(),skIsoBar(),skUndoView(),skCompass(),skStripView(),skLayersFloatView(),skFramesView(),skTLMenuView(),skTimerView(),skSelBar(),skCtxView(),skKeysView(),skSBNoteView(),skPalFloatView(),skPalSoloViews(),skPFFloatView(),skColFloatView(),skPenFloatView(),skSizeFloatView(),skBoardNav(),skTweenView(),skPasteView(),pl?skPlayVeil():null,skPlayFab(),skGenView(),skBgPickBar(),skSecFloatViews(),skSwMenuView(),skBrushesView())];}
+    const pl=!!(SKW&&SKW.playing);return [h('div',{class:'skeditor skfs'+(S.skFloat?' floating':'')+(pl?' skplaying'+(skPlayRect(SKW.doc)?' skplayfr':''):'')},S.skFloat?skCorner():null,skToolbar(),skEditor(),skIsoBar(),skUndoView(),skCompass(),skStripView(),skLayersFloatView(),skFramesView(),skTLMenuView(),skTimerView(),skSelBar(),skCtxView(),skKeysView(),skSBNoteView(),skPalFloatView(),skPalSoloViews(),skPFFloatView(),skColFloatView(),skPenFloatView(),skSizeFloatView(),skBoardNav(),skTweenView(),skPasteView(),pl?skPlayVeil():null,skPlayFab(),skGenView(),skBgPickBar(),skSecFloatViews(),skSwMenuView(),skBrushesView(),skHistView())];}
   const all=[...(S.sketches||new Map()).entries()].sort((a,b)=>String(b[1].updated||'').localeCompare(String(a[1].updated||'')));
   skBooksEnsure();const books=skBookList().slice().sort((a,b)=>(b.def?1:0)-(a.def?1:0)),has=new Set(books.map(b=>b.id)),BC=skBookCtx(),inB=(id,d)=>skBooksOf(id,d,BC);
   if(S.skBoardOpen){const v=skBoardEditor();if(v)return [v];}
@@ -11638,10 +11687,10 @@ async function skImportText(txt){let o;try{o=JSON.parse(txt);}catch(e){o=null;}
   flash(bmsg+(parts.length?'Drawings: '+parts.join(', ')+'.':'No drawings in that file.'));render();}
 
 /* ---------- the host page (the planner, or the After Effects panel) calls these to load and save the drawing settings and to follow the database ---------- */
-function skPrefsLoad(store){setTimeout(()=>{try{skKeysToHost();}catch(e){}},0);S.skFamRot=+store.skFamRot||0;if(Array.isArray(store.skBrushes))S.skBrushes=store.skBrushes;S.skBrRecent=Array.isArray(store.skBrRecent)?store.skBrRecent:[];S.skBrOpen=!!store.skBrOpen;S.skBrPos=store.skBrPos||null;S.skBrLastT=store.skBrLastT||null;S.skOnionF1=!!store.skOnionF1;if(store.skTLScale)S.skTLScale=+store.skTLScale;S.skDark=!!store.skDark;if(store.skWheelMode)S.skWheelMode=store.skWheelMode;S.skSecFl=store.skSecFl&&typeof store.skSecFl==='object'?store.skSecFl:{};S.skPanelSz=store.skPanelSz&&typeof store.skPanelSz==='object'?store.skPanelSz:{};S.skTLFloat=store.skTLFloat&&typeof store.skTLFloat.x==='number'?store.skTLFloat:null;S.skTimerFloat=!!store.skTimerFloat;S.skTimerPos=store.skTimerPos&&typeof store.skTimerPos.x==='number'?store.skTimerPos:null;S.skLag=store.skLag&&typeof store.skLag==='object'?store.skLag:null;S.skTLMode=store.skTLMode==='compact'?'compact':null;S.skSndBig=!!store.skSndBig;S.skSndMute=!!store.skSndMute;S.skTLThumb=store.skTLThumb!==false;S.skFLayers=store.skFLayers!==false;S.skColFloat=store.skColFloat&&typeof store.skColFloat.x==='number'?store.skColFloat:null;S.skPenFloat=store.skPenFloat&&typeof store.skPenFloat.x==='number'?store.skPenFloat:null;S.skSizeFloat=store.skSizeFloat&&typeof store.skSizeFloat.x==='number'?store.skSizeFloat:null;S.skColHide=!!store.skColHide;S.skPenHide=!!store.skPenHide;S.skFStrip=store.skFStrip!==false;S.skStacks=Array.isArray(store.skStacks)?store.skStacks.filter(st=>st&&Array.isArray(st.k)&&(st.k.length>1||(st.dock&&st.k.length))&&typeof st.x==='number').map(st=>Object.assign(st,{open:null})):[];S.skPFFloat=store.skPFFloat&&typeof store.skPFFloat.x==='number'?store.skPFFloat:null;S.skPlayPos=store.skPlayPos&&typeof store.skPlayPos.x==='number'?store.skPlayPos:null;S.skGrpLast=store.skGrpLast&&typeof store.skGrpLast==='object'?store.skGrpLast:{};S.skUI=typeof store.skUI==='number'?store.skUI:1;skUIApply();S.skPenFill=store.skPenFill||'#FFFFFF';S.skPenFillOn=!!store.skPenFillOn;S.skPenNoStroke=!!store.skPenNoStroke;S.skColTarget='stroke';S.skTool=store.skTool||'pen';S.skSize=store.skSize==null?1:store.skSize;S.skColor=store.skColor||'';S.skPress=store.skPress!==false;S.skOnion=Math.max(1,Math.min(3,(typeof store.skOnion==='number'&&store.skOnion)||1));S.skOnionOn=typeof store.skOnionOn==='boolean'?store.skOnionOn:(store.skOnion!==0);S.skTint=store.skTint!==false;S.skBooks=Array.isArray(store.skBooks)?store.skBooks:[];S.skBook=store.skBook||null;S.skBox=store.skBox!==false;S.skKeymap=store.skKeymap&&typeof store.skKeymap==='object'?store.skKeymap:{};setTimeout(()=>{try{skKeysToHost();}catch(e){}},0);S.skTilt=store.skTilt!==false;S.skTiltAmt=typeof store.skTiltAmt==='number'?store.skTiltAmt:null;S.skLFloat=!!store.skLFloat;S.skLHide=!!store.skLHide;S.skLPos=store.skLPos||null;S.skEraseMode=store.skEraseMode||'line';S.skColorPrev=store.skColorPrev||'';S._skColCur=store.skColor||'';S.skW=store.skW&&typeof store.skW==='object'?store.skW:null;S.skSmooth=typeof store.skSmooth==='number'?store.skSmooth:null;S.skStrip=!!store.skStrip;S.skCustom=Array.isArray(store.skCustom)?store.skCustom.slice(0,4):[];S.skBoards=Array.isArray(store.skBoards)?store.skBoards:[];S.skBoardOpen=store.skBoardOpen||null;S.skFrMini=!!store.skFrMini;S.skBdMini=!!store.skBdMini;S.skRecent=Array.isArray(store.skRecent)?store.skRecent.slice(0,8):[];S.skPals=Array.isArray(store.skPals)?store.skPals:[];S.skPalFloat=!!store.skPalFloat;S.skPalShow=!!store.skPalShow;S.skCropShow=!!store.skCropShow;S.skPPos=store.skPPos||null;S.skPalSolos=Array.isArray(store.skPalSolos)?store.skPalSolos:[];S.skPressAmt=typeof store.skPressAmt==='number'?store.skPressAmt:null;S.skBg=store.skBg||'blank';S.skFloat=!!store.skFloat;S.skVert=!!store.skVert;S.skMini=!!store.skMini;S.skBarPos=store.skBarPos||null;}
+function skPrefsLoad(store){setTimeout(()=>{try{skKeysToHost();}catch(e){}},0);S.skFamRot=+store.skFamRot||0;if(Array.isArray(store.skBrushes))S.skBrushes=store.skBrushes;S.skBrRecent=Array.isArray(store.skBrRecent)?store.skBrRecent:[];S.skBrOpen=!!store.skBrOpen;S.skBrPos=store.skBrPos||null;S.skHistOpen=!!store.skHistOpen;S.skHistPos=store.skHistPos||null;S.skBrLastT=store.skBrLastT||null;S.skOnionF1=!!store.skOnionF1;if(store.skTLScale)S.skTLScale=+store.skTLScale;S.skDark=!!store.skDark;if(store.skWheelMode)S.skWheelMode=store.skWheelMode;S.skSecFl=store.skSecFl&&typeof store.skSecFl==='object'?store.skSecFl:{};S.skPanelSz=store.skPanelSz&&typeof store.skPanelSz==='object'?store.skPanelSz:{};S.skTLFloat=store.skTLFloat&&typeof store.skTLFloat.x==='number'?store.skTLFloat:null;S.skTimerFloat=!!store.skTimerFloat;S.skTimerPos=store.skTimerPos&&typeof store.skTimerPos.x==='number'?store.skTimerPos:null;S.skLag=store.skLag&&typeof store.skLag==='object'?store.skLag:null;S.skTLMode=store.skTLMode==='compact'?'compact':null;S.skSndBig=!!store.skSndBig;S.skSndMute=!!store.skSndMute;S.skTLThumb=store.skTLThumb!==false;S.skFLayers=store.skFLayers!==false;S.skColFloat=store.skColFloat&&typeof store.skColFloat.x==='number'?store.skColFloat:null;S.skPenFloat=store.skPenFloat&&typeof store.skPenFloat.x==='number'?store.skPenFloat:null;S.skSizeFloat=store.skSizeFloat&&typeof store.skSizeFloat.x==='number'?store.skSizeFloat:null;S.skColHide=!!store.skColHide;S.skPenHide=!!store.skPenHide;S.skFStrip=store.skFStrip!==false;S.skStacks=Array.isArray(store.skStacks)?store.skStacks.filter(st=>st&&Array.isArray(st.k)&&(st.k.length>1||(st.dock&&st.k.length))&&typeof st.x==='number').map(st=>Object.assign(st,{open:null})):[];S.skPFFloat=store.skPFFloat&&typeof store.skPFFloat.x==='number'?store.skPFFloat:null;S.skPlayPos=store.skPlayPos&&typeof store.skPlayPos.x==='number'?store.skPlayPos:null;S.skGrpLast=store.skGrpLast&&typeof store.skGrpLast==='object'?store.skGrpLast:{};S.skUI=typeof store.skUI==='number'?store.skUI:1;skUIApply();S.skPenFill=store.skPenFill||'#FFFFFF';S.skPenFillOn=!!store.skPenFillOn;S.skPenNoStroke=!!store.skPenNoStroke;S.skColTarget='stroke';S.skTool=store.skTool||'pen';S.skSize=store.skSize==null?1:store.skSize;S.skColor=store.skColor||'';S.skPress=store.skPress!==false;S.skOnion=Math.max(1,Math.min(3,(typeof store.skOnion==='number'&&store.skOnion)||1));S.skOnionOn=typeof store.skOnionOn==='boolean'?store.skOnionOn:(store.skOnion!==0);S.skTint=store.skTint!==false;S.skBooks=Array.isArray(store.skBooks)?store.skBooks:[];S.skBook=store.skBook||null;S.skBox=store.skBox!==false;S.skKeymap=store.skKeymap&&typeof store.skKeymap==='object'?store.skKeymap:{};setTimeout(()=>{try{skKeysToHost();}catch(e){}},0);S.skTilt=store.skTilt!==false;S.skTiltAmt=typeof store.skTiltAmt==='number'?store.skTiltAmt:null;S.skLFloat=!!store.skLFloat;S.skLHide=!!store.skLHide;S.skLPos=store.skLPos||null;S.skEraseMode=store.skEraseMode||'line';S.skColorPrev=store.skColorPrev||'';S._skColCur=store.skColor||'';S.skW=store.skW&&typeof store.skW==='object'?store.skW:null;S.skSmooth=typeof store.skSmooth==='number'?store.skSmooth:null;S.skStrip=!!store.skStrip;S.skCustom=Array.isArray(store.skCustom)?store.skCustom.slice(0,4):[];S.skBoards=Array.isArray(store.skBoards)?store.skBoards:[];S.skBoardOpen=store.skBoardOpen||null;S.skFrMini=!!store.skFrMini;S.skBdMini=!!store.skBdMini;S.skRecent=Array.isArray(store.skRecent)?store.skRecent.slice(0,8):[];S.skPals=Array.isArray(store.skPals)?store.skPals:[];S.skPalFloat=!!store.skPalFloat;S.skPalShow=!!store.skPalShow;S.skCropShow=!!store.skCropShow;S.skPPos=store.skPPos||null;S.skPalSolos=Array.isArray(store.skPalSolos)?store.skPalSolos:[];S.skPressAmt=typeof store.skPressAmt==='number'?store.skPressAmt:null;S.skBg=store.skBg||'blank';S.skFloat=!!store.skFloat;S.skVert=!!store.skVert;S.skMini=!!store.skMini;S.skBarPos=store.skBarPos||null;}
 /* remember the color you had before the last change, for X */
 function skPrefsTrack(){if(S.skColor!==S._skColCur){if(S._skColCur!==undefined&&S._skColCur)S.skColorPrev=S._skColCur;S._skColCur=S.skColor;const c=String(S.skColor||'').toUpperCase();if(/^#[0-9A-F]{6}$/.test(c))S.skRecent=[c].concat((S.skRecent||[]).filter(x=>x!==c)).slice(0,8);}}
-function skPrefsOut(){const pc=skPenCols();return {skFamRot:S.skFamRot||0,skBrushes:Array.isArray(S.skBrushes)?S.skBrushes:null,skBrRecent:S.skBrRecent||[],skBrOpen:!!S.skBrOpen,skBrPos:S.skBrPos||null,skBrLastT:S.skBrLastT||null,skOnionF1:!!S.skOnionF1,skTLScale:+S.skTLScale||1,skDark:!!S.skDark,skWheelMode:S.skWheelMode||'wheel',skSecFl:S.skSecFl||{},skPanelSz:S.skPanelSz||{},skTLFloat:S.skTLFloat||null,skTimerFloat:!!S.skTimerFloat,skTimerPos:S.skTimerPos||null,skLag:S.skLag||null,skTLMode:S.skTLMode||null,skSndBig:!!S.skSndBig,skSndMute:!!S.skSndMute,skTLThumb:S.skTLThumb!==false,skFLayers:S.skFLayers!==false,skPFFloat:S.skPFFloat||null,skStacks:S.skStacks||[],skFStrip:S.skFStrip!==false,skColFloat:S.skColFloat||null,skColHide:!!S.skColHide,skPenFloat:S.skPenFloat||null,skPenHide:!!S.skPenHide,skSizeFloat:S.skSizeFloat||null,skGrpLast:S.skGrpLast||{},skPlayPos:S.skPlayPos||null,skUI:skUI(),skPenFill:pc.fill,skPenFillOn:!!S.skPenFillOn,skPenNoStroke:!!S.skPenNoStroke,skTool:S.skTool||'pen',skSize:S.skSize==null?1:S.skSize,skColor:S.skColTarget==='fill'?(S.skPenStrokeC||''):(S.skColor||''),skPress:S.skPress!==false,skOnion:S.skOnion||1,skOnionOn:!!S.skOnionOn,skTint:S.skTint!==false,skBooks:S.skBooks||[],skBook:S.skBook||null,skBox:S.skBox!==false,skKeymap:S.skKeymap||{},skTilt:S.skTilt!==false,skTiltAmt:S.skTiltAmt==null?null:S.skTiltAmt,skLFloat:!!S.skLFloat,skLHide:!!S.skLHide,skLPos:S.skLPos||null,skEraseMode:S.skEraseMode||'line',skColorPrev:S.skColorPrev||'',skW:S.skW||null,skSmooth:S.skSmooth==null?null:S.skSmooth,skStrip:!!S.skStrip,skCustom:S.skCustom||[],skFrMini:!!S.skFrMini,skBdMini:!!S.skBdMini,skBoards:Array.isArray(S.skBoards)?S.skBoards:[],skBoardOpen:S.skBoardOpen||null,skRecent:S.skRecent||[],skPals:Array.isArray(S.skPals)?S.skPals:[],skPalFloat:!!S.skPalFloat,skPalShow:!!S.skPalShow,skCropShow:!!S.skCropShow,skPPos:S.skPPos||null,skPalSolos:S.skPalSolos||[],skPressAmt:S.skPressAmt==null?null:S.skPressAmt,skBg:S.skBg||'blank',skFloat:!!S.skFloat,skVert:!!S.skVert,skMini:!!S.skMini,skBarPos:S.skBarPos||null};}
+function skPrefsOut(){const pc=skPenCols();return {skFamRot:S.skFamRot||0,skBrushes:Array.isArray(S.skBrushes)?S.skBrushes:null,skBrRecent:S.skBrRecent||[],skBrOpen:!!S.skBrOpen,skBrPos:S.skBrPos||null,skHistOpen:!!S.skHistOpen,skHistPos:S.skHistPos||null,skBrLastT:S.skBrLastT||null,skOnionF1:!!S.skOnionF1,skTLScale:+S.skTLScale||1,skDark:!!S.skDark,skWheelMode:S.skWheelMode||'wheel',skSecFl:S.skSecFl||{},skPanelSz:S.skPanelSz||{},skTLFloat:S.skTLFloat||null,skTimerFloat:!!S.skTimerFloat,skTimerPos:S.skTimerPos||null,skLag:S.skLag||null,skTLMode:S.skTLMode||null,skSndBig:!!S.skSndBig,skSndMute:!!S.skSndMute,skTLThumb:S.skTLThumb!==false,skFLayers:S.skFLayers!==false,skPFFloat:S.skPFFloat||null,skStacks:S.skStacks||[],skFStrip:S.skFStrip!==false,skColFloat:S.skColFloat||null,skColHide:!!S.skColHide,skPenFloat:S.skPenFloat||null,skPenHide:!!S.skPenHide,skSizeFloat:S.skSizeFloat||null,skGrpLast:S.skGrpLast||{},skPlayPos:S.skPlayPos||null,skUI:skUI(),skPenFill:pc.fill,skPenFillOn:!!S.skPenFillOn,skPenNoStroke:!!S.skPenNoStroke,skTool:S.skTool||'pen',skSize:S.skSize==null?1:S.skSize,skColor:S.skColTarget==='fill'?(S.skPenStrokeC||''):(S.skColor||''),skPress:S.skPress!==false,skOnion:S.skOnion||1,skOnionOn:!!S.skOnionOn,skTint:S.skTint!==false,skBooks:S.skBooks||[],skBook:S.skBook||null,skBox:S.skBox!==false,skKeymap:S.skKeymap||{},skTilt:S.skTilt!==false,skTiltAmt:S.skTiltAmt==null?null:S.skTiltAmt,skLFloat:!!S.skLFloat,skLHide:!!S.skLHide,skLPos:S.skLPos||null,skEraseMode:S.skEraseMode||'line',skColorPrev:S.skColorPrev||'',skW:S.skW||null,skSmooth:S.skSmooth==null?null:S.skSmooth,skStrip:!!S.skStrip,skCustom:S.skCustom||[],skFrMini:!!S.skFrMini,skBdMini:!!S.skBdMini,skBoards:Array.isArray(S.skBoards)?S.skBoards:[],skBoardOpen:S.skBoardOpen||null,skRecent:S.skRecent||[],skPals:Array.isArray(S.skPals)?S.skPals:[],skPalFloat:!!S.skPalFloat,skPalShow:!!S.skPalShow,skCropShow:!!S.skCropShow,skPPos:S.skPPos||null,skPalSolos:S.skPalSolos||[],skPressAmt:S.skPressAmt==null?null:S.skPressAmt,skBg:S.skBg||'blank',skFloat:!!S.skFloat,skVert:!!S.skVert,skMini:!!S.skMini,skBarPos:S.skBarPos||null};}
 function skListen(db){
   db.collection('sketches').onSnapshot(s=>{S.skMain=new Map(s.docs.map(d=>[d.id,d.data()]));skSyncFromDb();},()=>{});
   db.collection('skparts').onSnapshot(s=>{S.skParts=new Map(s.docs.map(d=>[d.id,d.data()]));if(S.skMain)skSyncFromDb();},()=>{});
