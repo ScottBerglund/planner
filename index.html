@@ -1866,6 +1866,10 @@ html:not(.bright):not(.warm) .sklabel,html:not(.bright):not(.warm) .sklabsw{filt
 .skgmid{position:absolute;bottom:100%;width:12px;height:12px;margin:0 0 3px -6px;padding:0;border:0;background:color-mix(in srgb,var(--ink) 45%,var(--paper));transform:rotate(45deg);border-radius:2px;cursor:ew-resize;touch-action:none}
 .skgmid:hover,.skgmid.moved{background:var(--ink)}
 .skgrad>.skgbar{margin-top:20px}
+/* single colors (current color, background, stroke and fill) are rounded; swatches in Recent and palettes stay square */
+.skcurrow .skcurc{border-radius:9px}
+.sksfq{border-radius:8px}
+.skpenb .skpcs.fill,.skpenb .skpcs.stroke{border-radius:6px}
 
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
@@ -3401,7 +3405,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261203110358',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261203110925',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -10639,7 +10643,16 @@ function skFamPaint(cv,cur,rot){const ctx=cv.getContext('2d'),N=cv.width,c=N/2,R
   for(let col=0;col<n;col++){const a1=col*w-w/2,len=skFamLen(col);for(let k=0;k<len;k++){const r1=skFamRb(k)+.004,r2=skFamRb(k+1)-.004,cc=skFamCol(col,k);cell(r1,r2,a1,a1+w,cc,cc===cur,.55);}}
   const G=SKFAM.rg;for(let ring=0;ring<2;ring++)for(let i=0;i<12;i++){const cc=skFamGray(ring,i);cell(G[ring*2],G[ring*2+1],i*30,i*30+30,cc,cc===cur,.8);}
   cell(0,SKFAM.rc,0,180,'#FFFFFF',cur==='#FFFFFF',0);cell(0,SKFAM.rc,180,360,'#111111',cur==='#111111',0);
-  ctx.beginPath();ctx.arc(c,c,SKFAM.rc*R,0,Math.PI*2);ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1;ctx.stroke();}
+  ctx.beginPath();ctx.arc(c,c,SKFAM.rc*R,0,Math.PI*2);ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1;ctx.stroke();
+  /* where your current color sits: the closest chip gets a ring with a dot (an exact match is already outlined), and a notch on the rim marks its hue */
+  if(cur&&/^#[0-9A-F]{6}$/i.test(cur)){const L0=skToLab(cur);let best=null,bd=1e9;const dist=h2=>{const q=skToLab(h2);return (q[0]-L0[0])**2+(q[1]-L0[1])**2+(q[2]-L0[2])**2;};
+    for(let col=0;col<n;col++){const len=skFamLen(col);for(let k=0;k<len;k++){const cc=skFamCol(col,k),d=dist(cc);if(d<bd){bd=d;best={a:col*w,r:(skFamRb(k)+skFamRb(k+1))/2,cc};}}}
+    for(let ring=0;ring<2;ring++)for(let i=0;i<12;i++){const cc=skFamGray(ring,i),d=dist(cc);if(d<bd){bd=d;best={a:i*30+15,r:(G[ring*2]+G[ring*2+1])/2,cc};}}
+    for(const [cc,a] of [['#FFFFFF',90],['#111111',270]]){const d=dist(cc);if(d<bd){bd=d;best={a,r:SKFAM.rc/2,cc};}}
+    if(best){const A=(best.a+rot-90)*Math.PI/180,x=c+Math.cos(A)*best.r*R,y=c+Math.sin(A)*best.r*R,rr=Math.max(5,N/38);
+      ctx.save();ctx.beginPath();ctx.arc(x,y,rr,0,Math.PI*2);ctx.fillStyle=cur;ctx.fill();ctx.lineWidth=Math.max(2,N/120);ctx.strokeStyle='#fff';ctx.stroke();ctx.beginPath();ctx.arc(x,y,rr+ctx.lineWidth,0,Math.PI*2);ctx.lineWidth=1.2;ctx.strokeStyle='rgba(0,0,0,.6)';ctx.stroke();
+      if(best.r>SKFAM.rg[3]){const x1=c+Math.cos(A)*(R-1),y1=c+Math.sin(A)*(R-1),x2=c+Math.cos(A)*(R-N/22),y2=c+Math.sin(A)*(R-N/22);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.lineWidth=Math.max(2,N/110);ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineCap='round';ctx.stroke();}
+      ctx.restore();}}}
 /* typed colors: #abc, abc123, rgb(1,2,3) or 1,2,3 */
 function skParseColor(t){t=String(t||'').trim();let m=/^#?([0-9a-f]{3})$/i.exec(t);if(m)return ('#'+m[1].split('').map(x=>x+x).join('')).toUpperCase();
   m=/^#?([0-9a-f]{6})$/i.exec(t);if(m)return ('#'+m[1]).toUpperCase();
