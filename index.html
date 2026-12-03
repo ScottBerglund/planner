@@ -1841,6 +1841,14 @@ html:not(.bright):not(.warm) .sklabel,html:not(.bright):not(.warm) .sklabsw{filt
 .skhlbl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .skhago{font-size:.72rem;opacity:.55;flex:none}
 
+/* docked / stacked panels collapse to their title bar when you click the title */
+.skcanfold>.sklfh>span:first-child{cursor:pointer}
+.skcanfold>.sklfh>span:first-child::before{content:'';display:inline-block;width:0;height:0;margin:0 6px 1px 0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid currentColor;opacity:.6;vertical-align:middle;transition:transform .12s}
+.skcollapsed>.sklfh>span:first-child::before{transform:rotate(-90deg)}
+.skcollapsed>:not(.sklfh){display:none!important}
+.skcollapsed{height:auto!important;min-height:0!important}
+.skcollapsed>.sklfh{border-bottom:0!important;margin-bottom:0!important}
+
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
 .intfst{font-weight:900;font-size:clamp(1.6rem,4vw,2.6rem);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
@@ -3372,7 +3380,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261202210704',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261202211535',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -10039,7 +10047,13 @@ function skFlattenLayer(id){const d=SKW.doc,lib=skPolyLib(),L=d.layers.find(l=>l
    The panel's contents scroll inside it, so the edges stay put. */
 function skSizer(el,key,pos){const sz=(S.skPanelSz||{})[key];const hd=el.firstChild,scr=h('div',{class:'skscr'});while(hd&&hd.nextSibling)scr.appendChild(hd.nextSibling);el.appendChild(scr);el.classList.add('skszbl');
   if(sz){if(sz.w)el.style.width=sz.w+'px';if(sz.h){el.style.height=sz.h+'px';el.style.maxHeight='none';}el.classList.add('sksized');}
-  el.dataset.skp=key;el._skpos=pos;el.addEventListener('pointerdown',e=>{const t=e.target;if(e.button>0||!t.closest||!t.closest('.sklfh')||t.closest('button,input,select'))return;e.preventDefault();e.stopPropagation();skStackDrag(e,el,key);},true);skStackSoon();
+  el.dataset.skp=key;el._skpos=pos;el.addEventListener('pointerdown',e=>{const t=e.target;if(e.button>0||!t.closest||!t.closest('.sklfh')||t.closest('button,input,select'))return;e.preventDefault();e.stopPropagation();
+    /* a drag moves the panel; a plain click on the title of a docked or stacked panel collapses it to its title bar (panels below move up), like After Effects */
+    const x0=e.clientX,y0=e.clientY,hd=t.closest('.sklfh');let go=false;try{hd.setPointerCapture(e.pointerId);}catch(_){}
+    const mv=ev=>{if(go)return;if(Math.hypot(ev.clientX-x0,ev.clientY-y0)>4){go=true;off();skStackDrag(e,el,key);}};
+    const up=()=>{off();if(go)return;const st=skStackOf(key);if(!st)return;const c=new Set(st.col||[]);if(c.has(key))c.delete(key);else c.add(key);st.col=[...c];saveUI();skStackLayout();};
+    const off=()=>{hd.removeEventListener('pointermove',mv);hd.removeEventListener('pointerup',up);hd.removeEventListener('pointercancel',off);};
+    hd.addEventListener('pointermove',mv);hd.addEventListener('pointerup',up);hd.addEventListener('pointercancel',off);},true);skStackSoon();
   for(const d of ['n','s','e','w','ne','nw','se','sw']){const g=h('div',{class:'skrz skrz-'+d,'aria-hidden':'true'});
     g.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();e.stopPropagation();g.setPointerCapture(e.pointerId);const r=el.getBoundingClientRect(),sx=e.clientX,sy=e.clientY,k=parseFloat(getComputedStyle(el).getPropertyValue('--skui'))||1;
       const mv=ev=>{let dx=ev.clientX-sx,dy=ev.clientY-sy,x=r.left,y=r.top,w=r.width,hh=r.height;
@@ -10070,7 +10084,7 @@ function skStackLayout(){document.querySelectorAll('.skdockstrip').forEach(b=>{b
   for(const st of skStacks()){let els=st.k.map(skPanelEl).filter(Boolean);if(!els.length)continue;
     const k=parseFloat(getComputedStyle(els[0]).getPropertyValue('--skui'))||1;if(st.w)els.forEach(el=>{el.style.width=st.w+'px';});
     const D=st.dock||'',side=skDockSide(D),row=D==='T'||D==='B',dT=D[0]==='T',dB=D[0]==='B',topE=skDockTopE();
-    els.forEach(el=>{el.classList.toggle('skdocked',!!D);el.classList.toggle('skdockL',side==='L');el.classList.toggle('skdockR',side==='R');el.classList.toggle('skdockT',dT);el.classList.toggle('skdockB',dB);el.classList.remove('skdockhide');skDockFoldBtn(el,st,el===els[0]);});
+    els.forEach(el=>{el.classList.toggle('skcollapsed',!!(st.col&&st.col.includes(el.dataset.skp)));el.classList.toggle('skcanfold',true);el.classList.toggle('skdocked',!!D);el.classList.toggle('skdockL',side==='L');el.classList.toggle('skdockR',side==='R');el.classList.toggle('skdockT',dT);el.classList.toggle('skdockB',dB);el.classList.remove('skdockhide');skDockFoldBtn(el,st,el===els[0]);});
     if(D&&st.fold&&side){skDockStrip(st,els);continue;}
     /* top / bottom edge: the panels sit side by side in a row */
     if(row){let tw=0;const ws=els.map(el=>{const w=el.getBoundingClientRect().width;tw+=w;return w;});let x=Math.max(0,Math.min(innerWidth-tw,st.x||0));
@@ -10085,7 +10099,8 @@ function skStackLayout(){document.querySelectorAll('.skdockstrip').forEach(b=>{b
   document.querySelectorAll('.skstackbg').forEach(b=>{if(!b._live)b.remove();b._live=0;});
   document.querySelectorAll('.skdockstrip').forEach(b=>{if(!b._live)b.remove();});
   document.querySelectorAll('.skdocked').forEach(el=>{const st=skStackOf(el.dataset.skp);if(!st||!st.dock){el.classList.remove('skdocked','skdockhide','skdockfly','skdockL','skdockR','skdockT','skdockB');const fb=el.querySelector('.skdockfold');if(fb)fb.remove();}});
-  document.querySelectorAll('.skstacked').forEach(el=>{if(!skStackOf(el.dataset.skp))el.classList.remove('skstacked','skstackhead','skstacklast');});}
+  document.querySelectorAll('.skstacked').forEach(el=>{if(!skStackOf(el.dataset.skp))el.classList.remove('skstacked','skstackhead','skstacklast');});
+  document.querySelectorAll('.skcanfold').forEach(el=>{if(!skStackOf(el.dataset.skp))el.classList.remove('skcanfold','skcollapsed');});}
 /* docks: 'L' / 'R' edge columns, 'T' / 'B' edge rows (panels side by side), and the four corners 'TL' 'TR' 'BL' 'BR' (a column flush in that corner) */
 const skDockSide=D=>D==='L'||D==='TL'||D==='BL'?'L':D==='R'||D==='TR'||D==='BR'?'R':null;
 function skDockTopE(){if(S.skFloat)return 0;const b=document.querySelector('.skeditor > .skbar');return b?Math.round(b.getBoundingClientRect().bottom):0;}
