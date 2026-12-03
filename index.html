@@ -3390,7 +3390,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261203094726',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261203104033',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8041,6 +8041,15 @@ function skPaintOp(ctx,st,s){const p=skShown(st);if(!p.length)return;const T=ctx
     for(let i=0;i<d.length;i+=4){const a=d[i];d[i]=rgb[0];d[i+1]=rgb[1];d[i+2]=rgb[2];d[i+3]=a;}o.putImageData(id,0,0);
     c={key,p,oc,bx,by,e:T.e,f:T.f};SKOPC.set(st,c);}
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(c.oc,c.bx+T.e,c.by+T.f);ctx.restore();}
+/* a pressure line as ONE smooth filled outline: both edges run through the points' midpoints as curves, with round ends.
+   (Drawing it as many short round-capped pieces left a bump wherever the width changed: the ridges.) Widths are eased over a few points first. */
+function skRibbon(ctx,p,s){const n=p.length/3;if(n<2)return;const X=i=>p[i*3]*s,Y=i=>p[i*3+1]*s;
+  const W=new Float32Array(n);for(let i=0;i<n;i++){let t=0,c=0;for(let j=-2;j<=2;j++){const k=i+j;if(k<0||k>=n)continue;const f=3-Math.abs(j);t+=p[k*3+2]*f;c+=f;}W[i]=Math.max(.25,t/c*s/2);}
+  const L=[],R=[];for(let i=0;i<n;i++){const a=Math.max(0,i-1),b=Math.min(n-1,i+1);let tx=X(b)-X(a),ty=Y(b)-Y(a),d=Math.hypot(tx,ty);if(d<1e-6){tx=1;ty=0;d=1;}const nx=-ty/d,ny=tx/d;L.push([X(i)+nx*W[i],Y(i)+ny*W[i]]);R.push([X(i)-nx*W[i],Y(i)-ny*W[i]]);}
+  const side=(A,first)=>{if(first)ctx.moveTo(A[0][0],A[0][1]);else ctx.lineTo(A[0][0],A[0][1]);for(let i=1;i<A.length-1;i++)ctx.quadraticCurveTo(A[i][0],A[i][1],(A[i][0]+A[i+1][0])/2,(A[i][1]+A[i+1][1])/2);ctx.lineTo(A[A.length-1][0],A[A.length-1][1]);};
+  const cap=(i,a0)=>{ctx.arc(X(i),Y(i),W[i],a0,a0+Math.PI,false);};
+  ctx.beginPath();side(L,true);{const e=n-1,a=Math.atan2(L[e][1]-Y(e),L[e][0]-X(e));cap(e,a);}side(R.slice().reverse(),false);{const a=Math.atan2(R[0][1]-Y(0),R[0][0]-X(0));cap(0,a);}ctx.closePath();
+  const fs=ctx.fillStyle;ctx.fillStyle=ctx.strokeStyle;ctx.fill('nonzero');ctx.fillStyle=fs;}
 function skPaint0(ctx,st,s){if((st.po||st.pb)&&st.t==='pen'&&!st.vp&&st.p&&st.p.length>=3&&!skIsFill(st)){skPaintOp(ctx,st,s);return;}if(st.t==='sfill'){const p=st.p;if(!p||p.length<6)return;ctx.save();ctx.fillStyle=skCol(ctx,st,s);ctx.globalAlpha*=.85;ctx.beginPath();ctx.moveTo(p[0]*s,p[1]*s);for(let i=3;i<p.length;i+=3)ctx.lineTo(p[i]*s,p[i+1]*s);ctx.closePath();ctx.fill();ctx.restore();return;}
   /* a closed pen path's own fill, under its stroke; with the stroke off only the fill shows */
   if(st.pf&&st.vp&&!st.r&&skPClosed(st)){const p=st.p;ctx.save();ctx.fillStyle=skFCol(ctx,st,s);ctx.beginPath();ctx.moveTo(p[0]*s,p[1]*s);for(let i=3;i<p.length;i+=3)ctx.lineTo(p[i]*s,p[i+1]*s);ctx.closePath();ctx.fill('nonzero');ctx.restore();if(st.ns)return;}
@@ -8049,7 +8058,7 @@ function skPaint0(ctx,st,s){if((st.po||st.pb)&&st.t==='pen'&&!st.vp&&st.p&&st.p.
     ctx.fill('nonzero');ctx.restore();return;}
   if(skIsFill(st)){ctx.save();ctx.fillStyle=skCol(ctx,st,s);skFillPath(ctx,st,s);ctx.fill('evenodd');ctx.restore();return;}const p=skShown(st);if(!p.length)return;ctx.save();ctx.globalAlpha*=st.t==='hl'?SK_HL_ALPHA:1;{const cc=skCol(ctx,st,s);ctx.strokeStyle=cc;ctx.fillStyle=cc;}ctx.lineCap='round';ctx.lineJoin='round';
   if(p.length<6){ctx.beginPath();ctx.arc(p[0]*s,p[1]*s,Math.max(.5,p[2]*s/2),0,7);ctx.fill();ctx.restore();return;}
-  if(st.t==='pen'&&skVar(st)){for(let i=3;i<p.length;i+=3){ctx.lineWidth=((p[i-1]+p[i+2])/2)*s;ctx.beginPath();ctx.moveTo(p[i-3]*s,p[i-2]*s);ctx.lineTo(p[i]*s,p[i+1]*s);ctx.stroke();}}
+  if(st.t==='pen'&&skVar(st)){skRibbon(ctx,p,s);}
   else{ctx.lineWidth=p[2]*s;ctx.beginPath();ctx.moveTo(p[0]*s,p[1]*s);
     for(let i=3;i<p.length-3;i+=3){const mx=(p[i]+p[i+3])/2,my=(p[i+1]+p[i+4])/2;ctx.quadraticCurveTo(p[i]*s,p[i+1]*s,mx*s,my*s);}
     ctx.lineTo(p[p.length-3]*s,p[p.length-2]*s);ctx.stroke();}
