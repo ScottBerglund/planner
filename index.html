@@ -3390,7 +3390,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261203094122',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261203094726',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8066,6 +8066,7 @@ const skPressAmt=()=>S.skPressAmt==null?.75:S.skPressAmt;
 const skTiltAmt=()=>S.skTiltAmt==null?.5:S.skTiltAmt;
 function skLean(e){let alt=e.altitudeAngle;if(alt==null){const tx=Math.tan((e.tiltX||0)*Math.PI/180),ty=Math.tan((e.tiltY||0)*Math.PI/180),t=Math.hypot(tx,ty);alt=t?Math.atan(1/t):Math.PI/2;}
   return Math.max(0,Math.min(1,1-alt/(Math.PI/2)));}
+let SKPENT=0,SKPENDN=false;
 function skWidth(e){const base=skBaseW();
   if((skDrawTool()==='pen'||skDrawTool()==='blob')&&e.pointerType==='pen'){let w=base;
     if(S.skPress!==false&&S.skPressOp===true&&skDrawTool()==='pen'){const p=Math.max(0,Math.min(1,e.pressure||.5));return Math.max(.05,Math.round(base*(.04+.96*Math.pow(p,1.2))*100)/100);}
@@ -8319,13 +8320,19 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
   live.addEventListener('dragover',e=>{if([...(e.dataTransfer&&e.dataTransfer.items||[])].some(i=>i.kind==='file')){e.preventDefault();}});
   live.addEventListener('drop',e=>{const fl=[...(e.dataTransfer&&e.dataTransfer.files||[])].find(f=>/^image\//.test(f.type));if(!fl)return;e.preventDefault();const rd=new FileReader();
     rd.onload=()=>skGuideAdd(rd.result,fl.name.replace(/\.[^.]+$/,'')).then(g=>{if(g)flash('Placed “'+g.name+'” as a guide');});rd.readAsDataURL(fl);});
-  live.addEventListener('pointerdown',e=>{if(SKPLAY)skStop();if(SKW&&SKW.simp){skSimpEnd(true);render();}lastPT=e.pointerType;if(e.pointerType==='pen')S.penSeen=true;if(S.skSpring)S.skSpring.used=true;
+  /* palm rejection: while the pen is down or near the screen (hovering counts) and for a moment after, touches are ignored;
+     so is any big contact (a palm, not a fingertip). A two-finger tap only counts when both fingers land together */
+  live.addEventListener('pointermove',e=>{if(e.pointerType==='pen')SKPENT=Date.now();},true);
+  live.addEventListener('pointerleave',e=>{if(e.pointerType==='pen')SKPENT=Date.now();},true);
+  const palm=e=>e.pointerType==='touch'&&(SKPENDN||Date.now()-SKPENT<900||(e.width||0)>=42||(e.height||0)>=42);
+  live.addEventListener('pointerdown',e=>{if(palm(e)){e.preventDefault();e.stopImmediatePropagation();if(tap)tap.bad=true;return;}},true);
+  live.addEventListener('pointerdown',e=>{if(SKPLAY)skStop();if(SKW&&SKW.simp){skSimpEnd(true);render();}lastPT=e.pointerType;if(e.pointerType==='pen'){S.penSeen=true;SKPENDN=true;SKPENT=Date.now();}if(S.skSpring)S.skSpring.used=true;
     if(e.altKey&&(e.button===2||(e.buttons&2))&&SK_SIZES[skDrawTool()]){e.preventDefault();live.setPointerCapture(e.pointerId);const r=live.getBoundingClientRect();
       sizing={id:e.pointerId,x0:e.clientX,w0:skBaseW(),sx:e.clientX-r.left,sy:e.clientY-r.top};drawSize();return;}
     if(e.pointerType==='touch'){touches.set(e.pointerId,{x:e.clientX,y:e.clientY});
       /* two-finger tap = undo, three-finger tap = redo */
       if(touches.size===1)tap={t:Date.now(),max:1,start:new Map(),moved:false,v:{x:V.x,y:V.y,z:V.z,r:V.r}};
-      if(tap){tap.start.set(e.pointerId,{x:e.clientX,y:e.clientY});tap.max=Math.max(tap.max,touches.size);}
+      if(tap){if(touches.size>1&&Date.now()-tap.t>220)tap.bad=true;tap.start.set(e.pointerId,{x:e.clientX,y:e.clientY});tap.max=Math.max(tap.max,touches.size);}
       if(touches.size===2){if(cur&&cur.touch){if(cur.xf){xfApply(cur,[1,0,0,1,0,0]);xfEnd(cur);}if(cur.vp==='pen'&&SKW.pen&&!cur.close&&!cur.last)skPenBack();cur=null;S.inking=false;drawLive();}pan=null;gestStart();live.setPointerCapture(e.pointerId);return;}
       if(S.penSeen){pan={x:e.clientX,y:e.clientY,vx:V.x,vy:V.y,id:e.pointerId};live.setPointerCapture(e.pointerId);return;}}
     const hand=skTool()==='hand'||S.skSpace||e.button===1;if(S.skSpace)SKSPUSED=true;
@@ -8424,10 +8431,15 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
       if(cur.lpPen?cur.lpd>6:Math.hypot(e.clientX-cur.sx,e.clientY-cur.sy)>6){clearTimeout(cur.lp);cur.lp=0;}}
     const p=cur.st.p,R=(cur.lag||0)/V.z;for(const ev of (e.getCoalescedEvents?e.getCoalescedEvents():[e])){let q=pt(ev),n=p.length;
       if(R>0){cur.lagP=q;const lx=p[n-3],ly=p[n-2],dx=q[0]-lx,dy=q[1]-ly,dd=Math.hypot(dx,dy);if(dd<=R)continue;const k=(dd-R)/dd;q=[Math.round((lx+dx*k)*100)/100,Math.round((ly+dy*k)*100)/100,q[2]];}
-      if(Math.hypot(q[0]-p[n-3],q[1]-p[n-2])<.9/V.z)continue;p.push(...q);}drawLive();});
-  const end=e=>{if(e&&e.pointerType==='touch')touches.delete(e.pointerId);
+      if(Math.hypot(q[0]-p[n-3],q[1]-p[n-2])<.9/V.z)continue;
+      /* pressure: the touch-down reading is often a spike, so the first point takes the first move's width; after that the width can only change about
+         as fast as the pen travels, so a press or lift at either end can't make a big round blob */
+      if(n===3&&!cur.w1){cur.w1=1;p[2]=Math.min(p[2],q[2]);}
+      {const d=Math.hypot(q[0]-p[n-3],q[1]-p[n-2]),lim=Math.max(.1,d*.2);q=[q[0],q[1],Math.max(p[n-1]-lim,Math.min(p[n-1]+lim,q[2]))];}
+      p.push(...q);}drawLive();});
+  const end=e=>{if(e&&e.pointerType==='pen'){SKPENDN=false;SKPENT=Date.now();}if(e&&e.pointerType==='touch')touches.delete(e.pointerId);
     if(e&&e.pointerType==='touch'&&tap&&touches.size===0){const t=tap;tap=null;
-      if(t.max>=2&&!t.moved&&Date.now()-t.t<350&&e.type==='pointerup'){gest=null;pan=null;cur=null;S.inking=false;Object.assign(V,t.v);if(t.max>=3)skRedo();else skUndo();flash(t.max>=3?'Redo':'Undo');return;}}
+      if(t.max>=2&&!t.moved&&!t.bad&&Date.now()-t.t<350&&e.type==='pointerup'&&Date.now()-SKPENT>900){gest=null;pan=null;cur=null;S.inking=false;Object.assign(V,t.v);if(t.max>=3)skRedo();else skUndo();flash(t.max>=3?'Redo':'Undo');return;}}
     if(gdrag){if(!e||e.pointerId===gdrag.id){const G=gdrag;gdrag=null;S.inking=false;if(!G.b){paintTo(base,doc.strokes);drawLive();return;}
         const items=G.o.map(o=>{const now=o.st[o.k],b={[o.k]:o.g},a={[o.k]:now};if(o.k==='pg'){b.pf=o.pf;a.pf=skGStops(now)[0][1];o.st.pf=a.pf;}else{b.c=o.c;a.c=skGStops(now)[0][1];o.st.c=a.c;}o.st.m=Date.now();SKSM.delete(o.st);return {st:o.st,b,a};});
         SKW.undo.push({type:'edit',items});SKW.redo.length=0;if(S.skGStop==null)S.skGStop=0;skSave();render();}return;}
