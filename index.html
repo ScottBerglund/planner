@@ -3401,7 +3401,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261203105115',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261203105742',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8020,7 +8020,7 @@ const skCol=(ctx,st,s)=>st.cg?skGStyle(ctx,st.cg,s):st.c;
 const skFCol=(ctx,st,s)=>st.pg?skGStyle(ctx,st.pg,s):st.pf;
 const skGXf=(g,M)=>g?Object.assign({},g,{a:skAff(M,g.a[0],g.a[1]).map(skGR),b:skAff(M,g.b[0],g.b[1]).map(skGR)}):g;
 /* which color a gradient edit is for: a closed pen path's fill when the Fill chip is picked, otherwise the line's own color */
-const skGKey=st=>S.skColTarget==='fill'&&st.vp&&skPClosed(st)?'pg':'cg';
+const skGKey=st=>S.skColTarget==='fill'&&st.vp&&!st.r&&skPClosed(st)&&!skIsFill(st)?'pg':'cg';
 const skGTxt=g=>(g.k==='r'?'radial':'linear')+': '+skGStops(g).map(([o,c])=>String(c).toUpperCase()+' '+Math.round(o*100)+'%').join(' → ');
 const skGMix=(g,o)=>{const st=skGStops(g);if(!st.length)return '#000000';if(o<=st[0][0])return st[0][1];for(let i=1;i<st.length;i++)if(o<=st[i][0]){const [p0,c0]=st[i-1],[p1,c1]=st[i],t=(o-p0)/Math.max(1e-6,p1-p0),A=skHex(c0),B=skHex(c1);
     return '#'+A.map((v,k)=>Math.round((v+(B[k]-v)*t)*255).toString(16).padStart(2,'0')).join('').toUpperCase();}return st[st.length-1][1];};
@@ -8958,7 +8958,8 @@ function skRecolor(c){const G=skGSel();if(!G)S.skGStop=null;if(G&&S.skGStop!=nul
 /* a shape whose only visible part is its fill (stroke off): any color you give it goes to the fill */
 const skFillOnly=st=>!!(st.vp&&st.ns&&st.pf&&skPClosed(st));
 /* the selected items a gradient edit applies to, and the first one's gradient (null when none has one) */
-function skGItems(){const L=S.skColTarget==='fill'?skPenSel().filter(st=>skPClosed(st)):(skTool()==='pt'&&skPed()?[skPed().st]:skSel());return L;}
+/* with the Fill square active, gradients go on closed pen paths' fills AND on filled shapes (blob brush, bucket fills, Pathfinder results), whose color is their fill */
+function skGItems(){const L=S.skColTarget==='fill'?(skTool()==='pt'&&skPed()?[skPed().st]:skSel()).filter(st=>(st.vp&&!st.r&&skPClosed(st))||skIsFill(st)):(skTool()==='pt'&&skPed()?[skPed().st]:skSel());return L;}
 function skGSel(){const L=skGItems();for(const st of L){const g=st[skGKey(st)];if(g)return g;}return null;}
 /* change every selected item's gradient the same way (one undo); items without one get the first item's */
 function skGEdit(fn){const L=skGItems(),g0=skGSel();if(!L.length||!g0)return;skEditSel(L,st=>{const k=skGKey(st),g=skDeep(st[k]||Object.assign(skGNew(st,g0.k,'#000','#fff'),{s:g0.s}));fn(g,st);g.s=g.s.map(x=>x.slice());
