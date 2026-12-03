@@ -1855,6 +1855,13 @@ html:not(.bright):not(.warm) .sklabel,html:not(.bright):not(.warm) .sklabsw{filt
 
 /* the float icon in a menu's top-right corner */
 .skpop>.skpopfl,.skszfl>.skpopfl{position:absolute;top:6px;right:6px;z-index:2}
+/* gradient section: always stacked — type buttons, a full-width bar with its stops, actions, a hint */
+.skgrad{display:flex!important;flex-direction:column;align-items:stretch;width:100%;min-width:0;gap:6px;flex:1 1 100%;grid-column:1/-1}
+.skgrad>.skgsel{flex-wrap:wrap}
+.skgrad>.skgbar{align-self:stretch;height:26px;margin:6px 10px 16px;flex:none;min-width:120px}
+.skgrad .skgstop{width:20px;height:20px;margin:-4px 0 0 -10px}
+.skgrad>.skgacts{margin-left:0;gap:14px;flex-wrap:wrap}
+.skgrad>.skszhint{max-width:none}
 
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
@@ -3390,7 +3397,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261203104033',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261203104718',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8970,7 +8977,7 @@ function skGradPanel(){const L=skGItems();if(!L.length)return h('div',{class:'sk
   return h('div',{class:'skgrad skgrow'},h('div',{class:'skgh'},'Gradient'),top,bar,
     h('div',{class:'skgacts'},h('button',{class:'tlink',title:'Flip the stops',onclick:()=>skGEdit(gg=>{gg.s=gg.s.map(([o,c])=>[Math.round((1-o)*1000)/1000,c]);})},'Reverse'),
       S.skGStop!=null&&g.s.length>2?h('button',{class:'tlink',onclick:()=>{const i=S.skGStop;S.skGStop=null;skGEdit(gg=>{gg.s.splice(i,1);});}},'Remove stop'):null),
-    h('div',{class:'skszhint'},S.skGStop!=null?'Pick a color below for stop '+(S.skGStop+1)+'. Gradient tool (G): drag across the selection to set its direction.':'Tap a stop, then pick its color. Gradient tool (G): drag across the selection to set its direction.'));}
+    h('div',{class:'skszhint'},S.skGStop!=null?'Stop '+(S.skGStop+1)+' is picked: choose its color below. Tap the bar to add a stop; drag a stop off to remove it. Press G and drag across the shape to aim the gradient.':'Tap a stop, then choose its color below. Tap the bar to add a stop. Press G and drag across the shape to aim the gradient.'));}
 function skSelToLayer(id){const sel=skSel();if(!sel.length)return;SKW.doc.cur=id;skEditSel(sel,()=>({l:id}));const L=skCurLayer(SKW.doc);flash('Moved to '+L.name);}
 function skNudge(dx,dy){const sel=skSel();if(!sel.length)return;const z=(SKW.view&&SKW.view.z)||1;skEditSel(sel,st=>skXf(st,[1,0,0,1,dx/z,dy/z]));}
 /* arrange within the layer, like Illustrator: Ctrl+] forward, Ctrl+[ backward, add Shift for front / back */
