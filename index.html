@@ -3372,7 +3372,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261202205634',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261202210704',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -10255,7 +10255,7 @@ function skElRows(l){const d=SKW.doc,list=skOrder(d.strokes.filter(st=>skLid(d,s
       if(open)for(const st of e.items)out.push(row([st],skElName(st),'sub'));}
     else out.push(row(e.items,skElName(e.st)));}
   const nl=list.filter(st=>st.lk).length,lead=nl?h('button',{type:'button',class:'tlink skelunl',title:'Unlock every item on this layer',onclick:()=>skElSet(list.filter(st=>st.lk),'lk',false)},skIcoL('unlock'),'Unlock all on this layer ('+nl+')'):null;
-  return h('div',{class:'skels'},lead,out.length?out:h('div',{class:'skelmore'},'Nothing on this layer yet'));}
+  return h('div',{class:'skels','data-lid':l.id},lead,out.length?out:h('div',{class:'skelmore'},'Nothing on this layer yet'));}
 const SK_BLENDS=[['normal','Normal'],['-'],['darken','Darken'],['multiply','Multiply'],['color-burn','Color Burn'],['-'],['lighten','Lighten'],['screen','Screen'],['color-dodge','Color Dodge'],['-'],['overlay','Overlay'],['soft-light','Soft Light'],['hard-light','Hard Light'],['-'],['difference','Difference'],['exclusion','Exclusion'],['-'],['hue','Hue'],['saturation','Saturation'],['color','Color'],['luminosity','Luminosity']];
 /* several layers at once: Shift+click a range, Ctrl+click to add or remove, or long-press on touch and tap */
 function skLMulti(){const d=SKW.doc,ids=new Set(d.layers.map(l=>l.id));const s=SKW.lsel?new Set([...SKW.lsel].filter(x=>ids.has(x))):new Set();return s;}
@@ -11105,6 +11105,12 @@ const skIcoL=k=>{const s=document.createElementNS('http://www.w3.org/2000/svg','
 /* the one-row bars keep their sideways scroll position when the screen redraws */
 const SKSCRSEL=['#app .skbar.vert>.skrowin','#app .skbar.dock>.skrowin','#app .skframes','#app .sksel .skrowin','#app .skbdnav'],SKSCR={};
 addEventListener('scroll',e=>{const t=e.target;if(!t||!t.matches)return;for(const q of SKSCRSEL)if(t.matches(q)){SKSCR[q]=t.scrollLeft;break;}},true);
+/* lists that scroll up and down (a layer's items, the layers menu, floating panels, History) keep their place when the screen redraws,
+   so locking or hiding something far down the list doesn't jump back to the top */
+const SKVS={},skVKey=t=>t.matches('.skels')?'els:'+t.dataset.lid:t.matches('.skpop.layers')?'layers':t.matches('.skhlist')?'hist':t.matches('[data-skp]')?'p:'+t.dataset.skp:null;
+addEventListener('scroll',e=>{const t=e.target;if(!t||!t.matches)return;const k=skVKey(t);if(k)SKVS[k]=t.scrollTop;},true);
+function skVScrollKeep(){const app=document.getElementById('app');if(!app)return;for(const el of app.querySelectorAll('.skels,.skpop.layers,.skhlist,[data-skp]')){if(el._vsk)continue;el._vsk=1;const k=skVKey(el),v=k&&SKVS[k];if(v&&Math.abs(el.scrollTop-v)>1)el.scrollTop=v;}}
+{let q=0;const mo=new MutationObserver(()=>{if(q)return;q=1;queueMicrotask(()=>{q=0;skVScrollKeep();});});const go=()=>{const a=document.getElementById('app');if(a)mo.observe(a,{childList:true,subtree:true});else setTimeout(go,200);};go();}
 function skScrollKeep(){for(const q of SKSCRSEL){const el=document.querySelector(q);if(el&&SKSCR[q]&&Math.abs(el.scrollLeft-SKSCR[q])>1)el.scrollLeft=SKSCR[q];}}
 function skStackBottom(){skScrollKeep();const els=['.skframes:not(.infloat)','.skfstrip:not(.infloat)','.skfsnd','.sksel','.skbdnav','.skpastebar'].map(q=>document.querySelector('#app '+q)).filter(Boolean),placed=[];
   for(const el of els){el.style.bottom='';let r=el.getBoundingClientRect();
