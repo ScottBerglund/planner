@@ -1884,6 +1884,10 @@ html:not(.bright):not(.warm) .sklabel,html:not(.bright):not(.warm) .sklabsw{filt
 .skfambar{display:flex;align-items:center;gap:4px;padding:2px 0 6px}.skfambar b{font-size:.9rem}
 .skfambar .sklb.on{background:color-mix(in srgb,var(--ink) 14%,transparent)}
 .skfamcv{display:block;cursor:pointer;touch-action:none}
+/* folded sections stay packed at the top: a tall (docked) panel never spreads its rows apart */
+.skscr{align-content:start}
+.skpenfloat .skscr,.sktlfloat .skscr,.skszbl>.skscr{justify-content:flex-start}
+.skscr>*{flex-shrink:0}
 
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
@@ -3419,7 +3423,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261203112341',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261203113815',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
