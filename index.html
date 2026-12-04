@@ -3423,7 +3423,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261203113815',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261204103501',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -7415,7 +7415,7 @@ function skPrefsApply(p){if(!p)return;for(const k of SK_PREFS)if(p[k]!==undefine
    doc.frames: frame ids in order; doc.fcur: the frame on screen. The editor works on doc.strokes = the current frame's lines;
    the other frames wait in SKW.fr. Every line carries st.f (its frame). Saving, merging and After Effects use all frames. */
 /* the product's name in files and scripts it makes */
-const SK_APP=()=>window.AEP?'AE Vector Sketch':"Scott's Planner";
+const SK_APP=()=>window.AEP?'AE Vector Sketch':window.VSK?'Vector Sketch':"Scott's Planner";
 /* how many beats a frame stays on screen (1 = one frame at the drawing's fps) */
 const skHold=(d,f)=>Math.max(1,Math.min(12,Math.round((d&&d.fh&&d.fh[f])||1)));
 const skHasFrames=d=>!!(d&&d.frames&&d.frames.length);
@@ -9571,7 +9571,7 @@ function skBoardView(){const B=skBoardGet(S.skBoardOpen);if(!B){S.skBoardOpen=nu
         onchange:e=>{p.note=e.target.value;skBoardsSave();}},p.note||''),
       h('div',{class:'skpdur'},'Holds '+skPanelDur(B,p)+'s'+(fr?' · loops '+fr.length+' frames':'')));};
   const exp=skPopBtn('bdexp','Export',h('span',{class:'skbdexl'},'Export'),{popCls:'list',items:()=>[['png','Board · PNG'],['pdf','Board · PDF'],['ppng','Panels · one PNG each (zip)'],['psvg','Panels · one SVG each (zip)'],['ppdf','Panels · PDF, one per page'],
-      window.aeRun?['aerun','Build / update the animatic in After Effects']:['ae','After Effects · animatic (script)'],['file',window.AEP?'Storyboard file (to share or move)':'Storyboard file · for Planner ↔ After Effects']].map(([f,l])=>f==='aerun'||f==='ae'?skSBAEGroup(B,f,l):h('button',{class:'skrow',role:'menuitem',onclick:()=>{S.skPop=null;render();skBoardExport(B,f);}},l)).flat()});
+      window.aeRun?['aerun','Build / update the animatic in After Effects']:['ae','After Effects · animatic (script)'],['file',window.AEP?'Storyboard file (to share or move)':(window.VSK?'Storyboard file (to share or move)':'Storyboard file · for Planner ↔ After Effects')]].map(([f,l])=>f==='aerun'||f==='ae'?skSBAEGroup(B,f,l):h('button',{class:'skrow',role:'menuitem',onclick:()=>{S.skPop=null;render();skBoardExport(B,f);}},l)).flat()});
   const picker=S.skBoardAdd?h('div',{class:'skbdadd'},h('div',{class:'skbdl'},'Tap drawings to add or take them out'),h('div',{class:'skbdpick'},all.filter(([,d])=>!d.sb).map(([id,d])=>{const on=(B.panels||[]).some(x=>x.sk===id);
       return h('button',{class:'skbdpk'+(on?' on':''),'aria-pressed':String(on),onclick:()=>skBoardToggle(B,id)},skThumbEl(id,d),h('span',null,(on?'✓ ':'')+(d.name||'Sketch')));})),
       h('button',{class:'btn sm',onclick:()=>{S.skBoardAdd=false;render();}},'Done')):null;
@@ -9732,7 +9732,7 @@ function skBoardEditor(){const B=skBoardGet(S.skBoardOpen);if(!B)return null;skB
       h('hr',{class:'sksecend'}),
       h('button',{class:'skrow',onclick:()=>{S.skPop=null;if(S.confirm!=='skbddel')return armConfirm('skbddel');S.confirm=null;S.skBoards=skBoards().filter(x=>x!==B);skAudioDrop(B.audio);S.skBoardOpen=null;skBoardsSave();render();flash('Storyboard deleted. Its drawings are untouched.');}},skIcoL('clear'),S.confirm==='skbddel'?'Tap again to delete the storyboard':'Delete storyboard')]);}});
   const exp=skPopBtn('bdexp','Export',skIcoL('export'),{popCls:'list',items:()=>[['png','Pages · PNG'],['pdf','Pages · PDF'],['ppng','Panels · one PNG each (zip)'],['psvg','Panels · one SVG each (zip)'],['ppdf','Panels · PDF, one per page'],
-      window.aeRun?['aerun','Build / update the animatic in After Effects']:['ae','After Effects · animatic (script)'],['file',window.AEP?'Storyboard file (to share or move)':'Storyboard file · for Planner ↔ After Effects']].map(([f,l])=>f==='aerun'||f==='ae'?skSBAEGroup(B,f,l):h('button',{class:'skrow',role:'menuitem',onclick:()=>{S.skPop=null;render();skBoardExport(B,f);}},l)).flat()});
+      window.aeRun?['aerun','Build / update the animatic in After Effects']:['ae','After Effects · animatic (script)'],['file',window.AEP?'Storyboard file (to share or move)':(window.VSK?'Storyboard file (to share or move)':'Storyboard file · for Planner ↔ After Effects')]].map(([f,l])=>f==='aerun'||f==='ae'?skSBAEGroup(B,f,l):h('button',{class:'skrow',role:'menuitem',onclick:()=>{S.skPop=null;render();skBoardExport(B,f);}},l)).flat()});
   const bar=h('div',{class:'skbar sbbar'},h('div',{class:'skgrp'},h('button',{class:'tlink skback',title:'Back to Storyboards',onclick:()=>{S.skBoardOpen=null;S.skFromBoard=null;S.skPop=null;SKBV=null;saveUI();render();}},tri('l')),
       h('input',{class:'skname sbname',value:B.name,maxlength:'40','aria-label':'Storyboard name',onkeydown:e=>{e.stopPropagation();if(e.key==='Enter')e.target.blur();},onchange:e=>{B.name=e.target.value.trim()||B.name;skBoardsSave();render();}})),
     h('div',{class:'skgrp'},ib('play','Play the storyboard (each panel for its own time)',()=>skBoardPlayer(B))),
@@ -11229,7 +11229,7 @@ function skExpMenu(){const o=S.skExpOpen||null,tw=x=>h('span',{class:'skplt'},h(
     out.push(...grp('ae','Send to After Effects',[seg].concat(kinds.map(([m,l])=>h('button',{class:'skrow',role:'menuitem',onclick:()=>go(nc?'newcomp':'comp',m)},l)))));}
   else out.push(...grp('ae','After Effects script',kinds.map(([m,l])=>h('button',{class:'skrow',role:'menuitem',onclick:()=>go('ae',m)},l))));
   for(const [f,l] of [['pdf','PDF'],['svg','SVG']])out.push(...grp(f,l,[['strokes','Editable strokes'],['outline','Outlined shapes']].map(([m,t])=>h('button',{class:'skrow',role:'menuitem',onclick:()=>go(f,m)},t))));
-  out.push(h('button',{class:'skrow',role:'menuitem',onclick:()=>go('png',null)},'PNG image'),h('button',{class:'skrow',role:'menuitem',onclick:()=>go('file',null)},window.AEP?'Drawing file (to share or move)':'Drawing file · for Planner ↔ After Effects'));
+  out.push(h('button',{class:'skrow',role:'menuitem',onclick:()=>go('png',null)},'PNG image'),h('button',{class:'skrow',role:'menuitem',onclick:()=>go('file',null)},window.AEP?'Drawing file (to share or move)':(window.VSK?'Drawing file (to share or move)':'Drawing file · for Planner ↔ After Effects')));
   return out.concat(skSBMenu().map(([f,m,l])=>h('button',{class:'skrow',role:'menuitem',onclick:()=>go(f,m)},l)));}
 /* the docked toolbar is one row that scrolls sideways when it doesn't fit (its menus open outside the scrolling part) */
 function skBarRow(el){if(!el.classList.contains('dock')&&!el.classList.contains('vert'))return el;const w=h('div',{class:'skrowin'}),kids=[...el.childNodes],nav=kids.filter(n=>n.classList&&n.classList.contains('sknav')),pin=el.classList.contains('dock')?kids.filter(n=>n.classList&&n.classList.contains('skacts')):[];
@@ -11350,7 +11350,7 @@ function skStackBottom(){skScrollKeep();const els=['.skframes:not(.infloat)','.s
     for(let guard=0;guard<4;guard++){const hit=placed.find(p=>r.left<p.right-2&&r.right>p.left+2&&r.top<p.bottom-2&&r.bottom>p.top+2);if(!hit)break;el.style.bottom=(innerHeight-hit.top+8)+'px';r=el.getBoundingClientRect();}
     placed.push(r);}}
 addEventListener('resize',()=>{if(SKW)skStackBottom();});
-function sketchView(){const head=h('div',{class:'monthhead'},h('div',{class:'bigrow'},h('h1',{class:'wkh1 fith','aria-label':'Sketch'},'SKETCH'),bigClock()));
+function sketchView(){const head=h('div',{class:'monthhead'},h('div',{class:'bigrow'},h('h1',{class:'wkh1 fith','aria-label':window.VSK?'Vector Sketch':'Sketch'},window.VSK?'VECTOR SKETCH':'SKETCH'),bigClock()));
   if(SKW){const doc=SKW.doc;requestAnimationFrame(skStackBottom);
     const pl=!!(SKW&&SKW.playing);return [h('div',{class:'skeditor skfs'+(S.skFloat?' floating':'')+(pl?' skplaying'+(skPlayRect(SKW.doc)?' skplayfr':''):'')},S.skFloat?skCorner():null,skToolbar(),skEditor(),skIsoBar(),skUndoView(),skCompass(),skStripView(),skLayersFloatView(),skFramesView(),skTLMenuView(),skTimerView(),skSelBar(),skCtxView(),skKeysView(),skSBNoteView(),skPalFloatView(),skPalSoloViews(),skPFFloatView(),skColFloatView(),skPenFloatView(),skSizeFloatView(),skBoardNav(),skTweenView(),skPasteView(),pl?skPlayVeil():null,skPlayFab(),skGenView(),skBgPickBar(),skSecFloatViews(),skSwMenuView(),skBrushesView(),skHistView(),skGenFloatViews(),skFamBigView())];}
   const all=[...(S.sketches||new Map()).entries()].sort((a,b)=>String(b[1].updated||'').localeCompare(String(a[1].updated||'')));
@@ -11379,7 +11379,8 @@ function sketchView(){const head=h('div',{class:'monthhead'},h('div',{class:'big
   const newRow=bf?h('div',{class:'sknewrow'},h('button',{class:'tlink',onclick:()=>{S.skBoardNew=!S.skBoardNew;render();}},h('span',{class:'sknewb'},S.skBoardNew?'Cancel':'+ New storyboard')),window.AEPCLOUDUI||window.aeRun?h('span',{class:'skcloudg'},window.AEPCLOUDUI?AEPCLOUDUI({kind:'gallery'}):null,skMaxBtn()):null):h('div',{class:'sknewrow'},skPopBtn('sknew','New',h('span',{class:'sknewb'},'+ New'+(ob?' in “'+ob.name+'”':'')),{popCls:'list',items:()=>[h('div',{class:'skgh'},'Sketch'),
       mi('▭  Landscape',()=>skNew('land')),mi('▯  Portrait',()=>skNew('port')),mi('□  Square',()=>skNew('square')),mi('⬚  Custom size…',()=>{S.skNewCustom=true;}),mi('∞  Infinite canvas',()=>skNew('inf')),
       ob?null:h('div',{class:'skgh'},'Collections'),ob?null:mi('Storyboard…',()=>{S.skBoardNew=true;S.skBook='__boards';saveUI();}),ob?null:mi('Sketchbook…',()=>{S.skBookNew=true;S.skMoveFor=null;}),
-      h('div',{class:'skgh'},'Import'),mi('Drawing or storyboard file…',skImportPick)]}),
+      h('div',{class:'skgh'},'Import'),mi('Drawing or storyboard file…',skImportPick),
+      window.VSKBACKUP?[h('div',{class:'skgh'},'Backup'),mi('Save a backup of everything',()=>VSKBACKUP.save()),mi('Restore from a backup file…',()=>VSKBACKUP.open())]:null]}),
     S.skNewCustom?h('button',{class:'tlink',onclick:()=>{S.skNewCustom=false;render();}},'Cancel custom size'):null,
     window.AEPCLOUDUI||window.aeRun?h('span',{class:'skcloudg'},window.AEPCLOUDUI?AEPCLOUDUI({kind:'gallery'}):null,skMaxBtn()):null);
   const custom=S.skNewCustom?h('div',{class:'sknewcustom'},skSizeForm((w,hh)=>{S.skNewCustom=false;const o=S.skSBNew;if(o&&o.on){const L=skSBLayout(w,hh,o.n,o.cols);if(L.w>16000||L.h>16000){flash('That storyboard is too big. Use fewer or smaller panels.');S.skNewCustom=true;return;}skNew('custom',L.w,L.h,{pw:w,ph:hh,n:L.n,cols:L.cols,texts:[],dur:2});}else skNew('custom',w,hh);},1920,1080,'Create')):null;
@@ -11909,7 +11910,7 @@ function skImportPick(){
   const inp=document.createElement('input');inp.type='file';inp.accept='.json,application/json';inp.style.display='none';document.body.append(inp);
   inp.onchange=async()=>{const f=inp.files&&inp.files[0];inp.remove();if(f){try{skImportText(await f.text());}catch(e){flash('Couldn’t read that file.');}}};inp.click();}
 async function skImportText(txt){let o;try{o=JSON.parse(txt);}catch(e){o=null;}
-  if(!o||o.kind!==SK_FILE_KIND||!Array.isArray(o.drawings)){flash('That isn’t a drawing file from the planner or the After Effects panel.');return;}
+  if(!o||o.kind!==SK_FILE_KIND||!Array.isArray(o.drawings)){flash((window.VSK?'That isn’t a Vector Sketch drawing file.':'That isn’t a drawing file from the planner or the After Effects panel.'));return;}
   if(!S.sketches)S.sketches=new Map();const map={};let added=0,updated=0,same=0,copied=0;
   for(const it of o.drawings){const d=it&&it.doc;if(!d||!Array.isArray(d.strokes))continue;const have=S.sketches.get(it.id);let id=it.id;
     if(have){const a=String(d.updated||''),b=String(have.updated||'');if(a===b){map[it.id]=id;same++;continue;}
