@@ -1932,11 +1932,11 @@ html.skdark .sknamecv .skname{color:#e8ecef}
 /* SKETCHBOOKS as a wall behind the books */
 #app .skwallh{display:block;margin:var(--s4,1.5rem) 0 0}
 #app .skwallt{margin:0;padding:0;font:inherit;letter-spacing:0;text-transform:none}
-#app .skwallt .skbkbox{aspect-ratio:4/1;overflow:visible;width:min(100%,720px);margin-bottom:-8%}
+#app .skwallt .skbkbox{aspect-ratio:4/1;overflow:visible;width:100%;margin-bottom:-19%}
 .skwallst{position:absolute!important;left:0;top:0;transform-origin:0 0;transform-style:preserve-3d;filter:none!important}
 .skwallfl{position:absolute;left:0;top:0;width:1760px;height:440px;transform-style:preserve-3d;transform-origin:50% 50%}
-.skwall{position:absolute;left:40px;right:0;top:-260px;height:260px;transform-origin:50% 100%;transform:rotateX(-90deg);display:flex;align-items:flex-end;
-  font-family:var(--f-display,'Red Hat Display'),'Arial Black',system-ui,sans-serif;font-weight:900;font-size:210px;line-height:.8;letter-spacing:-.01em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
+.skwall{position:absolute;left:40px;right:0;top:-260px;height:260px;transform-origin:50% 100%;transform:rotateX(-72deg);display:flex;align-items:flex-end;
+  font-family:var(--f-display,'Red Hat Display'),'Arial Black',system-ui,sans-serif;font-weight:900;font-size:150px;line-height:.8;letter-spacing:-.01em;text-transform:uppercase;color:var(--ink);white-space:nowrap}
 
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
@@ -3472,7 +3472,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261205094832',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261205095334',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -11450,7 +11450,8 @@ let SKBRO=null;
 function skWallTitle(text){const W=1760,H=440;
   const st=h('span',{class:'b3stage skwallst','data-w':String(W),style:`width:${W}px;height:${H}px;perspective:960px;perspective-origin:50% 85%`},
     h('span',{class:'skwallfl',style:'transform:rotateX(38deg) rotateZ(var(--skz,-10deg))'},h('span',{class:'skwall','aria-hidden':'true'},text)));
-  return h('h2',{class:'skwallt','aria-label':text},skBookFit(st));}
+  /* sits in the same grid as the books, so it is the width of one book column and matches their scale */
+  return h('h2',{class:'skwallt skgal skbooks','aria-label':text},h('div',{class:'skcard'},skBookFit(st)));}
 function skBookFit(el){const box=h('span',{class:'skbkbox'},el);
   if(!SKBRO&&'ResizeObserver' in window)SKBRO=new ResizeObserver(es=>{for(const e of es){const w=e.contentRect.width;if(w){const st=e.target.firstChild,bw=+st.dataset.w||440;st.style.transform=`scale(${w/bw})`;st.style.setProperty('--lw',(bw/w)+'px');}}skParallaxSoon();});
   if(SKBRO)SKBRO.observe(box);skParallaxSoon();return box;}
