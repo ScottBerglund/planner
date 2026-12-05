@@ -3479,7 +3479,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261205155253',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261205170459',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -5917,7 +5917,7 @@ function header(){
   return h('header',{class:'top fixedtop'+(hidden?' hid':'')},pull,
     fsOK()?h('button',{class:'fsbtn','aria-label':isFS()?'Exit full screen':'Full screen',title:isFS()?'Exit full screen':'Full screen',onclick:toggleFS},fsIcon(isFS())):null,
     h('div',{class:'brand'},'Scott’s Planner'),
-    h('nav',{class:'tabs','aria-label':'Views'},tab('home','Home'),calTab(),tab('todo','To-do'),tab('projects','Projects'),tab('jobs','Jobs'),tab('meals','Meals'),tab('weather','Weather'),tab('sketch','Sketch')),
+    h('nav',{class:'tabs','aria-label':'Views'},tab('home','Home'),calTab(),tab('todo','To-do'),tab('projects','Projects'),tab('meals','Meals'),tab('weather','Weather'),tab('sketch','Sketch')),
     S.sample?h('button',{class:'cmdbtn','aria-label':'Tell the planner what to do','aria-expanded':String(!!CMD.open),title:'Add or plan something',onclick:()=>{CMD.open=!CMD.open;render();if(CMD.open)setTimeout(()=>{const el=document.getElementById('cmd-in');if(el)el.focus();},0);}},cmdIcon()):null,
     h('button',{class:'wake dispbtn','aria-expanded':String(isOpen('disp')),'aria-label':'Display options',onclick:()=>{S.fold.disp=!S.fold.disp;render();},title:'Display options'},S.rams?halfIcon():'Display'),
     isOpen('disp')?h('div',{class:'dispmenu'},
@@ -7359,6 +7359,7 @@ function render0(){if(S.inking){S.inkRender=true;return;}try{recipeWake();}catch
   const app=document.getElementById('app');
   const ae=document.activeElement,fid=ae&&ae.id;let ss=null,se=null;try{ss=ae.selectionStart;se=ae.selectionEnd;}catch(e){}
   const vals={};app.querySelectorAll('[data-keep]').forEach(i=>{if(i.id&&(!i.classList.contains('intin')||i.dataset.dirty||i===document.activeElement))vals[i.id]=i.value;});
+  if(S.tab==='jobs')S.tab='home';/* Jobs is retired from the tab bar; its data is kept */
   const body=S.tab==='home'?homeView():S.tab==='month'?monthView():S.tab==='week'?weekView():S.tab==='projects'?projectsView():S.tab==='todo'?todoView():S.tab==='meals'?mealsView():S.tab==='weather'?weatherView():S.tab==='jobs'?jobsView():S.tab==='sketch'?sketchView():dayView();
   app.replaceChildren(...[header(),cmdBar()].concat(body).flat(Infinity).filter(x=>x!=null&&x!==false));
   for(const id in vals){const el=document.getElementById(id);if(el)el.value=vals[id];}
