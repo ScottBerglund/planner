@@ -1197,9 +1197,9 @@ input.sklname{background:var(--sheet,#fff);border:1px solid var(--line,#ddd);cur
 /* the Storyboards folder: the cover board's page on a small pile, built in the sketchbooks' 3D stage (same camera, same parallax) */
 .skbdcam{display:flex!important;align-items:center;justify-content:center;transform-style:preserve-3d}
 .skbdpile{position:relative;width:404px;transform-style:preserve-3d}
-.skbdpile .skbd6{position:relative;transform:translateZ(14px);box-shadow:0 0 0 1px rgba(0,0,0,.04);border-radius:5px}.skbdpile .skbd6in{padding:24px 20px 22px}
+.skbdpile .skbd6{position:relative;transform:translateZ(14px);box-shadow:0 0 0 1px rgba(0,0,0,.04);border-radius:5px}.skbdpile .skbd6:not(.notitle) .skbd6in{padding:24px 20px 22px}
 .skbdpile .skbd6t{font-size:34px;margin-bottom:16px;color:#111}
-.skbdpile .skbd6g{gap:16px 12px}
+.skbdpile .skbd6:not(.notitle) .skbd6g{gap:16px 12px}
 .skbdpile .skbdcell{border-width:2px;border-radius:7px}
 .skbdunder{position:absolute;inset:0;border-radius:5px;background:#f6f6f6;box-shadow:0 0 0 1px rgba(0,0,0,.06)}
 .skbdunder.u1{transform:translate3d(3px,4px,8px)}.skbdunder.u2{transform:translate3d(6px,8px,2px);background:#ececec}
@@ -1944,6 +1944,9 @@ html.skdark .sknamecv .skname{color:#e8ecef}
 .skbdpile .skbdwall{bottom:calc(100% + 34px);left:4px;transform:translateZ(0)}
 #app .sknewrow{position:relative;z-index:6}
 
+
+/* the pile's top sheet is 16:9 with the same cell spacing as the storyboard cards inside the folder; only the thicker cell outline stays */
+.skbdpile .skbd6.notitle{border-radius:6px}
 
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
@@ -3479,7 +3482,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261205170459',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261206081004',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -9537,7 +9540,7 @@ function skBoardFolderArt(){const L=skBoards(),cid=skBoardCoverId(),B=L.find(b=>
   const pile=h('span',{class:'skbdpile'},h('span',{class:'skbdtsh'}),L.length>2?h('span',{class:'skbdunder u2'}):null,L.length>1?h('span',{class:'skbdunder u1'}):null,
     /* STORYBOARDS lies on the table just above the pile, like SKETCHBOOKS above the books; the sheet itself has no text, so the cells sit up top like a real page */
     h('span',{class:'b3wall skbdwall','aria-hidden':'true'},'Storyboards'),
-    B?skBoardSheet6(B,140,null,true):h('span',{class:'skbd6'},h('span',{class:'skbookempty'},'Empty')));
+    B?skBoardSheet6(B,140):h('span',{class:'skbd6'},h('span',{class:'skbookempty'},'Empty')));
   return skBookFit(h('span',{class:'b3stage b3turn skbdstage',style:'width:440px;height:440px;perspective:960px;perspective-origin:50% 85%'},
     h('span',{class:'b3book skbdcam',style:'width:440px;height:440px;left:0;top:0;transform:rotateX(38deg) rotateZ(var(--skz,-10deg))'},pile)));}
 /* duplicate a storyboard: new copies of every panel drawing (and their guide images), so the copy can change without touching the original */
