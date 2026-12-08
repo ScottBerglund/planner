@@ -3560,7 +3560,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261208175850',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261208184346',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -7479,7 +7479,7 @@ const skDrawTool=()=>SK_SIZES[skTool()]?skTool():'pen';/* the hand and eraser do
 function skActive(){return S.tab==='sketch'&&!!SKW;}
 function skNew(kind,cw,ch,sb){const [w,h0]=kind==='inf'?[0,0]:kind==='custom'?[cw,ch]:SK_ART[kind]||SK_ART.land,id='sk'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const n=(S.sketches?S.sketches.size:0)+1,now=new Date().toISOString();
-  const doc={name:'Sketch '+n,w,h:h0,bg:S.skBg||'blank',prefs:skPrefsNow(),strokes:[],layers:[{id:'l1',name:'Layer 1',op:1}],cur:'l1',created:now,updated:now};if(sb){doc.sb=sb;doc.name='Storyboard '+n;}if(S.skBook&&skBookList().some(b=>b.id===S.skBook)){doc.book=S.skBook;doc.bookAt=Date.now();}if(kind==='inf'){doc.inf=true;doc.bg=S.skBg&&S.skBg!=='blank'?S.skBg:'dots';}
+  const doc={name:'Sketch '+n,w,h:h0,bg:'blank',prefs:skPrefsNow(),strokes:[],layers:[{id:'l1',name:'Layer 1',op:1}],cur:'l1',created:now,updated:now};if(sb){doc.sb=sb;doc.name='Storyboard '+n;}if(S.skBook&&skBookList().some(b=>b.id===S.skBook)){doc.book=S.skBook;doc.bookAt=Date.now();}if(kind==='inf'){doc.inf=true;doc.bg=S.skBg&&S.skBg!=='blank'?S.skBg:'dots';}
   if(!S.sketches)S.sketches=new Map();S.sketches.set(id,doc);SKW={id,doc:skClone(doc),undo:[],redo:[],fitNext:true};skSaveNow();render();return id;}
 /* a full, editable copy: what the database hands back can be read-only (frozen) all the way down, so nothing of it is shared */
 const skDeep=v=>{if(v==null||typeof v!=='object')return v;try{return structuredClone(v);}catch(e){return JSON.parse(JSON.stringify(v));}};
@@ -11617,7 +11617,7 @@ function skToolbar(){try{skSelColorSync();}catch(e){}const fl=!!S.skFloat,t=skTo
               ...skGuides(doc).filter(g=>g.iw).map(g=>h('button',{class:'skrow',onclick:()=>{S.skSizeEdit=false;S.skPop=null;skCanvasFromGuide(g);}},skIcoL('image'),'Size of “'+g.name+'”',h('span',{class:'skrowv'},g.iw+' × '+g.ih))),
               h('button',{class:'skrow',onclick:skMakeInf},skIcoL('infinite'),'Make it infinite')]):null,
           h('div',{class:'skrow skrowseg'},'Background',h('span',{class:'skseg'},bgs.map(([v,l])=>h('button',{class:'skmtb'+((doc.bg||'blank')===v?' on':''),title:l,'aria-label':'Background: '+l,'aria-pressed':String((doc.bg||'blank')===v),
-            onclick:()=>{doc.bg=v;S.skBg=v;saveUI();skSave();render();}},skIcoL('bg_'+v))))),
+            onclick:()=>{doc.bg=v;skSave();render();}},skIcoL('bg_'+v))))),
           doc.inf?null:h('button',{class:'skrow','aria-pressed':String(S.skBox!==false),onclick:()=>{S.skBox=S.skBox===false;saveUI();render();}},'Outline',h('span',{class:'skswitch'+(S.skBox!==false?' on':'')}))):null,
         h('div',{class:'skgh'},'Interface'),
         h('div',{class:'skuisz'},h('span',null,'Size'),h('div',{class:'skuiszb'},SK_UI.map(([v,l])=>h('button',{class:'skpb'+(skUI()===v?' on':''),'aria-pressed':String(skUI()===v),title:l,onclick:()=>skUISet(v)},l[0]==='E'?'XL':l[0])))),
