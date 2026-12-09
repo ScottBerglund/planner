@@ -3591,7 +3591,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261208224937',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261208225714',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -9869,12 +9869,15 @@ function skPanelCv(d,B,W,fid){const dpr=Math.min(2,devicePixelRatio||1),H=W*B.ph
 let SKBP=0;
 /* ---------- storyboard templates: a layout plus the fields under each panel. The first field is the panel's note (p.note, as before);
    the others live in p.f. Durations are shown and typed in frames at the board's frame rate. ---------- */
-const SK_BDF={action:'Action',dialog:'Dialogue / VO',sfx:'Sound / SFX',camera:'Camera',cap:'Caption'};
+const SK_BDF={action:'Action',dialog:'Dialogue / VO',ost:'Text on screen',sfx:'Sound / SFX',camera:'Camera',cap:'Caption'};
 const SK_BDT=[
   {id:'anim',n:'Animation board',rows:2,cols:3,fps:24,fields:['action','dialog','sfx'],nt:34,dur:1,header:true},
   {id:'thumb',n:'Thumbnails',rows:4,cols:4,fps:24,fields:[],nt:0,dur:0,header:false},
   {id:'beat',n:'Beat board',rows:2,cols:2,fps:24,fields:['cap'],nt:14,dur:0,header:false},
-  {id:'vert',n:'Vertical (9:16)',rows:1,cols:4,fps:24,fields:['action','dialog','sfx'],nt:24,dur:1,header:true,pw:1080,ph:1920},
+  {id:'vert',n:'Reel / TikTok / Short (9:16)',rows:2,cols:4,fps:30,fields:['action','ost','sfx'],nt:24,dur:1,header:true,pw:1080,ph:1920},
+  {id:'story',n:'Story (9:16)',rows:1,cols:4,fps:30,fields:['ost','cap'],nt:18,dur:1,header:false,pw:1080,ph:1920},
+  {id:'carousel',n:'Carousel (1:1)',rows:1,cols:5,fps:30,fields:['cap'],nt:14,dur:0,header:false,pw:1080,ph:1080},
+  {id:'portrait',n:'Portrait post (4:5)',rows:1,cols:4,fps:30,fields:['cap'],nt:14,dur:0,header:false,pw:1080,ph:1350},
   {id:'pitch',n:'Pitch',rows:1,cols:1,fps:24,fields:['cap'],nt:10,dur:0,header:false},
   {id:'shoot',n:'Shooting board',rows:2,cols:3,fps:24,fields:['action','dialog','camera'],nt:34,dur:1,header:true}];
 const skBdTpls=()=>SK_BDT.concat(Array.isArray(S.skBdTpls)?S.skBdTpls:[]);
@@ -9916,8 +9919,8 @@ function skBoardNew(name,pw,ph){const sp=skBdSpec(),t={id:sp.tpl,n:sp.n,rows:sp.
   if(sp.tpl!=='custom')S.skBoardNewTpl=sp.tpl;S.skBdSpec=null;S.skBdNewName='';S.skBoards=skBoards().concat([B]);skBoardsSave();S.skBoardNew=false;S.skBoardOpen=B.id;SKBV=null;saveUI();render();}
 function skBoardNewForm(){const nm=h('input',{class:'skszin skbdname',placeholder:'Storyboard name',maxlength:'40','aria-label':'Storyboard name',value:S.skBdNewName||'',onkeydown:e=>e.stopPropagation(),oninput:e=>{S.skBdNewName=e.target.value;}});
   const sp=skBdSpec(),cust=sp.tpl==='custom';
-  const card=(id,n,spec,tip)=>h('button',{class:'skbdtcard'+(sp.tpl===id?' on':''),'aria-pressed':String(sp.tpl===id),title:tip,onclick:()=>{if(id==='custom')skBdToCustom(sp);else S.skBdSpec=skBdSpecFrom(skBdTpls().find(x=>x.id===id),sp);render();}},skBdPrev(spec),h('span',null,n));
-  const cards=skBdTpls().map(t=>card(t.id,t.n,skBdSpecFrom(t,sp),t.rows+' × '+t.cols+(t.fields.length?' · '+t.fields.map(k=>SK_BDF[k]).join(', '):' · no fields')));
+  const card=(id,n,spec,tip)=>h('button',{class:'skbdtcard'+(sp.tpl===id?' on':''),'aria-pressed':String(sp.tpl===id),title:tip,onclick:()=>{if(id==='custom')skBdToCustom(sp);else S.skBdSpec=skBdSpecFrom(skBdTpls().find(x=>x.id===id));render();}},skBdPrev(spec),h('span',null,n));
+  const cards=skBdTpls().map(t=>card(t.id,t.n,skBdSpecFrom(t),t.rows+' × '+t.cols+(t.fields.length?' · '+t.fields.map(k=>SK_BDF[k]).join(', '):' · no fields')));
   cards.push(card('custom','Custom',cust?sp:Object.assign({},sp,{tpl:'custom'}),'Set your own grid and fields'));
   const num=(k,lab)=>h('label',{class:'sksbf'},lab,h('input',{type:'number',class:'skszin',min:'1',max:'8',value:String(sp[k]),'aria-label':lab,onkeydown:e=>e.stopPropagation(),onchange:e=>{const v=Math.max(1,Math.min(8,Math.round(+e.target.value)||1));if(v===sp[k])return;sp[k]=v;skBdToCustom(sp);render();}}));
   const tog=(on,lab,f)=>h('button',{class:'skchip'+(on?' on':''),'aria-pressed':String(!!on),onclick:()=>{f();skBdToCustom(sp);render();}},lab);
