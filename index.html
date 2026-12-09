@@ -2082,6 +2082,9 @@ body.zoomkey.zoomalt #app .skstage .sklive{cursor:zoom-out!important}
 .skbar.float.box>.skrowin{flex:1 1 auto;min-height:0;max-height:none!important;flex-direction:row!important;flex-wrap:wrap;justify-content:center;align-content:flex-start;align-items:center;overflow-y:auto;overflow-x:hidden;gap:2px 2px}
 .skbar.float.box>.skrowin .skgrp{display:contents}
 .skbar.float.box>.skrowin .skbsep{display:none}
+/* smooth edges on the tilted 3D books and piles: Chrome only blends edge pixels inside a shape, so a clear 1px outline moves the visible edge inside */
+.b3f,.skbdpile .skbd6,.skbdunder,.b3wall{outline:1px solid transparent;outline-offset:-1px}
+.b3f{-webkit-background-clip:padding-box;background-clip:padding-box}
 
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
@@ -3617,7 +3620,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261209135901',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261209140506',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
