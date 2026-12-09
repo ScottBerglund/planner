@@ -3627,7 +3627,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261209141841',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261209145628',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -5018,6 +5018,12 @@ function addPanel(){const m=S.addMode;
       h('div',{class:'tabs rsort',style:'margin:0',role:'group','aria-label':'How to add'},tab('quick','Quick meal'),tab('paste','Paste'),tab('pdf','PDF'),tab('paprika','Paprika'),tab('link','Link')),
       h('button',{class:'btn sm quiet',onclick:()=>{S.addOpen=false;render();}},'Close')),body);}
 
+/* the recipe list draws 80 at a time; reaching the bottom adds the next 80 */
+let RMOREIO=null;
+function rMoreSentinel(total){const n=Math.max(80,S.rShow||0),el=h('div',{class:'calnote rmore'},`Showing ${n} of ${total}…`);
+  if('IntersectionObserver' in window){if(RMOREIO)RMOREIO.disconnect();RMOREIO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){RMOREIO.disconnect();RMOREIO=null;S.rShow=Math.max(80,S.rShow||0)+80;render();}},{rootMargin:'600px 0px'});requestAnimationFrame(()=>{if(el.isConnected&&RMOREIO)RMOREIO.observe(el);});}
+  else{el.textContent='';el.append(h('button',{class:'btn sm',onclick:()=>{S.rShow=Math.max(80,S.rShow||0)+80;render();}},'Show more'));}
+  return el;}
 function photoEl(r,size,cls){if(r.photoUrl)return h('span',{class:cls,role:'img','aria-label':r.name,style:`width:${size}px;height:${size}px;background-image:url("${r.photoUrl}");background-size:cover;background-position:center`});
   const P=S.photoset;if(!P||!Array.isArray(r.ph))return null;const [s,c,rw,ti]=r.ph;
   if(size<=P.tcell&&ti!=null&&P.thumbs){const k=size/P.tcell,tc=ti%P.tcols,tr=Math.floor(ti/P.tcols);
@@ -5064,11 +5070,11 @@ function recipeBrowser(){
     !quick&&!isOpen('rf')&&(S.rtags||[]).length?h('div',{class:'chips tagon'},S.rtags.map(t=>h('button',{class:'chip','aria-pressed':'true',title:'Remove filter',onclick:()=>{S.rtags=S.rtags.filter(x=>x!==t);render();}},t+' ×'))):null,
     !quick&&isOpen('rf')&&S.recipeCats&&S.recipeCats.length?tagFilters():null,
     !S.recipes.length?h('div',{class:'calnote'},'Loading recipes…'):null,
-    h('div',{class:'rlist'},list.slice(0,80).map(r=>h('div',{class:'rrow',onpointerdown:e=>{if(e.pointerType==='mouse'||e.target.closest('.dgrip'))mealDrag(e,{uid:r.uid,name:r.name},null);}},
+    h('div',{class:'rlist'},list.slice(0,Math.max(80,S.rShow||0)).map(r=>h('div',{class:'rrow',onpointerdown:e=>{if(e.pointerType==='mouse'||e.target.closest('.dgrip'))mealDrag(e,{uid:r.uid,name:r.name},null);}},
       h('span',{class:'dgrip','aria-hidden':'true'},'⠿'),photoEl(r,48,'rthumb')||h('span',{class:'rthumb none','aria-hidden':'true'}),
       h('button',{class:'rname',onclick:()=>openRecipe(r.uid)},r.name,h('span',{class:'rcats'},byNew?[added(r),...(r.categories||[]).slice(0,2)].filter(Boolean).join(' · '):(r.categories||[]).slice(0,3).join(' · '))),
       slot?h('button',{class:'btn sm',onclick:()=>assignMeal(slot.date,slot.slot,r)},'Pick'):null)),
-      list.length>80?h('div',{class:'calnote'},`Showing 80 of ${list.length}. Search to narrow it down.`):null));
+      list.length>Math.max(80,S.rShow||0)?rMoreSentinel(list.length):null));
 }
 function recipeEditForm(r){const F=[['name','Name','input'],['servings','Serves','input'],['prep_time','Prep time','input'],['cook_time','Cook time','input'],['total_time','Total time','input'],
     ['ingredients','Ingredients (one per line)','textarea',10],['directions','Directions (one step per line)','textarea',10],['notes','Notes','textarea',3],['source','Source','input'],['source_url','Source link','input']];
