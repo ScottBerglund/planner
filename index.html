@@ -3620,7 +3620,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261209140506',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261209140934',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -11794,7 +11794,9 @@ function skExpMenu(){const o=S.skExpOpen||null,tw=x=>h('span',{class:'skplt'},h(
 /* the docked toolbar is one row that scrolls sideways when it doesn't fit (its menus open outside the scrolling part) */
 function skBarRow(el){if(!el.classList.contains('dock')&&!el.classList.contains('vert'))return el;const w=h('div',{class:'skrowin'}),kids=[...el.childNodes],nav=kids.filter(n=>n.classList&&n.classList.contains('sknav')),pin=el.classList.contains('dock')?kids.filter(n=>n.classList&&n.classList.contains('skacts')):[];
   /* the settings and export buttons stay pinned at the right; only the tools scroll */
-  w.append(...kids.filter(n=>!nav.includes(n)&&!pin.includes(n)));el.append(...nav,w,...pin);pin.forEach(n=>n.classList.add('skpin'));return el;}
+  /* the move grip and the reshape corner stay on the bar itself, outside the scrolling (and fading) tools */
+  const fix=kids.filter(n=>n.classList&&(n.classList.contains('skgrip')||n.classList.contains('skbarrs')));
+  w.append(...kids.filter(n=>!nav.includes(n)&&!pin.includes(n)&&!fix.includes(n)));el.append(...fix.filter(n=>n.classList.contains('skgrip')),...nav,w,...pin,...fix.filter(n=>n.classList.contains('skbarrs')));pin.forEach(n=>n.classList.add('skpin'));return el;}
 /* floating: the name and back arrow sit quietly in the top-left corner */
 /* After Effects panel: fill the screen with this panel (After Effects' Window › Maximize Frame, same as the ` key), and back */
 const skMaxBtn=()=>window.aeRun?ib('maxi','Maximize this panel (same as the ` key); tap again to restore',()=>{window.aeRun('(function(){try{var i=app.findMenuCommandId("Maximize Frame");if(!i)return "ERR:none";app.executeCommand(i);return "ok";}catch(e){return "ERR:"+e.toString();}})()').then(r=>{if(/^ERR|undefined/.test(String(r||'')))flash('After Effects didn’t maximize the panel. Use the ` key over the panel.');});}):null;
