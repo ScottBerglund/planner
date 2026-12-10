@@ -3674,7 +3674,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261210142220',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261210144556',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -11013,7 +11013,7 @@ function skLFDrag(e){if(e.button>0||(e.target.closest&&e.target.closest('button'
    doc.guides=[{id,name,op,locked,hidden,x,y,w,h,f?}] (f: only on that animation frame); the image itself lives in "skguides"/<id> */
 const SKGIMG=new Map();
 const skGuides=d=>(d&&d.guides)||[];
-function skGuideImg(g){let e=SKGIMG.get(g.id);if(!e){e={st:'loading'};SKGIMG.set(g.id,e);
+function skGuideImg(g){let e=SKGIMG.get(g.id);if(e&&(e.v||0)!==(g.v||0)&&e.st!=='loading'){e=null;}if(!e){e={st:'loading',v:g.v||0};SKGIMG.set(g.id,e);
     (async()=>{try{const sn=await col('skguides').doc(g.id).get();const src=sn&&sn.exists&&sn.data().src;if(!src)throw 0;const im=new Image();im.onload=()=>{e.img=im;e.st='ok';SKW&&SKW.repaint&&SKW.repaint();};im.onerror=()=>{e.st='err';};im.src=src;}catch(x){e.st='err';}})();}
   return e.st==='ok'?e.img:null;}
 function skGuidePaint(ctx){if(!SKW)return;const d=SKW.doc,gs=typeof SKW.solo==='string'&&SKW.solo.startsWith('g:')?SKW.solo.slice(2):null;for(const g of skGuides(d)){if(gs&&gs!=='*'&&g.id!==gs)continue;if((g.hidden&&!gs)||(g.f&&skHasFrames(d)&&g.f!==d.fcur))continue;const im=skGuideImg(g);
@@ -11038,8 +11038,15 @@ function skGuideDel(id){if(S.confirm!=='skgdel:'+id)return armConfirm('skgdel:'+
 /* pull the open After Effects comp's current frame (or one per sketch frame) in as a guide */
 async function skGuideGrab(each){if(!window.aeGrab||!SKW)return;const d=SKW.doc,fr=each&&skHasFrames(d)?d.frames:null,fps=d.fps||12;
   flash('Grabbing from After Effects…');const res=await window.aeGrab(fr?fr.map((_,i)=>i/fps):[0]);if(!res||res.err){flash(res&&res.err||'After Effects didn’t send a frame.');return;}
-  let n=0;for(let i=0;i<res.urls.length;i++){const g=await skGuideAdd(res.urls[i],'Comp'+(fr?' · frame '+(i+1):''),fr?fr[i]:null);if(g)n++;}
+  let n=0;for(let i=0;i<res.urls.length;i++){const g=await skGuideAdd(res.urls[i],'Comp'+(fr?' · frame '+(i+1):''),fr?fr[i]:null);if(g){g.ae=1;n++;}}if(n)skSave();
   flash(n?(fr?'Grabbed '+n+' comp frames, one per sketch frame':'Grabbed the comp frame as a guide'):'Nothing grabbed');}
+/* refresh a grabbed comp frame in place: same picture, same spot, size and opacity, new image from the comp */
+async function skGuideRefresh(g){if(!window.aeGrab||!SKW||!g)return;const d=SKW.doc,id0=SKW.id,fi=g.f&&skHasFrames(d)?d.frames.indexOf(g.f):-1,fps=d.fps||12;
+  flash('Refreshing from After Effects…');const res=await window.aeGrab([fi>0?fi/fps:0]);if(!res||res.err||!res.urls||!res.urls[0]){flash(res&&res.err||'After Effects didn’t send a frame.');return;}
+  let r;try{r=await skImgData(res.urls[0]);}catch(e){flash('Couldn’t use that frame.');return;}if(!SKW||SKW.id!==id0)return;
+  try{await write(()=>col('skguides').doc(g.id).set({sk:id0,src:r.src}));}catch(e){}
+  if(r.w&&r.h&&g.iw&&g.ih&&(r.w!==g.iw||r.h!==g.ih)){g.h=g.w*r.h/r.w;}g.iw=r.w;g.ih=r.h;g.v=(g.v||0)+1;
+  const im=new Image();im.onload=()=>{SKW&&SKW.repaint&&SKW.repaint();};im.src=r.src;SKGIMG.set(g.id,{st:'ok',img:im,v:g.v});skSave();render();flash('Refreshed “'+g.name+'” from the comp');}
 /* drag a selected, unlocked guide to move it; drag a corner to scale it */
 function skGuideDown(e,fromS,live){const id=S.skGuideEd;if(!id||!SKW)return false;const g=skGuides(SKW.doc).find(x=>x.id===id);if(!g||g.locked||g.hidden)return false;
   const r=live.getBoundingClientRect(),[x,y]=fromS(e.clientX-r.left,e.clientY-r.top),z=(SKW.view&&SKW.view.z)||1,t=14/z;
@@ -11059,6 +11066,7 @@ function skGuideRows(){const d=SKW.doc,G=skGuides(d);
       h('button',{class:'sklb'+(g.hidden?' off':''),title:g.hidden?'Show this guide':'Hide this guide','aria-label':(g.hidden?'Show ':'Hide ')+g.name,onclick:()=>{g.hidden=!g.hidden;skSave();render();}},skIcoL(g.hidden?'eyeoff':'eye')),
       h('button',{class:'sklb sksolo'+(so?' on':''),title:so?'Solo: only this picture shows (tap to show everything again)':'Solo: show only this picture (or hold S to see just the pictures)','aria-label':'Solo '+g.name,'aria-pressed':String(so),onclick:()=>{SKW.solo=so?null:'g:'+g.id;SKW.repaint&&SKW.repaint();render();}},'S'),
       h('button',{class:'sklname',title:'Guide (not exported)'+(g.f?' · on one frame only':''),onclick:()=>{S.skGuideEd=on?null:g.id;render();}},skIcoL('image'),' '+g.name+(g.f&&skHasFrames(d)?' · f'+(d.frames.indexOf(g.f)+1):'')),
+      window.aeGrab&&(g.ae||/^Comp\b/.test(g.name||''))?h('button',{class:'sklb',title:'Refresh: grab the comp’s current frame into this picture (keeps its place, size and opacity)','aria-label':'Refresh '+g.name+' from the comp',onclick:()=>skGuideRefresh(g)},skIcoL('reset')):null,
       h('button',{class:'sklb'+(g.locked?'':' off'),title:g.locked?'Unlock to move or scale it':'Lock it','aria-label':(g.locked?'Unlock ':'Lock ')+g.name,onclick:()=>{g.locked=!g.locked;if(!g.locked){S.skGuideEd=g.id;flash('Drag the guide to move it, drag a corner to scale it');}skSave();render();}},skIcoL(g.locked?'lock':'unlock')),
       g.iw&&!d.inf?h('span',{class:'skpk'},h('button',{class:'sklb',title:'Make the canvas this image’s size','aria-label':'Canvas size from '+g.name,'aria-expanded':String(S.skPop==='gsz'+g.id),onclick:()=>{S.skPop=S.skPop==='gsz'+g.id?null:'gsz'+g.id;render();}},skIcoL('canvas')),
         S.skPop==='gsz'+g.id?h('div',{class:'skpop skgszpop',onpointerdown:e=>e.stopPropagation()},h('div',{class:'skgh'},'Canvas size from image'),[1,2].map(f=>h('button',{class:'skrow',onclick:()=>{S.skPop=null;skCanvasFromGuide(g,f);}},f+'×',h('span',{class:'skrowv'},g.iw*f+' × '+g.ih*f)))):null):null,
