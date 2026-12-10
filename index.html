@@ -2121,6 +2121,8 @@ body.zoomkey.zoomalt #app .skstage .sklive{cursor:zoom-out!important}
 #app .skbar>.skfade.b{background:linear-gradient(0deg,var(--sheet,#fff),transparent)}
 #app .skbar>.skfade.l{background:linear-gradient(90deg,var(--sheet,#fff),transparent)}
 #app .skbar>.skfade.r{background:linear-gradient(270deg,var(--sheet,#fff),transparent)}
+.skdockstrip.free{border-radius:12px!important}
+.skbar .skarrg{display:flex;flex-direction:inherit;align-items:center;gap:inherit}
 
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
@@ -3656,7 +3658,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261210130323',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261210130815',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -10819,7 +10821,7 @@ function skStackLayout(){document.querySelectorAll('.skdockstrip').forEach(b=>{b
     const k=parseFloat(getComputedStyle(els[0]).getPropertyValue('--skui'))||1;if(st.w)els.forEach(el=>{el.style.width=st.w+'px';});
     const D=st.dock||'',side=skDockSide(D),row=D==='T'||D==='B',dT=D[0]==='T',dB=D[0]==='B',topE=skDockTopE();
     els.forEach(el=>{el.classList.toggle('skcollapsed',!!(st.col&&st.col.includes(el.dataset.skp)));el.classList.toggle('skcanfold',true);el.classList.toggle('skdocked',!!D);el.classList.toggle('skdockL',side==='L');el.classList.toggle('skdockR',side==='R');el.classList.toggle('skdockT',dT);el.classList.toggle('skdockB',dB);el.classList.remove('skdockhide');skDockFoldBtn(el,st,el===els[0]);});
-    if(D&&st.fold&&side){skDockStrip(st,els);continue;}
+    if(st.fold&&(side||!D)&&els.length){skDockStrip(st,els);continue;}
     /* top / bottom edge: the panels sit side by side in a row */
     if(row){let tw=0;const ws=els.map(el=>{const w=el.getBoundingClientRect().width;tw+=w;return w;});let x=Math.max(0,Math.min(innerWidth-tw,st.x||0));
       els.forEach((el,i)=>{el.classList.remove('skstacked','skstackhead','skstacklast');el.style.left=x+'px';el.style.top=(dT?topE:innerHeight-el.getBoundingClientRect().height)+'px';el.style.right='auto';el.style.bottom='auto';x+=ws[i];});
@@ -10856,7 +10858,7 @@ function skZApply(){const els=[...document.querySelectorAll('[data-skp]')];if(!e
 addEventListener('pointerdown',e=>{const p=e.target&&e.target.closest&&e.target.closest('[data-skp]');if(p)skZRaise(p.dataset.skp);},true);
 /* a grip between two panels stacked in a column: drag it to give one more room and the other less; double-click shares the room evenly */
 function skStackDividers(){const live=new Set();
-  for(const st of skStacks()){const D=st.dock||'';if(D==='T'||D==='B'||(D&&st.fold&&skDockSide(D)))continue;const els=st.k.map(skPanelEl).filter(Boolean),col=new Set(st.col||[]);
+  for(const st of skStacks()){const D=st.dock||'';if(D==='T'||D==='B'||(st.fold&&(skDockSide(D)||!D)))continue;const els=st.k.map(skPanelEl).filter(Boolean),col=new Set(st.col||[]);
     for(let i=0;i<els.length-1;i++){const a=els[i],b=els[i+1];if(col.has(a.dataset.skp)||col.has(b.dataset.skp))continue;const id=a.dataset.skp+'|'+b.dataset.skp;live.add(id);
       let d=[...document.querySelectorAll('.skstdiv')].find(x=>x.dataset.id===id);
       if(!d){d=h('div',{class:'skstdiv',title:'Drag to resize these panels (double-click to share the room evenly)','aria-label':'Resize panels',role:'separator'},h('span'));d.dataset.id=id;(a.parentElement||document.body).appendChild(d);skDivDrag(d);}
@@ -10877,14 +10879,17 @@ function skDockTopE(){if(S.skFloat)return 0;const b=document.querySelector('.ske
 const SK_DOCKICO={gsym:'sym',geraser:'eraser',hist:'clock',brushes:'pen','sec:Colors':'palette','sec:Stroke & fill':'tint',layers:'layers',pals:'palette',pf:'pf_unite',tl:'tlrows',col:'tint',pen:'pressure',size:'sizestrip','sec:Recent':'reset','sec:Background':'bg_blank','sec:Gradient':'tint'};
 const skDockIco=k=>SK_DOCKICO[k]||(String(k).startsWith('pal:')?'palette':'more');
 const skDockName=k=>{const el=skPanelEl(k),t=el&&el.querySelector('.sklfh span');return (t&&t.textContent.trim())||k;};
-function skDockFoldBtn(el,st,head){let b=el.querySelector(':scope > .sklfh > .skdockfold');const side=skDockSide(st.dock);if(!(side&&head)){if(b)b.remove();return;}
+/* which way a folded stack opens: an edge column by its edge; a free stack by which half of the screen it's on */
+const skFoldSide=st=>skDockSide(st.dock)||((st.x||0)+((st.w||260)/2)<innerWidth/2?'L':'R');
+function skDockFoldBtn(el,st,head){let b=el.querySelector(':scope > .sklfh > .skdockfold');const side=st.dock?skDockSide(st.dock):(st.k.length>1?skFoldSide(st):null);if(!(side&&head)){if(b)b.remove();return;}
   if(!b){b=h('button',{class:'sklb skdockfold'});const hd=el.querySelector(':scope > .sklfh');if(!hd)return;hd.insertBefore(b,hd.querySelector('button'));}
-  b.textContent=side==='L'?'«':'»';b.title='Fold the column into icons';b.setAttribute('aria-label','Fold the '+(side==='L'?'left':'right')+' column');
+  b.textContent=side==='L'?'«':'»';b.title=st.dock?'Fold the column into icons':'Fold these panels into icons';b.setAttribute('aria-label',st.dock?'Fold the '+(side==='L'?'left':'right')+' column':'Fold these panels');
   b.onclick=e=>{e.stopPropagation();st.fold=true;st.open=null;saveUI();skStackLayout();};}
-function skDockStrip(st,els){const par=els[0].parentElement;if(!par)return;const side=skDockSide(st.dock);let sb=[...par.querySelectorAll(':scope > .skdockstrip')].find(b=>b.dataset.side===st.dock);
-  if(!sb){sb=h('div',{class:'skdockstrip'});sb.dataset.side=st.dock;par.appendChild(sb);}sb._live=1;sb.innerHTML='';sb.classList.toggle('right',side==='R');
-  sb.style.top=(st.dock[0]==='T'?skDockTopE():Math.max(4,Math.min(innerHeight-80,st.y)))+'px';if(st.dock[0]==='B')requestAnimationFrame(()=>{sb.style.top=Math.max(4,innerHeight-sb.getBoundingClientRect().height)+'px';});
-  const un=h('button',{class:'skdockb skdockun',title:'Unfold the column','aria-label':'Unfold the column',onclick:e=>{e.stopPropagation();st.fold=false;st.open=null;saveUI();skStackLayout();}},side==='L'?'»':'«');sb.appendChild(un);
+function skDockStrip(st,els){const par=els[0].parentElement;if(!par)return;const side=skFoldSide(st),sk=st.dock||('F:'+st.k[0]);let sb=[...par.querySelectorAll(':scope > .skdockstrip')].find(b=>b.dataset.side===sk);
+  if(!sb){sb=h('div',{class:'skdockstrip'});sb.dataset.side=sk;par.appendChild(sb);}sb._live=1;sb.innerHTML='';sb.classList.toggle('right',!!st.dock&&side==='R');sb.classList.toggle('free',!st.dock);
+  if(!st.dock){sb.style.left=Math.max(4,Math.min(innerWidth-50,side==='R'?(st.x||0)+(st.w||260)-44:(st.x||0)))+'px';sb.style.right='auto';}else{sb.style.left='';sb.style.right='';}
+  sb.style.top=((st.dock||'')[0]==='T'?skDockTopE():Math.max(4,Math.min(innerHeight-80,st.y)))+'px';if((st.dock||'')[0]==='B')requestAnimationFrame(()=>{sb.style.top=Math.max(4,innerHeight-sb.getBoundingClientRect().height)+'px';});
+  const un=h('button',{class:'skdockb skdockun',title:st.dock?'Unfold the column':'Unfold these panels','aria-label':st.dock?'Unfold the column':'Unfold these panels',onclick:e=>{e.stopPropagation();st.fold=false;st.open=null;saveUI();skStackLayout();}},side==='L'?'»':'«');sb.appendChild(un);
   for(const el of els){const key=el.dataset.skp,on=st.open===key,b=h('button',{class:'skdockb'+(on?' on':''),title:skDockName(key),'aria-label':skDockName(key),'aria-pressed':String(on),onclick:e=>{e.stopPropagation();st.open=on?null:key;skStackLayout();}},skIcoL(skDockIco(key)));sb.appendChild(b);
     if(on){el.classList.remove('skdockhide');requestAnimationFrame(()=>{const sr=sb.getBoundingClientRect(),br=b.getBoundingClientRect(),W=el.getBoundingClientRect().width;el.style.left=(side==='L'?sr.right+6:sr.left-6-W)+'px';el.style.top=Math.max(4,Math.min(innerHeight-el.getBoundingClientRect().height-4,br.top-6))+'px';el.style.right='auto';el.style.bottom='auto';});el.classList.add('skdockfly');}
     else{el.classList.add('skdockhide');el.classList.remove('skdockfly');}}
@@ -10895,7 +10900,7 @@ addEventListener('pointerdown',e=>{if(S.skPickBrush&&SKW)return;if(!S.skPickBg||
   SKBGSW=Date.now();SKBGSWEL=sw;skBgApply(SKW.doc,c);flash('Background color picked');skBgPickEnd();},true);
 let SKBGSW=0,SKBGSWEL=null;addEventListener('click',e=>{if(Date.now()-SKBGSW<800&&SKBGSWEL&&e.target&&SKBGSWEL.contains(e.target)){e.preventDefault();e.stopPropagation();SKBGSWEL=null;}},true);
 /* tapping elsewhere tucks an open panel back into its strip */
-addEventListener('pointerdown',e=>{const t=e.target;if(!t||!t.closest)return;let ch=false;for(const st of skStacks()){if(!(st.dock&&st.fold&&st.open))continue;const el=skPanelEl(st.open);if((el&&el.contains(t))||t.closest('.skdockstrip'))continue;st.open=null;ch=true;}if(ch)skStackLayout();},true);
+addEventListener('pointerdown',e=>{const t=e.target;if(!t||!t.closest)return;let ch=false;for(const st of skStacks()){if(!(st.fold&&st.open))continue;const el=skPanelEl(st.open);if((el&&el.contains(t))||t.closest('.skdockstrip'))continue;st.open=null;ch=true;}if(ch)skStackLayout();},true);
 function skStackClean(){S.skStacks=skStacks().filter(st=>st.k.length>1||(st.dock&&st.k.length));}
 function skStackDrag(e,el,key){skZRaise(key);el.style.zIndex='112';const st0=skStackOf(key),whole=!!(st0&&skStackHead(st0)===key);
   if(st0&&!whole){st0.k=st0.k.filter(k=>k!==key);if(st0.k.length<2&&!st0.dock){const rest=st0.k[0],re=rest&&skPanelEl(rest);if(re&&re._skpos)re._skpos(st0.x,st0.y);}skStackClean();el.classList.remove('skstacked','skstackhead');skStackLayout();}
@@ -11865,9 +11870,10 @@ function skToolbar(){try{skSelColorSync();}catch(e){}const fl=!!S.skFloat,t=skTo
         h('hr',{class:'sksecend'}),
         h('button',{class:'skrow skclear'+(S.confirm==='skclr'?' skarm':''),disabled:!doc.strokes.length,onclick:skClear},skIcoL('clear'),S.confirm==='skclr'?'Tap again to clear everything':'Clear everything')];}}),
       skPopBtn('export',S.skBusy?'Exporting…':'Export',skIcoL('export'),{cls:'skexpk',disabled:!doc.strokes.length||!!S.skBusy,popCls:'list',items:()=>skExpMenu()}),
-      fl?ib('collapse','Hide the toolbar',()=>{S.skMini=true;S.skPop=null;saveUI();render();}):null,skMaxBtn()),
+      skMaxBtn()),
     h('div',{class:'skgrp skarrg'},h('button',{class:'sktool skib skarrb'+(S.skArrange?' on':''),title:S.skArrange?'Done arranging':'Arrange the toolbar: drag tools into any order','aria-label':'Arrange the toolbar','aria-pressed':String(!!S.skArrange),onclick:()=>{S.skArrange=!S.skArrange;S.skPop=null;render();}},skIcoL('arrange')),
-      S.skArrange&&S[SKORDK]?h('button',{class:'tlink skarrreset',title:'Put the tools back in their original order',onclick:()=>{S[SKORDK]=null;saveUI();render();}},'Reset order'):null))));}
+      S.skArrange&&S[SKORDK]?h('button',{class:'tlink skarrreset',title:'Put the tools back in their original order',onclick:()=>{S[SKORDK]=null;saveUI();render();}},'Reset order'):null,
+      fl?ib('collapse','Shrink the toolbar to the current tool',()=>{S.skMini=true;S.skPop=null;S.skArrange=false;saveUI();render();}):null))));}
 /* Export menu: one row per destination; After Effects, PDF and SVG open to their choices. In the panel, "Send to After Effects" goes straight
    into This comp or a New comp (remembered); the script file is only offered outside the panel, where it's the way into AE */
 function skExpMenu(){const o=S.skExpOpen||null,tw=x=>h('span',{class:'skplt'},h('span',{class:'sksecc'},x?'▾':'▸')),go=(f,m)=>{S.skPop=null;S.skExpOpen=null;render();skExport(f,m);};
