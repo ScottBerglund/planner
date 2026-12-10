@@ -3674,7 +3674,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261210140727',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261210141144',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8796,6 +8796,9 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
       const found=top(()=>true);
       /* nothing vector under the tap: take the pixel you see there instead (guide pictures included) */
       let fc=found?colAt(found,x,y).c:null;
+      /* where blending changes what you see (a blended shape, a layer with a blend or lowered opacity, highlighter), take the color shown on screen */
+      if(found){const L=d0=>doc.layers.find(l=>l.id===skLid(doc,d0))||{},blends=st=>(st.bm&&st.bm!=='normal')||st.t==='hl'||(L(st).bm&&L(st).bm!=='normal')||(L(st).op!=null&&L(st).op<.999);
+        if(order.some(st=>hs.has(doc.strokes.indexOf(st))&&blends(st)))fc=null;}
       if(!fc){try{const cv=document.querySelector('#app .skstage canvas.skcv'),r=cv.getBoundingClientRect(),k=cv.width/r.width,d=cv.getContext('2d').getImageData(Math.floor((e.clientX-r.left)*k),Math.floor((e.clientY-r.top)*k),1,1).data;if(d[3]>8)fc=('#'+skHex2(d[0])+skHex2(d[1])+skHex2(d[2])).toUpperCase();}catch(_){}}
       if(!fc){flash('No color there. Tap on a line, a fill or a picture.');return;}
       if(S.skPickBg){skBgApply(doc,fc);flash('Background: '+fc);skBgPickEnd();return;}
