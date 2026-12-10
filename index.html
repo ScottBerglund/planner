@@ -3656,7 +3656,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261210114940',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261210122900',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8301,7 +8301,7 @@ function skFillPath(ctx,st,s){ctx.beginPath();for(const r of skFillR(st)){if(r.l
 const skVar=st=>{for(let i=5;i<st.p.length;i+=3)if(Math.abs(st.p[i]-st.p[2])>.05)return true;return false;};
 /* finished strokes are drawn from the same smoothed line the exports use, so the screen matches the files */
 const SKSM=new WeakMap(),SKLIVE=new WeakSet();
-function skShown(st){if(st.p.length<9)return st.p;if(SKLIVE.has(st)){if(!SK_SIZES[st.t]||st.vp||st.smp)return st.p;const sm=skSmooth(st,true),pts=sm.length>1&&!(st.sm>0)?skSample(sm):sm,o=[];for(const q of pts)o.push(q[0],q[1],q[2]);return o;}let v=SKSM.get(st);if(!v){const sm=skSmooth(st),pts=sm.length>1?skSample(sm):sm;v=[];for(const q of pts)v.push(q[0],q[1],q[2]);SKSM.set(st,v);}return v;}
+function skShown(st){if(st.p.length<9)return st.p;if(SKLIVE.has(st)){if(!SK_SIZES[st.t]||st.vp||st.smp)return st.p;const sm=skSmooth(st,true),pts=sm,o=[];for(const q of pts)o.push(q[0],q[1],q[2]);return o;}let v=SKSM.get(st);if(!v){const sm=skSmooth(st),pts=sm.length>1?skSample(sm):sm;v=[];for(const q of pts)v.push(q[0],q[1],q[2]);SKSM.set(st,v);}return v;}
 /* a pressure pen line is drawn as one solid outline (the same shape the outlined export uses), so its edge tapers cleanly */
 const SKOL=new WeakMap(),SKMOVING=new WeakSet();
 function skOutlineCached(st){let c=SKOL.get(st.p);if(!c||c.sm!==st.sm){c={sm:st.sm,o:skOutline(st)};SKOL.set(st.p,c);}return c.o;}/* keyed by the point list, so copies share it */
@@ -8547,7 +8547,7 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
   SKW.repaint=()=>paintTo(base,doc.strokes);
   const fit=()=>{if(!stage.isConnected)return;const wr=stage.parentElement,r=wr?wr.getBoundingClientRect():{width:600,height:400};const availW=Math.max(200,r.width),availH=Math.max(200,r.height);
     const cw=Math.round(availW),ch=Math.round(availH);SKW.vw=cw;SKW.vh=ch;
-    const dpr=Math.min(window.AEP?1.5:3,devicePixelRatio||1,4096/Math.max(1,cw,ch));stage.style.width=cw+'px';stage.style.height=ch+'px';
+    const dpr=Math.min(window.AEP?2:3,devicePixelRatio||1,4096/Math.max(1,cw,ch));stage.style.width=cw+'px';stage.style.height=ch+'px';
     for(const c of [base,live]){c._dpr=dpr;c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr);c.style.width=cw+'px';c.style.height=ch+'px';}
     if(SKW.fitNext||(!inf&&!SKW.moved)){SKW.fitNext=false;skFitView(cw,ch);}repaint();};
   requestAnimationFrame(fit);
@@ -8804,7 +8804,7 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
       if(res.err){flash(res.err==='line'?'Tap inside a shape, not on a line.':res.err==='open'?'That area isn’t closed. Close the shape (or zoom out so all of it is on screen) and try again.':'Tap inside the drawing.');return;}
       const f={t:'fill',c:skColor(),p:[],r:res.rings,l:doc.cur,seed:[Math.round(x*10)/10,Math.round(y*10)/10]};doc.strokes.push(f);SKW.lastStroke=f;paintTo(base,doc.strokes);SKW.undo.push({type:'add',st:f});SKW.redo.length=0;skSave();skBarSync();return;}
     if(skTool()==='eraser'||e.button===5||(e.buttons&32)){cur={erase:true,removed:[],id:e.pointerId,part:skErasePart(),before:skErasePart()?skSnap():null};eraseAt(e);return;}
-    cur={st:{t:skTool()==='hand'?'pen':skTool()==='blob'?'pen':skTool(),c:skColor(),p:pt(e),l:doc.cur,sm:skSmoothLv(),...(S.skArt&&['pen','marker'].includes(skTool())?{ab:Object.assign({},S.skArt,{seed:Math.floor(Math.random()*1e5),bw:Math.round(skBaseW(skTool())*100)/100})}:{}),...(skPOOn()==='both'?{pb:skPBNow()}:skPOOn()?{po:skBaseW()}:{})},blob:skTool()==='blob',lag:skLagR(),touch:e.pointerType==='touch',id:e.pointerId,sx:e.clientX,sy:e.clientY};drawLive();
+    cur={st:{t:skTool()==='hand'?'pen':skTool()==='blob'?'pen':skTool(),c:skColor(),p:pt(e),l:doc.cur,sm:skSmoothLv(),q:Math.round(100/((SKW.view&&SKW.view.z)||1))/100,...(S.skArt&&['pen','marker'].includes(skTool())?{ab:Object.assign({},S.skArt,{seed:Math.floor(Math.random()*1e5),bw:Math.round(skBaseW(skTool())*100)/100})}:{}),...(skPOOn()==='both'?{pb:skPBNow()}:skPOOn()?{po:skBaseW()}:{})},blob:skTool()==='blob',lag:skLagR(),touch:e.pointerType==='touch',id:e.pointerId,sx:e.clientX,sy:e.clientY};drawLive();
     if(e.pointerType!=='mouse'){const c0=cur;c0.lpd=0;c0.lpx=e.clientX;c0.lpy=e.clientY;c0.lpPen=e.pointerType==='pen';c0.lp=setTimeout(()=>{if(cur!==c0)return;cur=null;S.inking=false;drawLive();ctxAt(c0.sx,c0.sy);},c0.lpPen?1000:550);}});
   /* long-press with a selection tool (pen or finger): the same menu as right-click */
   {let LP=null;live.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!skSelTool()||e.button>0)return;clearTimeout(LP&&LP.t);const sx=e.clientX,sy=e.clientY,c0=cur;
@@ -8842,7 +8842,7 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
     /* the pen's side button can be pressed or let go in the middle of a stroke: switch between drawing and erasing as it changes */
     if(e.pointerType==='pen'&&!e.altKey){const bb=!!(e.buttons&2)||!!(e.buttons&32);
       if(bb&&cur.st){end(e);const L=skCurLayer(doc);if(L.hidden||L.locked)return;cur={erase:true,removed:[],id:e.pointerId,part:skErasePart(),before:skErasePart()?skSnap():null,barrel:true};S.inking=true;lastBarrel=Date.now();eraseAt(e);return;}
-      if(!bb&&cur.erase&&cur.barrel&&(e.buttons&1)&&SK_SIZES[skTool()]&&skTool()!=='eraser'){end(e);cur={st:{t:skTool()==='blob'?'pen':skTool(),c:skColor(),p:pt(e),l:doc.cur,sm:skSmoothLv(),...(skPOOn()==='both'?{pb:skPBNow()}:skPOOn()?{po:skBaseW()}:{})},blob:skTool()==='blob',lag:skLagR(),touch:false,id:e.pointerId,sx:e.clientX,sy:e.clientY};S.inking=true;drawLive();return;}}
+      if(!bb&&cur.erase&&cur.barrel&&(e.buttons&1)&&SK_SIZES[skTool()]&&skTool()!=='eraser'){end(e);cur={st:{t:skTool()==='blob'?'pen':skTool(),c:skColor(),p:pt(e),l:doc.cur,sm:skSmoothLv(),q:Math.round(100/((SKW.view&&SKW.view.z)||1))/100,...(skPOOn()==='both'?{pb:skPBNow()}:skPOOn()?{po:skBaseW()}:{})},blob:skTool()==='blob',lag:skLagR(),touch:false,id:e.pointerId,sx:e.clientX,sy:e.clientY};S.inking=true;drawLive();return;}}
     if(cur.vp){vecMove(cur,e);return;}
     if(cur.erase){eraseAt(e);return;}
     if(cur.sel){const [x,y]=pt(e),P=cur.pts;if(cur.sel==='rect'){const lr=live.getBoundingClientRect(),a=cur.ss,b=[e.clientX-lr.left,e.clientY-lr.top];cur.pts=[].concat(fromS(a[0],a[1]),fromS(b[0],a[1]),fromS(b[0],b[1]),fromS(a[0],b[1]));}else{const n=P.length;if(Math.hypot(x-P[n-2],y-P[n-1])>2/V.z)P.push(x,y);}drawLive();return;}
@@ -12406,8 +12406,17 @@ const skAvgW=st=>{let s=0,n=0;for(let i=2;i<st.p.length;i+=3){s+=st.p[i];n++;}re
 /* outline of one stroke as a closed shape, keeping its width changes (like Illustrator's Blob Brush) */
 /* one smoothed center line per stroke, shared by the screen, the stroke export and the outline export.
    Pen and mouse input arrive in tiny pixel steps; a light moving average irons those out, then near-straight points are dropped. */
-function skSmooth(st,keepAll){const raw=skPts(st);if(st.smp||raw.length<3)return raw;
-  const L=Math.max(0,Math.min(10,st.sm==null?4:st.sm));if(L<=0&&!st.ab)return raw.map(q=>q.slice());const avgW=raw.reduce((a,q)=>a+q[2],0)/raw.length;
+/* pen positions rounded to whole screen pixels make a staircase: runs of points on the same row (or column).
+   The true line runs through the middle of each step, so each run becomes one point at its middle (the ends of the line stay) */
+function skDestair(raw){if(raw.length<4)return raw;const run=(pts,k)=>{const o=[pts[0]];let i=1;const n=pts.length;
+    while(i<n-1){let j=i;while(j+1<n-1&&pts[j+1][k]===pts[i][k])j++;if(j>i){let sx=0,sy=0,sw=0;for(let m=i;m<=j;m++){sx+=pts[m][0];sy+=pts[m][1];sw+=pts[m][2];}const c=j-i+1;o.push([sx/c,sy/c,sw/c]);}else o.push(pts[i]);i=j+1;}
+    o.push(pts[n-1]);return o;};
+  const dd=[raw[0]];for(let i=1;i<raw.length;i++){const a=raw[i],b=dd[dd.length-1];if(a[0]===b[0]&&a[1]===b[1])b[2]=Math.max(b[2],a[2]);else dd.push(a);}
+  return run(run(dd,1),0);}
+function skSmooth(st,keepAll){const raw0=skPts(st);if(st.smp||raw0.length<3)return raw0;const raw=st.ab?raw0:skDestair(raw0);if(raw.length<3)return raw;
+  /* q: how big one screen pixel was (in drawing units) when the line was drawn. Pen positions arrive rounded to screen pixels,
+     so even with smoothing off, a cleanup about that size takes out the pixel staircase and pressure flicker without changing the shape */
+  const L=Math.max(0,Math.min(10,st.sm==null?4:st.sm)),q=Math.max(.25,Math.min(8,st.q||1));const avgW=raw.reduce((a,q)=>a+q[2],0)/raw.length;
   /* 1. space the points evenly along the line, so smoothing works by distance, not by how often the pen reported */
   const d=.75,p=[raw[0].slice()];let carry=0;
   for(let i=1;i<raw.length;i++){const a=raw[i-1],b=raw[i],sl=Math.hypot(b[0]-a[0],b[1]-a[1]);let t=d-carry;
@@ -12415,8 +12424,7 @@ function skSmooth(st,keepAll){const raw=skPts(st);if(st.smp||raw.length<3)return
   const last=raw[raw.length-1];if(Math.hypot(last[0]-p[p.length-1][0],last[1]-p[p.length-1][1])>.05)p.push(last.slice());
   if(p.length<3)return p;const n=p.length;
   /* 2. pen pressure jitters from reading to reading: even the width out over a few pixels so it tapers smoothly */
-  {const r=Math.max(2,Math.round(3/d)),C=new Float64Array(n+1);for(let pass=0;pass<2;pass++){for(let i=0;i<n;i++)C[i+1]=C[i]+p[i][2];for(let i=1;i<n-1;i++){const lo=Math.max(0,i-r),hi=Math.min(n-1,i+r);p[i][2]=(C[hi+1]-C[lo])/(hi-lo+1);}}}
-  if(L<=0)return keepAll?p:skRDPW(p,.3);
+  {const r=Math.max(2,Math.round(Math.max(3,2*q)/d)),C=new Float64Array(n+1);for(let pass=0;pass<2;pass++){for(let i=0;i<n;i++)C[i+1]=C[i]+p[i][2];for(let i=1;i<n-1;i++){const lo=Math.max(0,i-r),hi=Math.min(n-1,i+r);p[i][2]=(C[hi+1]-C[lo])/(hi-lo+1);}}}
   /* 3. find real corners (sharp turns over a short distance) and keep them sharp */
   const span=Math.max(2,Math.round(2.5/d)),pin=new Uint8Array(n);pin[0]=pin[n-1]=1;
   const cs=new Float32Array(n).fill(1);
@@ -12428,7 +12436,7 @@ function skSmooth(st,keepAll){const raw=skPts(st);if(st.smp||raw.length<3)return
   /* one pin per corner: the sharpest point of each run of sharp turns */
   for(let i=1;i<n-1;){if(cs[i]<.35){let j=i,m=i;while(j<n-1&&cs[j]<.35){if(cs[j]<cs[m])m=j;j++;}pin[m]=1;i=j;}else i++;}
   /* 4. average each point with its neighbours within a set distance (wider at higher levels), never across a corner */
-  const R=[0,1.2,2,3,4.2,5.6,7.5,10,13,17,22][L],r=Math.max(1,Math.round(R/d));
+  const R=L<=0?1.25*q:[0,1.2,2,3,4.2,5.6,7.5,10,13,17,22][L],r=Math.max(1,Math.round(R/d));
   const nxt=new Int32Array(n);nxt[n-1]=n-1;for(let i=n-2;i>=0;i--)nxt[i]=pin[i]?i:nxt[i+1];
   const CX=new Float64Array(n+1),CY=new Float64Array(n+1),QX=new Float64Array(n),QY=new Float64Array(n);
   for(let pass=0;pass<2;pass++){for(let i=0;i<n;i++){CX[i+1]=CX[i]+p[i][0];CY[i+1]=CY[i]+p[i][1];QX[i]=p[i][0];QY[i]=p[i][1];}let seg0=0;
