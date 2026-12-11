@@ -3676,7 +3676,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261211131043',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261211132151',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8842,10 +8842,10 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
       const res=skFillCompute(skVisStrokes(doc),region,k,x,y,false,6*k/V.z);/* gaps up to ~6 screen pixels count as closed */
       if(res.err){flash(res.err==='line'?'Tap inside a shape, not on a line.':res.err==='open'?'That area isn’t closed. Close the shape (or zoom out so all of it is on screen) and try again.':'Tap inside the drawing.');return;}
       const f={t:'fill',c:skColor(),p:[],r:res.rings,l:doc.cur,seed:[Math.round(x*10)/10,Math.round(y*10)/10],...(S.skBm&&S.skBm!=='normal'?{bm:S.skBm}:{})};
-      if(!e.altKey&&S.skFillMerge!==false){const before=skSnap();doc.strokes.push(f);const m=skFillMerge(doc,f);if(m){SKW.lastStroke=m;paintTo(base,doc.strokes);SKW.undo.push({type:'snap',before,after:skSnap()});SKW.redo.length=0;skSave();skBarSync();return;}doc.strokes.pop();}
-      doc.strokes.push(f);SKW.lastStroke=f;paintTo(base,doc.strokes);SKW.undo.push({type:'add',st:f});SKW.redo.length=0;skSave();skBarSync();return;}
+      if(!e.altKey&&S.skFillMerge!==false){const before=skSnap();doc.strokes.push(f);const m=skFillMerge(doc,f);if(m){if(!m.ov)skFillPlace(doc,m);SKW.lastStroke=m;paintTo(base,doc.strokes);SKW.undo.push({type:'snap',before,after:skSnap()});SKW.redo.length=0;skSave();skBarSync();return;}doc.strokes.pop();}
+      const bf=skSnap();skFillPlace(doc,f);SKW.lastStroke=f;paintTo(base,doc.strokes);SKW.undo.push({type:'snap',before:bf,after:skSnap()});SKW.redo.length=0;skSave();skBarSync();return;}
     if(skTool()==='eraser'||e.button===5||(e.buttons&32)){cur={erase:true,removed:[],id:e.pointerId,part:skErasePart(),before:skErasePart()?skSnap():null};eraseAt(e);return;}
-    cur={st:{t:skTool()==='hand'?'pen':skTool()==='blob'?'pen':skTool(),c:skColor(),p:pt(e),l:doc.cur,sm:skSmoothLv(),...(S.skBm&&S.skBm!=='normal'?{bm:S.skBm}:{}),q:Math.round(100/((SKW.view&&SKW.view.z)||1))/100,...(S.skArt&&['pen','marker'].includes(skTool())?{ab:Object.assign({},S.skArt,{seed:Math.floor(Math.random()*1e5),bw:Math.round(skBaseW(skTool())*100)/100})}:{}),...(skPOOn()==='both'?{pb:skPBNow()}:skPOOn()?{po:skBaseW()}:{})},blob:skTool()==='blob',lag:skLagR(),touch:e.pointerType==='touch',id:e.pointerId,sx:e.clientX,sy:e.clientY};drawLive();
+    cur={st:{t:skTool()==='hand'?'pen':skTool()==='blob'?'pen':skTool(),c:skColor(),p:pt(e),l:doc.cur,sm:skSmoothLv(),...(S.skBm&&S.skBm!=='normal'?{bm:S.skBm}:{}),q:Math.round(100/((SKW.view&&SKW.view.z)||1))/100,...(S.skArt&&['pen','marker','blob'].includes(skTool())?{ab:Object.assign({},S.skArt,skTool()==='blob'?{dry:0}:null,{seed:Math.floor(Math.random()*1e5),bw:Math.round(skBaseW(skTool())*100)/100})}:{}),...(skPOOn()==='both'?{pb:skPBNow()}:skPOOn()?{po:skBaseW()}:{})},blob:skTool()==='blob',lag:skLagR(),touch:e.pointerType==='touch',id:e.pointerId,sx:e.clientX,sy:e.clientY};drawLive();
     if(e.pointerType!=='mouse'){const c0=cur;c0.lpd=0;c0.lpx=e.clientX;c0.lpy=e.clientY;c0.lpPen=e.pointerType==='pen';c0.lp=setTimeout(()=>{if(cur!==c0)return;cur=null;S.inking=false;drawLive();ctxAt(c0.sx,c0.sy);},c0.lpPen?1000:550);}});
   /* long-press with a selection tool (pen or finger): the same menu as right-click */
   {let LP=null;live.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!skSelTool()||e.button>0)return;clearTimeout(LP&&LP.t);const sx=e.clientX,sy=e.clientY,c0=cur;
@@ -9266,6 +9266,20 @@ function skFillToShapes(f){const d=SKW.doc,lib=skPolyLib(),R=(f.r||[]).map(r=>{c
   const before=skSnap(),i=d.strokes.indexOf(f);if(i<0)return null;d.strokes.splice(i,1,...outs);SKW.undo.push({type:'snap',before,after:skSnap()});SKW.redo.length=0;skSave();
   flash('This fill now has points you can edit');return outs[0];}
 /* a new fill joins every fill-only shape of the same color and blend on its layer that it overlaps (not ones it only touches). Returns the merged fill, or null if nothing matched */
+/* a new bucket fill goes as high as it can while staying under every shape it touches (the lines around it, anything drawn inside),
+   instead of to the very bottom of the layer */
+function skFillPlace(d,f){const i0=d.strokes.indexOf(f);if(i0>=0)d.strokes.splice(i0,1);f.ov=true;const R=(f.r||[]).filter(r=>r.length>=6);if(!R.length){d.strokes.push(f);return;}
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const r of R)for(let i=0;i+1<r.length;i+=2){x0=Math.min(x0,r[i]);x1=Math.max(x1,r[i]);y0=Math.min(y0,r[i+1]);y1=Math.max(y1,r[i+1]);}
+  const k=Math.min(1,1024/Math.max(1,x1-x0,y1-y0)),PAD=4,W=Math.ceil((x1-x0)*k)+PAD*2,H=Math.ceil((y1-y0)*k)+PAD*2;let A=null;
+  try{const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');c.setTransform(k,0,0,k,PAD-x0*k,PAD-y0*k);c.beginPath();for(const r of R){c.moveTo(r[0],r[1]);for(let i=2;i+1<r.length;i+=2)c.lineTo(r[i],r[i+1]);c.closePath();}c.fillStyle='#000';c.fill('evenodd');c.lineWidth=3/k;c.strokeStyle='#000';c.stroke();A=c.getImageData(0,0,W,H).data;}catch(e){}
+  if(!A){d.strokes.push(f);return;}
+  const on=(x,y)=>{const X=Math.round((x-x0)*k)+PAD,Y=Math.round((y-y0)*k)+PAD;return X>=0&&Y>=0&&X<W&&Y<H&&A[(Y*W+X)*4+3]>40;};
+  const touch=(x,y,r)=>on(x,y)||on(x+r,y)||on(x-r,y)||on(x,y+r)||on(x,y-r);
+  const lid=skLid(d,f);let at=-1;
+  for(let i=0;i<d.strokes.length&&at<0;i++){const g=d.strokes[i];if(skLid(d,g)!==lid)continue;const isF=skIsFill(g);if(isF&&g.seed&&!g.ov)continue;/* older bucket fills sit at the bottom anyway */
+    if(isF){for(const r of (g.r||[])){for(let j=0;j+1<r.length;j+=2)if(touch(r[j],r[j+1],1)){at=i;break;}if(at>=0)break;}continue;}
+    const p=g.p||[];for(let j=0;j+2<p.length;j+=3){const rr=Math.max(1,(g.ns?0:(p[j+2]||g.w||2)/2)+1);if(touch(p[j],p[j+1],rr)){at=i;break;}}}
+  if(at<0)d.strokes.push(f);else d.strokes.splice(at,0,f);}
 function skFillMerge(d,f){const lib=skPolyLib();if(!lib)return null;const c=String(f.c||'').toUpperCase(),lid=f.l;
   const ringsOf=g=>(g.r||[]).map(r=>{const q=[];for(let i=0;i+1<r.length;i+=2)q.push([r[i],r[i+1]]);if(q.length&&(q[0][0]!==q[q.length-1][0]||q[0][1]!==q[q.length-1][1]))q.push(q[0].slice());return q;}).filter(q=>q.length>=4);
   const polyOf=g=>{const R=ringsOf(g);if(!R.length)return null;try{return R.length===1?[[R[0]]]:lib.xor(...R.map(r=>[[r]]));}catch(e){return null;}};
@@ -9288,7 +9302,7 @@ function skBlobCommit(st){skBlobSmoothW(st);const d=SKW.doc,lib=skPolyLib();if(!
   const ringsOf=f=>(f.r||[]).map(r=>{const q=[];for(let i=0;i+1<r.length;i+=2)q.push([r[i],r[i+1]]);if(q.length&&(q[0][0]!==q[q.length-1][0]||q[0][1]!==q[q.length-1][1]))q.push(q[0].slice());return q;}).filter(q=>q.length>=4);
   const polyOfFill=f=>{const R=ringsOf(f);if(!R.length)return null;try{return R.length===1?[[R[0]]]:lib.xor(...R.map(r=>[[r]]));}catch(e){return null;}};
   const bb=P=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const poly of P)for(const r of poly)for(const [x,y] of r){if(x<x0)x0=x;if(y<y0)y0=y;if(x>x1)x1=x;if(y>y1)y1=y;}return [x0,y0,x1,y1];};
-  let made=0;for(const s0 of all){let shape;try{const {groups}=skOutlineGroups(Object.assign({},d,{layers:[Object.assign({},L,{hidden:false,edge:null})],strokes:[Object.assign({},s0,{t:'pen',ab:null})]}));shape=groups.length?groups[0].shapes:null;}catch(e){shape=null;}
+  let made=0;for(const s0 of all){let shape;try{const {groups}=skOutlineGroups(Object.assign({},d,{layers:[Object.assign({},L,{hidden:false,edge:null})],strokes:[Object.assign({},s0,{t:'pen',ab:s0.ab?Object.assign({},s0.ab,{dry:0}):null})]}));shape=groups.length?groups[0].shapes:null;}catch(e){shape=null;}
     if(!shape||!shape.length)continue;let P=shape.map(poly=>poly.map(r=>{const q=r.map(v=>[v[0],v[1]]);if(q.length&&(q[0][0]!==q[q.length-1][0]||q[0][1]!==q[q.length-1][1]))q.push(q[0].slice());return q;}));
     const B=bb(P),hit=[],P0=P;
     for(const f of d.strokes){const isF=skIsFill(f),isS=!isF&&f.vp&&f.pf&&f.ns;if(!(isF||isS)||skLid(d,f)!==lid||String((isF?f.c:f.pf)||'').toUpperCase()!==c||f.lk||f.hid||(f.bm||'normal')!==(st.bm||'normal'))continue;const FP=isF?polyOfFill(f):skShapePoly(f);if(!FP)continue;const b2=bb(FP);if(b2[0]>B[2]||b2[2]<B[0]||b2[1]>B[3]||b2[3]<B[1])continue;
@@ -9360,8 +9374,8 @@ const skBrSaved=()=>{if(!Array.isArray(S.skBrushes))S.skBrushes=SK_BR_START.map(
 function skBrNow(){const t=SK_BRT.includes(skTool())?skTool():SK_BRT.includes(S.skBrLastT)?S.skBrLastT:'pen';
   return {t,w:Math.round(skBaseW(t)*100)/100,sm:S.skSmooth==null?4:S.skSmooth,lag:skLagOf(t),pr:S.skPress!==false,po:S.skPressOp||false,pa:S.skPressAmt==null?null:S.skPressAmt,ti:S.skTilt!==false,ta:S.skTiltAmt==null?null:S.skTiltAmt,ab:S.skArt?Object.assign({},S.skArt):null};}
 const skBrKey=b=>JSON.stringify([b.t,Math.round(b.w*100)/100,b.sm,b.lag,b.pr!==false,b.pa==null?null:b.pa,b.ti!==false,b.ta==null?null:b.ta,b.po||false,b.ab||null]);
-function skBrApply(b){S.skSmooth=b.sm;S.skArt=b.ab?Object.assign({},b.ab):null;skPressSet(b.t==='hl'?'hl':b.t,b.pr!==false);S.skPressOp=b.po||false;if(b.pa!==undefined)S.skPressAmt=b.pa;if(b.ti!==undefined)S.skTilt=b.ti!==false;if(b.ta!==undefined)S.skTiltAmt=b.ta;
-  S.skLag=Object.assign({},S.skLag||{},{[skShT(b.t)]:b.lag||0});if(b.rc&&b.c){S.skColor=b.c;S._skColCur=b.c;}S.skBrLastT=b.t;if(S.skPop==='grp:brush')S.skPop=null;skSetTool(b.t);skSetW(b.w,b.t);saveUI();render();flash(b.n?'Brush: '+b.n:'Brush picked');}
+function skBrApply(b){/* on the blob brush, a preset keeps you there and brings its size, pressure, tilt, smoothing, streamline and edge shape */const tt=skTool()==='blob'&&b.t!=='hl'?'blob':b.t;S.skSmooth=b.sm;S.skArt=b.ab?Object.assign({},b.ab):null;skPressSet(b.t==='hl'?'hl':b.t,b.pr!==false);S.skPressOp=b.po||false;if(b.pa!==undefined)S.skPressAmt=b.pa;if(b.ti!==undefined)S.skTilt=b.ti!==false;if(b.ta!==undefined)S.skTiltAmt=b.ta;
+  S.skLag=Object.assign({},S.skLag||{},{[skShT(b.t)]:b.lag||0});if(b.rc&&b.c){S.skColor=b.c;S._skColCur=b.c;}S.skBrLastT=b.t;if(S.skPop==='grp:brush')S.skPop=null;skSetTool(tt);skSetW(b.w,tt);saveUI();render();flash((b.n?'Brush: '+b.n:'Brush picked')+(tt==='blob'&&b.t!=='blob'?(b.ab&&b.ab.dry>0?' (blob brush, shape only)':' (blob brush)'):''));}
 function skBrSave(list){S.skBrushes=list;saveUI();}
 /* recent: the last few setups you actually drew with */
 function skBrNote(){if(!SK_BRT.includes(skTool()))return;const b=skBrNow(),k=skBrKey(b);S.skBrLastT=b.t;const R=(S.skBrRecent||[]).filter(x=>skBrKey(x)!==k);S.skBrRecent=[b].concat(R).slice(0,5);}
@@ -9378,7 +9392,7 @@ function skBrItem(b,saved){const cur=skBrKey(b)===skBrKey(skBrNow())&&SK_BRT.inc
   const smv=b.sm==null?4:b.sm;
   return h('div',{class:'skbrrow'+(cur?' on':'')},
     h('button',{class:'skbri','aria-pressed':String(cur),title:(b.n||'Brush')+' · smoothing '+smv+(saved&&i<9?' · key '+(i+1):''),onclick:()=>skBrApply(b)},skBrPreview(b,128,30),saved&&i<9?h('span',{class:'skbrkey'},String(i+1)):null),
-    h('span',{class:'skbrnm'},name,h('span',{class:'skbrsm',title:'Smoothing '+smv+' (picking this brush sets smoothing to '+smv+')'},'Smoothing '+smv)),
+    h('span',{class:'skbrnm'},name,h('span',{class:'skbrsm',title:'Smoothing '+smv+' (picking this brush sets smoothing to '+smv+')'},'Smoothing '+smv),skTool()==='blob'&&b.ab&&b.ab.dry>0?h('span',{class:'skbrsm',title:'On the blob brush this uses the brush\u2019s shape; its dry-brush texture can\u2019t become one solid shape'},'Shape only'):null),
     saved?h('button',{class:'sklb skbrmore'+(menu?' on':''),'aria-label':'More for '+(b.n||'this brush'),onclick:e=>{e.stopPropagation();S.skBrMenu=menu?null:b.id;S.confirm=null;render();}},skIcoL('more'))
       :h('button',{class:'sklb',title:'Save this as a brush','aria-label':'Save as a brush',onclick:()=>{skBrSave(L.concat([Object.assign({},b,{id:'b'+skNewId(),n:'Brush '+(L.length+1)})]));render();flash('Saved as a brush');}},skIcoL('plus')),
     menu?h('div',{class:'skbrmenu'},
