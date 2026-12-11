@@ -2142,6 +2142,8 @@ body.zoomkey.zoomalt #app .skstage .sklive{cursor:zoom-out!important}
 
 .skssrow{flex-wrap:nowrap}.skssrow .sklt{width:32px;height:32px}
 
+.skisodone{border:0;background:var(--ink,#1a1a1a);color:var(--sheet,#fff);font:inherit;font-weight:600;font-size:.8rem;padding:.45rem .8rem;border-radius:999px;cursor:pointer;min-height:34px}
+
 .intfs{position:fixed;inset:0;z-index:80;background:var(--paper);padding:max(16px,3vh) max(16px,4vw);overflow:auto;display:flex;flex-direction:column}
 .intfshead{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--s3);margin-bottom:var(--s3)}
 .intfst{font-weight:900;font-size:clamp(1.6rem,4vw,2.6rem);letter-spacing:.12em;text-transform:uppercase;color:var(--ink)}
@@ -3676,7 +3678,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261211141953',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261211143251',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8760,9 +8762,14 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
     if(!hit){const lk=doc.strokes.some(st=>st.lk),hd=doc.strokes.some(st=>st.hid),cl=!!(SKCLIP&&SKCLIP.length);if(!lk&&!hd&&!cl){flash('Long-press a line to arrange it');return;}S.skCtx={x:Math.round(cx+6),y:Math.round(cy+6),list:[],empty:true};render();return;}const sel=skSel();S.skCtx={x:Math.round(cx+6),y:Math.round(cy+6),list:sel.includes(hit)?sel:[hit]};render();};
   let lastPT='mouse',lastBarrel=0;
   live.addEventListener('contextmenu',e=>{e.preventDefault();if(lastPT==='mouse'&&Date.now()-lastBarrel>800)ctxAt(e.clientX,e.clientY);});
-  live.addEventListener('dblclick',e=>{if(!skSelTool()||!SKW)return;const r=live.getBoundingClientRect(),[x,y]=fromS(e.clientX-r.left,e.clientY-r.top);
+  /* double-tap with a pen or finger does what a double-click does (the browser's own dblclick isn't reliable on the drawing surface) */
+  {let D=null;live.addEventListener('pointerdown',e=>{D=e.pointerType==='mouse'?null:{t:Date.now(),x:e.clientX,y:e.clientY};},true);
+   live.addEventListener('pointerup',e=>{if(e.pointerType==='mouse'||!D||!skSelTool()){SKTAP=null;return;}const now=Date.now(),tap=now-D.t<300&&Math.hypot(e.clientX-D.x,e.clientY-D.y)<10;D=null;if(!tap){SKTAP=null;return;}
+     const T=SKTAP;if(T&&now-T.t<400&&Math.hypot(e.clientX-T.x,e.clientY-T.y)<18){SKTAP=null;isoDbl(e.clientX,e.clientY);}else SKTAP={t:now,x:e.clientX,y:e.clientY};},true);}
+  live.addEventListener('dblclick',e=>isoDbl(e.clientX,e.clientY));
+  function isoDbl(cx,cy){if(!skSelTool()||!SKW)return;const r=live.getBoundingClientRect(),[x,y]=fromS(cx-r.left,cy-r.top);
     const hs=new Set(hits(x,y,st=>skSelable(doc,st))),order=skVisStrokes(doc);let hit=null;for(let i=order.length-1;i>=0;i--)if(hs.has(doc.strokes.indexOf(order[i]))){hit=order[i];break;}
-    if(hit){const one=!(hit.g&&hit.g.length)||(SKW.iso&&SKW.iso.g&&hit.g.indexOf(SKW.iso.g)===0);if(!one||!SKW.iso||SKW.iso.id!==hit.id)skIsoEnter(hit);}else if(SKW.iso)skIsoExit(false);});
+    if(hit){const one=!(hit.g&&hit.g.length)||(SKW.iso&&SKW.iso.g&&hit.g.indexOf(SKW.iso.g)===0);if(!one||!SKW.iso||SKW.iso.id!==hit.id)skIsoEnter(hit);}else if(SKW.iso)skIsoExit(false);}
   live.addEventListener('dblclick',e=>{const d=SKW&&SKW.doc;if(!d||!d.sb)return;const r=live.getBoundingClientRect(),[x,y]=fromS(e.clientX-r.left,e.clientY-r.top),q=skSBAt(d,x,y);if(q){S.skSBNote=q.i;render();}});
   live.addEventListener('dragover',e=>{if([...(e.dataTransfer&&e.dataTransfer.items||[])].some(i=>i.kind==='file')){e.preventDefault();}});
   live.addEventListener('drop',e=>{const fl=[...(e.dataTransfer&&e.dataTransfer.files||[])].find(f=>/^image\//.test(f.type));if(!fl)return;e.preventDefault();const rd=new FileReader();
@@ -9008,6 +9015,8 @@ function skElSet(list,k,v){if(!list.length)return;if(v)SKW.sel=(SKW.sel||[]).fil
 function skElSel(k,v){const sel=skSel();if(!sel.length){flash('Select something first.');return;}skElSet(sel,k,v);flash((k==='lk'?'Locked ':'Hidden ')+sel.length+(sel.length===1?' item':' items')+' · Ctrl+Alt+'+(k==='lk'?'2 unlocks':'3 shows')+' all');render();}
 function skElAll(k,v){const d=SKW.doc,list=d.strokes.filter(st=>st[k]);if(!list.length){flash(k==='lk'?'Nothing is locked.':'Nothing is hidden.');return;}skElSet(list,k,false);flash((k==='lk'?'Unlocked ':'Showing ')+list.length+(list.length===1?' item':' items'));render();}
 function skInIso(st){const I=SKW&&SKW.iso;if(!I)return true;/* anything made while isolated belongs to what's isolated */if(I.old&&!I.old.has(st)&&!(st.id&&I.oldIds.has(st.id)))return true;if(I.g)return !!(st.g&&st.g.includes(I.g));return I.id===st.id;}
+/* the last pen/finger tap, for double-tap (kept outside the canvas setup, which can be rebuilt between taps) */
+let SKTAP=null;
 function skIsoEnter(st){if(!SKW||!st)return;const I=SKW.iso;/* inside a group: the next group in, or the item itself */
   let g=null;if(st.g&&st.g.length){if(I&&I.g){const k=st.g.indexOf(I.g);g=k>0?st.g[k-1]:null;}else g=st.g[st.g.length-1];}
   SKW.iso=g?{g,parent:I||null}:{id:st.id,parent:I||null};SKW.iso.old=new Set(SKW.doc.strokes);SKW.iso.oldIds=new Set(SKW.doc.strokes.map(x=>x.id).filter(Boolean));SKW.sel=[];SKW.repaint&&SKW.repaint();render();}
@@ -9015,7 +9024,8 @@ function skIsoExit(all){if(!SKW||!SKW.iso)return;/* new lines drawn inside an is
 function skIsoBar(){const I=SKW&&SKW.iso;if(!I)return null;const lv=[];for(let x=I;x;x=x.parent)lv.unshift(x);
   const nm=x=>{if(x.g){const n=SKW.doc.strokes.filter(st=>st.g&&st.g.includes(x.g)).length;return 'Group ('+n+')';}const st=SKW.doc.strokes.find(y=>y.id===x.id);return st?skElName(st):'Item';};
   return h('div',{class:'skisobar',role:'navigation','aria-label':'Isolation mode'},
-    h('button',{type:'button',class:'sklb',title:'Leave isolation (Esc, or double-click an empty spot)','aria-label':'Leave isolation',onclick:()=>skIsoExit(false)},skIcoL('up')),
+    h('button',{type:'button',class:'skisodone',title:'Leave isolation (Esc, or double-tap an empty spot)','aria-label':'Leave isolation',onclick:()=>skIsoExit(true)},'\u2715 Done'),
+    lv.length>1?h('button',{type:'button',class:'sklb',title:'Up one level','aria-label':'Up one level',onclick:()=>skIsoExit(false)},skIcoL('up')):null,
     h('button',{type:'button',class:'skisol',title:'Back to the whole drawing',onclick:()=>skIsoExit(true)},skCurLayer(SKW.doc).name),
     lv.map(x=>[h('span',{class:'skisosep','aria-hidden':'true'},'›'),h('span',{class:'skisol'},nm(x))]));}
 function skSel(){if(!SKW||!SKW.sel||!SKW.sel.length)return [];const d=SKW.doc;const all=new Set(d.strokes);SKW.sel=skGroupExpand(SKW.sel.filter(st=>all.has(st)&&skSelable(d,st)));
@@ -9731,8 +9741,9 @@ function skCtxView(){const m=S.skCtx;if(!m||!SKW)return null;const d=SKW.doc,lis
   const go=fn=>()=>{S.skCtx=null;fn();render();};
   const row=(icon,label,fn)=>h('button',{class:'skrow',role:'menuitem',onclick:go(fn)},skIcoL(icon),label);
   /* right-click on an empty spot: paste, and bring back anything locked or hidden */
-  if(m.empty){const nl=d.strokes.filter(st=>st.lk).length,nh=d.strokes.filter(st=>st.hid).length,cl=!!(SKCLIP&&SKCLIP.length);if(!nl&&!nh&&!cl)return null;
+  if(m.empty){const nl=d.strokes.filter(st=>st.lk).length,nh=d.strokes.filter(st=>st.hid).length,cl=!!(SKCLIP&&SKCLIP.length);if(!nl&&!nh&&!cl&&!SKW.iso)return null;
     const el=h('div',{class:'skpop list skctx',role:'menu',style:`left:${m.x}px;top:${m.y}px`},h('div',{class:'skctxh'},'Drawing'),
+      SKW.iso?row('up','Exit isolation  (Esc)',()=>skIsoExit(true)):null,
       cl?row('paste','Paste in place  (Ctrl+Shift+V)',()=>skPaste(true)):null,
       nl?row('unlock','Unlock all ('+nl+')  (Ctrl+Alt+2)',()=>skElAll('lk',false)):null,
       nh?row('eye','Show all ('+nh+')  (Ctrl+Alt+3)',()=>skElAll('hid',false)):null);
@@ -9749,6 +9760,7 @@ function skCtxView(){const m=S.skCtx;if(!m||!SKW)return null;const d=SKW.doc,lis
     list.length>1&&!list.some(st=>st.clip||st.isMask)?row('clip','Make clipping mask  (Ctrl+7) — top shape clips the rest',()=>{SKW.sel=list;skClipMake();}):null,
     list.some(st=>st.clip||st.isMask)?row('clip','Release clipping mask  (Ctrl+Alt+7)',()=>{SKW.sel=list;skClipRelease();}):null,
     list.some(st=>st.isMask)?row('eye',list.some(st=>st.isMask&&st.mv)?'Hide the mask shape':'Show the mask shape',()=>{SKW.sel=list;skClipShowMask(!list.some(st=>st.isMask&&st.mv));}):null,
+    SKW.iso?row('up','Exit isolation  (Esc)',()=>skIsoExit(true)):row('eye','Isolate  (double-click or double-tap)',()=>skIsoEnter(list[list.length-1])),
     list.some(skOutlinable)?row('outl','Create outlines  (Ctrl+Shift+O)',()=>skCreateOutlines(list)):null,
     row('group','Group  (Ctrl+G)',()=>{SKW.sel=list;skGroupSel();}),row('ungroup','Ungroup  (Ctrl+Shift+G)',()=>{SKW.sel=list;skUngroupSel();}),
     row('up','Bring forward  (Ctrl+])',()=>skArrange(1,list)),row('down','Send backward  (Ctrl+[)',()=>skArrange(-1,list)),
