@@ -3500,7 +3500,197 @@ svg.dring.spiral .spdl{paint-order:stroke;stroke:var(--paper);stroke-width:4px;s
 <div id="app"></div>
 <div class="toast" id="toast" role="status" hidden></div>
 
-<script>
+<script>/* Firebase web config for the standalone planner + AE Vector Sketch sync (public values, safe in a web page).
+   Checked against the copied text. */
+window.FB_CONFIG = {
+  apiKey: "AIzaSyDHeoYVy375MWOtoc1biGoIlXdi8Bs8LWE",
+  authDomain: "vector-sketch-e1e97.firebaseapp.com",
+  projectId: "vector-sketch-e1e97",
+  storageBucket: "vector-sketch-e1e97.firebasestorage.app",
+  messagingSenderId: "864362034167",
+  appId: "1:864362034167:web:4a25a62c2b23517fd634f2"
+};
+/* Google sign-in for Calendar (OAuth web client, allowed only from https://scottberglund.github.io) */
+window.GC_CLIENT_ID = "864362034167-m27mjnfu17tvb5lc5i1oqqg16fdtmqmf.apps.googleusercontent.com";
+/* where each imported recipe's photo sits on the four photo sheets (fixed; used when the account's own copy of this record is missing) */
+window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
+  sheets:['_blob/629b47c0ab7b6d27c43d75667e1d1932.jpg','_blob/a5c737e9277a73c653df719977f3f5f5.jpg','_blob/c8d6096308745dd134c0ac7730016796.jpg','_blob/0b873a4336125c92dcb1b394f0b411e9.jpg'],
+  tcell:60,tcols:18,trows:18,thumbs:'_blob/88db36da04a704338f2083f6c7aaf44e.jpg'};
+</script><script>/* Standalone planner: the same page as in claude.ai, with claude.ai's storage swapped for Firebase.
+   window.claude.use('db') hands the planner an object with the same calls it already uses (collection/doc, set/update/delete/get/onSnapshot),
+   kept under users/<your sign-in>/… so each login only ever sees its own data. Each record is stored as one JSON string, because Firestore
+   can't hold arrays inside arrays (drawings are full of them). Sign-in is an email link: no password, no Google account needed. */
+(function(){
+  const VER='10.12.2',SRC=['app','auth','firestore'].map(x=>`https://www.gstatic.com/firebasejs/${VER}/firebase-${x}-compat.js`);
+  const load=u=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>rej(new Error('Could not load '+u));document.head.appendChild(s);});
+  let ready=null;
+  function boot(){if(ready)return ready;ready=(async()=>{for(const u of SRC)await load(u);
+    firebase.initializeApp(window.FB_CONFIG);const auth=firebase.auth(),fs=firebase.firestore();
+    try{await fs.enablePersistence({synchronizeTabs:true});}catch(e){}
+    /* coming back from the emailed link */
+    /* a sign-in link meant for the After Effects panel: don't use it here, show it to copy into the panel */
+    if(auth.isSignInWithEmailLink(location.href)&&/[?&]panel=1/.test(location.search)){const link=location.href;history.replaceState(null,'',location.pathname);panelCard(link);}
+    else if(auth.isSignInWithEmailLink(location.href)){let em=localStorage.getItem('fbEmail')||prompt('Confirm your email to finish signing in');
+      try{await auth.signInWithEmailLink(em,location.href);localStorage.removeItem('fbEmail');}catch(e){alert('That sign-in link didn’t work: '+e.message);}
+      history.replaceState(null,'',location.pathname);}
+    const user=await new Promise(res=>{const off=auth.onAuthStateChanged(u=>{if(u){off();res(u);}else gate(auth);});});
+    hideGate();return {auth,fs,user};})();return ready;}
+  /* the sign-in card */
+  let G=null;
+  function gate(auth){if(G)return;G=document.createElement('div');G.id='fbgate';G.innerHTML=`<style>#fbgate{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(240,240,240,.96);font:16px system-ui,sans-serif;color:#111}
+    #fbgate form{background:#fff;border:2px solid #111;border-radius:16px;padding:28px;width:min(360px,calc(100vw - 32px));display:grid;gap:12px}#fbgate h2{margin:0;font-size:1.4rem}
+    #fbgate input{font:inherit;padding:10px 12px;border:1.5px solid #bbb;border-radius:10px}#fbgate button{font:inherit;font-weight:700;padding:10px;border:0;border-radius:10px;background:#111;color:#fff;cursor:pointer}#fbgate p{margin:0;font-size:.9rem;color:#555}#fbgate .gg{background:#fff;color:#111;border:1.5px solid #111}#fbgate .or{text-align:center;margin-top:4px}</style>
+    <form><h2>Sign in</h2><button type="button" class="gg">Continue with Google</button><p class="or">or get a sign-in link by email</p><input type="email" required placeholder="you@example.com" autocomplete="email"><button>Email me a link</button><p class="msg"></p></form>`;
+    document.body.appendChild(G);const f=G.querySelector('form'),inp=f.querySelector('input'),msg=f.querySelector('.msg');inp.value=localStorage.getItem('fbEmail')||'';
+    /* Google sign-in through Google's own popup (Google Identity Services), then handed to Firebase: no trip through
+       vector-sketch-e1e97.firebaseapp.com, which browsers that partition storage break ("missing initial state") */
+    const gsi=()=>window.google&&google.accounts&&google.accounts.oauth2;
+    if(!gsi()&&!document.getElementById('gsijs')){const sc=document.createElement('script');sc.id='gsijs';sc.src='https://accounts.google.com/gsi/client';sc.async=true;document.head.appendChild(sc);}
+    G.querySelector('.gg').onclick=()=>{if(!gsi()){msg.textContent='Google sign-in is still loading. Tap again in a second.';return;}msg.textContent='Opening Google…';
+      const tc=google.accounts.oauth2.initTokenClient({client_id:window.GC_CLIENT_ID,scope:'openid email profile',hint:localStorage.getItem('fbEmail')||'',
+        callback:async r=>{if(r.error){msg.textContent='Google sign-in didn’t finish.';return;}
+          try{await auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(null,r.access_token));msg.textContent='';}catch(err){msg.textContent='Google sign-in didn’t work: '+err.message;}},
+        error_callback:e=>{msg.textContent=e&&e.type==='popup_closed'?'':'Google sign-in didn’t open. Allow pop-ups for this site and try again.';}});
+      tc.requestAccessToken();};
+    f.onsubmit=async e=>{e.preventDefault();msg.textContent='Sending…';try{await auth.sendSignInLinkToEmail(inp.value.trim(),{url:location.origin+location.pathname,handleCodeInApp:true});
+      localStorage.setItem('fbEmail',inp.value.trim());msg.textContent='Check your email and open the link on this device.';}catch(err){msg.textContent='Couldn’t send it: '+err.message;}};}
+  function panelCard(link){const d=document.createElement('div');d.id='fbpanel';d.innerHTML=`<style>#fbpanel{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;background:rgba(240,240,240,.96);font:16px system-ui,sans-serif;color:#111}
+    #fbpanel div{background:#fff;border:2px solid #111;border-radius:16px;padding:28px;width:min(380px,calc(100vw - 32px));display:grid;gap:12px}#fbpanel h2{margin:0;font-size:1.3rem}#fbpanel p{margin:0;color:#555;font-size:.95rem}
+    #fbpanel button{font:inherit;font-weight:700;padding:10px;border:0;border-radius:10px;background:#111;color:#fff;cursor:pointer}#fbpanel .q{background:#eee;color:#111}</style>
+    <div><h2>Vector Sketch Cloud</h2><p>Copy this link, then paste it into the sign-in box in After Effects.</p><button class="c">Copy sign-in link</button><button class="q">Close</button></div>`;
+    document.body.appendChild(d);const c=d.querySelector('.c');c.onclick=async()=>{try{await navigator.clipboard.writeText(link);c.textContent='Copied. Paste it in the panel.';}catch(e){prompt('Copy this link:',link);}};d.querySelector('.q').onclick=()=>d.remove();}
+  function hideGate(){if(G){G.remove();G=null;}}
+  /* the planner's database calls, on Firestore */
+  /* photos uploaded on claude.ai were copied into this site's _blob folder; their saved addresses point there */
+  const BLOB=/\/_blob\/([0-9a-f]{32})(?![0-9a-f.])/g;
+  const enc=d=>({j:JSON.stringify(d===undefined?null:d),u:Date.now()}),dec=s=>{const v=s.data();if(!v)return undefined;try{return JSON.parse(String(v.j).replace(BLOB,'_blob/$1.jpg'));}catch(e){return undefined;}};
+  const dsnap=s=>({id:s.id,exists:s.exists,data:()=>s.exists?dec(s):undefined});
+  const csnap=q=>({docs:q.docs.map(dsnap),size:q.size,empty:q.empty});
+  function adapter(fs,uid){const base=fs.collection('users').doc(uid);
+    const ref=r=>({id:r.id,
+      set:d=>r.set(enc(d)),
+      update:d=>fs.runTransaction(async t=>{const s=await t.get(r);t.set(r,enc(Object.assign({},s.exists?dec(s):{},d)));}),
+      delete:()=>r.delete(),
+      get:async()=>dsnap(await r.get()),
+      onSnapshot:(cb,err)=>r.onSnapshot(s=>cb(dsnap(s)),e=>{err&&err(e);})});
+    const coll=c=>({doc:id=>ref(id?c.doc(String(id)):c.doc()),onSnapshot:(cb,err)=>c.onSnapshot(q=>cb(csnap(q)),e=>{err&&err(e);}),get:async()=>csnap(await c.get())});
+    return {collection:n=>coll(base.collection(n)),doc:p=>{const i=p.indexOf('/');return ref(base.collection(p.slice(0,i)).doc(p.slice(i+1)));},
+      _base:base,_fs:fs};}
+  /* downloads: a normal browser download */
+  const downloads={save:({filename,data})=>new Promise(res=>{const b=data instanceof Blob?data:new Blob([data]);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename||'download';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);res({status:'saved'});})};
+  /* new photos: shrunk to 900px JPEG and kept inside the record itself (no separate file storage needed) */
+  const assets={upload:blob=>new Promise((res,rej)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');
+      c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+      const url=c.toDataURL('image/jpeg',.8);res({id:'inline',url,sizeBytes:url.length,contentType:'image/jpeg'});};im.onerror=()=>{URL.revokeObjectURL(u);rej(new Error('Not an image'));};im.src=u;}),
+    list:async()=>({assets:[],usage:{}}),delete:async()=>{}};
+  window.STANDALONE=true;
+  window.claude={use:async name=>{if(name==='db'){try{const {fs,user}=await boot();const db=adapter(fs,user.uid);window.FBDB=db;window.FBUSER=user;return db;}catch(e){console.error(e);return null;}}
+    if(name==='downloads')return downloads;if(name==='assets')return assets;return null;}};
+})();
+</script><script>/* Standalone planner: Google Calendar without claude.ai.
+   window.claude.use('mcp') hands the planner the same watchTool/callTool/invalidate calls it uses on claude.ai, but only for
+   'Google Calendar', answered straight from Google's Calendar API in the browser. Sign-in is Google's own popup (GIS token model);
+   the access token lasts about an hour, then the next click on the page quietly renews it. */
+(function(){
+  const GC='Google Calendar',API='https://www.googleapis.com/calendar/v3',SCOPE='https://www.googleapis.com/auth/calendar';
+  const TZ=Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const err=(code,message)=>Object.assign(new Error(message||code),{code});
+  let tok=null,tc=null,gisP=null;
+  try{const t=JSON.parse(localStorage.getItem('gcTok')||'null');if(t&&t.exp>Date.now()+60000)tok=t;}catch(e){}
+  const live=()=>tok&&tok.exp>Date.now()+60000;
+  const had=()=>{try{return localStorage.getItem('gcOK')==='1';}catch(e){return false;}};
+  function gis(){if(gisP)return gisP;gisP=new Promise((res,rej)=>{if(window.google&&google.accounts&&google.accounts.oauth2)return res();
+    const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;s.onload=()=>res();s.onerror=()=>{gisP=null;rej(err('server_not_connected','Could not load Google sign-in'));};document.head.appendChild(s);});return gisP;}
+  gis().catch(()=>{});
+  let busy=null;
+  /* must run from a click (it opens Google's popup) */
+  function connect(prompt){if(busy)return busy;
+    busy=new Promise((res,rej)=>{
+      if(!(window.google&&google.accounts&&google.accounts.oauth2)){busy=null;gis().catch(()=>{});return rej(err('server_not_connected','Google sign-in is still loading. Try again.'));}
+      let hint='';try{hint=localStorage.getItem('gcHint')||'';}catch(e){}
+      tc=google.accounts.oauth2.initTokenClient({client_id:window.GC_CLIENT_ID,scope:SCOPE,hint,
+        callback:r=>{busy=null;if(r.error)return rej(err('needs_reauth',r.error));
+          tok={t:r.access_token,exp:Date.now()+(+r.expires_in||3600)*1000};
+          try{localStorage.setItem('gcTok',JSON.stringify(tok));localStorage.setItem('gcOK','1');localStorage.removeItem('gcAuto');}catch(e){}
+          res();refreshAll();},
+        error_callback:e=>{busy=null;rej(err('needs_reauth',(e&&e.type)||'popup closed'));}});
+      tc.requestAccessToken({prompt:prompt==null?(had()?'':'consent'):prompt});});
+    return busy;}
+  /* after the hour runs out, the next click anywhere renews it (Google only lets the popup open from a click) */
+  /* ...but never over and over: at most one automatic try every 30 minutes, and none after two that didn't finish
+     (then the Calendar's Reconnect button is the way back; a successful sign-in clears the count) */
+  const AK='gcAuto',ag=()=>{try{return JSON.parse(localStorage.getItem(AK)||'{}');}catch(e){return {};}},as=v=>{try{localStorage.setItem(AK,JSON.stringify(v));}catch(e){}};
+  addEventListener('pointerdown',()=>{if(live()||!had()||busy||!W.size)return;const a=ag();if((a.fail||0)>=2||Date.now()-(a.at||0)<30*60000)return;
+    as({at:Date.now(),fail:(a.fail||0)+1});connect('').then(()=>as({at:Date.now(),fail:0})).catch(()=>{});},true);
+  async function api(path,{method='GET',q,body}={}){
+    if(!live())throw err('needs_reauth','Google Calendar needs connecting');
+    const u=new URL(API+path);if(q)for(const k in q)if(q[k]!=null&&q[k]!=='')u.searchParams.set(k,q[k]);
+    const r=await fetch(u,{method,headers:Object.assign({Authorization:'Bearer '+tok.t},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined});
+    if(r.status===401){tok=null;try{localStorage.removeItem('gcTok');}catch(e){}throw err('needs_reauth','Google Calendar sign-in expired');}
+    if(r.status===204)return {};
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw Object.assign(err('tool_error',(j.error&&j.error.message)||('HTTP '+r.status)),{retryable:r.status>=500||r.status===429});
+    return j;}
+  const iso=s=>s&&!/[zZ]|[+-]\d\d:\d\d$/.test(s)?new Date(s).toISOString():s;
+  const cid=id=>encodeURIComponent(id||'primary');
+  function times(a,b){if(a.startTime==null)return;
+    if(a.allDay)Object.assign(b,{start:{date:a.startTime.slice(0,10)},end:{date:(a.endTime||a.startTime).slice(0,10)}});
+    else Object.assign(b,{start:{dateTime:a.startTime,timeZone:TZ},end:{dateTime:a.endTime||a.startTime,timeZone:TZ}});}
+  function fields(a,b){for(const k of ['summary','description','location','colorId','visibility'])if(a[k]!=null)b[k]=a[k];
+    if(a.attendees)b.attendees=a.attendees.map(x=>({email:x.email,optional:!!x.optionalAttendee}));
+    if(a.recurrenceData)b.recurrence=a.recurrenceData;
+    if(a.useDefaultReminders===false)b.reminders={useDefault:false,overrides:a.overrideReminders||[]};
+    if(a.availability)b.transparency=a.availability==='AVAILABILITY_FREE'?'transparent':'opaque';
+    times(a,b);return b;}
+  const TOOLS={
+    list_calendars:async()=>{const j=await api('/users/me/calendarList',{q:{maxResults:250}});const cals=j.items||[];
+      const p=cals.find(c=>c.primary);if(p)try{localStorage.setItem('gcHint',p.id);}catch(e){}
+      return {payload:{calendars:cals}};},
+    list_events:async a=>{let ev=[],page=null,n=0;
+      do{const j=await api('/calendars/'+cid(a.calendarId)+'/events',{q:{timeMin:iso(a.startTime),timeMax:iso(a.endTime),singleEvents:true,orderBy:'startTime',maxResults:250,timeZone:TZ,pageToken:page}});
+        ev=ev.concat(j.items||[]);page=j.nextPageToken;}while(page&&++n<8);
+      return {payload:{events:ev}};},
+    create_event:async a=>{const e=await api('/calendars/'+cid(a.calendarId)+'/events',{method:'POST',body:fields(a,{})});return {payload:e};},
+    update_event:async a=>{const e=await api('/calendars/'+cid(a.calendarId)+'/events/'+encodeURIComponent(a.eventId),{method:'PATCH',body:fields(a,{})});return {payload:e};},
+    delete_event:async a=>{await api('/calendars/'+cid(a.calendarId)+'/events/'+encodeURIComponent(a.eventId),{method:'DELETE',q:{sendUpdates:a.notificationLevel==='ALL'?'all':'none'}});return {payload:{}};},
+    get_event:async a=>({payload:await api('/calendars/'+cid(a.calendarId)+'/events/'+encodeURIComponent(a.eventId))})};
+  async function run(server,tool,input){if(server!==GC||!TOOLS[tool])throw err('server_not_connected',server+' isn’t available on this page');return TOOLS[tool](input||{});}
+  /* watches: fetch now, then every refetchInterval; invalidate() fetches again */
+  const W=new Set();
+  function fire(w){if(w.off)return;run(w.server,w.tool,w.input).then(result=>{if(!w.off)w.cb({type:'data',result,cache:{storedAt:Date.now()}});},e=>{if(!w.off)w.cb({type:'error',error:e});});}
+  function refreshAll(){for(const w of W)if(w.tool==='list_calendars')fire(w);setTimeout(()=>{for(const w of W)if(w.tool!=='list_calendars')fire(w);},50);}
+  const mcp={
+    watchTool(server,tool,input,cb,opts){const w={server,tool,input,cb};W.add(w);setTimeout(()=>fire(w),0);
+      const ms=opts&&opts.refetchInterval;if(ms)w.iv=setInterval(()=>{if(document.visibilityState!=='hidden')fire(w);},ms);
+      return ()=>{w.off=true;clearInterval(w.iv);W.delete(w);};},
+    callTool:(server,tool,input)=>run(server,tool,input),
+    invalidate:async(server,tool)=>{for(const w of W)if(w.server===server&&(!tool||w.tool===tool))fire(w);},
+    listTools:async()=>Object.keys(TOOLS).map(name=>({server:GC,name}))};
+  window.GCAL={connect:()=>connect(),connected:live};
+  const prev=window.claude&&window.claude.use;
+  window.claude=Object.assign({},window.claude,{use:async name=>name==='mcp'?(window.GC_CLIENT_ID?mcp:null):prev?prev(name):null});
+})();
+</script><script>/* Standalone planner: pick up new versions on its own (claude.ai used to reload the page for us).
+   Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
+   but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
+(function(){
+  var MINE='20261210230218',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  /* tidy the address after an update reload */
+  if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
+  ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
+  function busy(){var a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return true;
+    try{if(typeof SKW!=='undefined'&&SKW)return true;}catch(e){}return false;}
+  function tryReload(force){if(!newer)return;if(busy())return;if(!force&&Date.now()-last<30000)return;
+    /* once per version, with a fresh address so a cached copy of the old page isn't served again */
+    try{if(sessionStorage.getItem('upd')===want)return;sessionStorage.setItem('upd',want);}catch(e){}
+    location.replace(location.pathname+'?v='+want);}
+  function check(force){fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():null;}).then(function(v){
+      v=v&&v.trim();if(v&&v!==MINE){newer=true;want=v;}tryReload(force);}).catch(function(){});}
+  setInterval(function(){if(newer)tryReload(false);else if(document.visibilityState==='visible')check(false);},180000);
+  setInterval(function(){tryReload(false);},15000);
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')check(true);});
+})();
+</script><script>
 (function(){
 const pad=n=>String(n).padStart(2,'0');
 const keyOf=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
