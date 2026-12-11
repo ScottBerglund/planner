@@ -3676,7 +3676,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261211102833',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261211131043',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -9225,7 +9225,7 @@ function skBlobSmoothW(st){const p=st.p,n=p.length/3;if(n<3)return;const w=[];fo
   /* a sudden dip in pressure mid-stroke (the pen skipping, or a 0-pressure blip) would pinch the blob into two pieces with a gap: fill dips back in from both sides; the ends keep their taper */
   const v=[];for(let i=0;i<n;i++)v.push(p[i*3+2]);for(let i=1;i<n-1;i++){let L=0,R=0;for(let k=1;k<=8;k++){if(i-k>=0&&v[i-k]>L)L=v[i-k];if(i+k<n&&v[i+k]>R)R=v[i+k];}const lo=Math.min(L,R);if(lo>0&&v[i]<lo*.6)p[i*3+2]=lo;}}
 /* a closed outline ([[x,y],…]) as a filled Pen-path shape with editable points, no stroke */
-function skRingShape(ring,c,lid){let q=ring.slice();if(q.length>1&&q[0][0]===q[q.length-1][0]&&q[0][1]===q[q.length-1][1])q.pop();if(q.length<3)return null;
+function skRingShape(ring,c,lid,fixed){let q=ring.slice();if(q.length>1&&q[0][0]===q[q.length-1][0]&&q[0][1]===q[q.length-1][1])q.pop();if(q.length<3)return null;
   /* evenly spaced points about 1 unit apart, around the loop */
   const D=[];for(let i=0;i<q.length;i++){const [x,y]=q[i],[nx,ny]=q[(i+1)%q.length],L=Math.hypot(nx-x,ny-y),k=Math.max(1,Math.round(L));for(let j=0;j<k;j++)D.push([x+(nx-x)*j/k,y+(ny-y)*j/k]);}
   const N=D.length;if(N<8)return null;const W=Math.min(6,Math.floor(N/6)),at=i=>D[((i%N)+N)%N];
@@ -9235,12 +9235,15 @@ function skRingShape(ring,c,lid){let q=ring.slice();if(q.length>1&&q[0][0]===q[q
   if(corners.length>1&&corners[0]+N-corners[corners.length-1]<W)corners.pop();
   /* even out tiny wobbles away from corners (each point moves at most half a unit) */
   const near=i=>corners.some(k=>{const dd=Math.abs(i-k);return Math.min(dd,N-dd)<=2;});
-  const E=D.map((p0,i)=>{if(near(i))return p0.slice();let sx=0,sy=0;for(let k=-2;k<=2;k++){const p1=at(i+k);sx+=p1[0];sy+=p1[1];}let x=sx/5,y=sy/5;const dx=x-p0[0],dy=y-p0[1],dd=Math.hypot(dx,dy);if(dd>.5){x=p0[0]+dx/dd*.5;y=p0[1]+dy/dd*.5;}return [x,y];});
+  /* fixed(x,y): this part of the outline is an existing shape the new stroke didn't touch, so it isn't smoothed again and its curves are traced tightly (merging doesn't soften what you already drew) */
+  const FX=fixed?D.map(p0=>!!fixed(p0[0],p0[1])):null;
+  const E=D.map((p0,i)=>{if(near(i)||(FX&&FX[i]))return p0.slice();let sx=0,sy=0;for(let k=-2;k<=2;k++){const p1=at(i+k);sx+=p1[0];sy+=p1[1];}let x=sx/5,y=sy/5;const dx=x-p0[0],dy=y-p0[1],dd=Math.hypot(dx,dy);if(dd>.5){x=p0[0]+dx/dd*.5;y=p0[1]+dy/dd*.5;}return [x,y];});
   /* start at a corner (or anywhere on a smooth loop), fit curves between corners */
   const s0=corners.length?corners[0]:0,R=[];for(let k=0;k<=N;k++)R.push(E[(s0+k)%N]);const cut=[0];for(const k of corners.slice(1))cut.push((k-s0+N)%N);cut.push(N);
   const segs=[];for(let k=0;k<cut.length-1;k++){const part=R.slice(cut[k],cut[k+1]+1);if(part.length<2)continue;
     if(part.length<4){segs.push({a:cut[k],b:cut[k+1],c1:part[0].slice(),c2:part[part.length-1].slice()});continue;}
-    skFitCubics(part,1,[]).forEach(sg=>segs.push({a:sg.a+cut[k],b:sg.b+cut[k],c1:sg.c1,c2:sg.c2}));}
+    let tol=1;if(FX){let f=0;for(let k2=cut[k];k2<=cut[k+1];k2++)if(FX[(s0+k2)%N])f++;if(f>(cut[k+1]-cut[k]+1)*.5)tol=.2;}
+    skFitCubics(part,tol,[]).forEach(sg=>segs.push({a:sg.a+cut[k],b:sg.b+cut[k],c1:sg.c1,c2:sg.c2}));}
   if(segs.length<2)return null;
   const mk=(i,inn,out)=>[R[i][0],R[i][1],inn[0],inn[1],out[0],out[1],2,0];const a=[mk(segs[0].a,R[segs[0].a],segs[0].c1)];
   segs.forEach((sg,k)=>{const nx=segs[k+1];a.push(mk(sg.b,sg.c2,nx?nx.c1:R[sg.b]));});
@@ -9287,10 +9290,13 @@ function skBlobCommit(st){skBlobSmoothW(st);const d=SKW.doc,lib=skPolyLib();if(!
   const bb=P=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const poly of P)for(const r of poly)for(const [x,y] of r){if(x<x0)x0=x;if(y<y0)y0=y;if(x>x1)x1=x;if(y>y1)y1=y;}return [x0,y0,x1,y1];};
   let made=0;for(const s0 of all){let shape;try{const {groups}=skOutlineGroups(Object.assign({},d,{layers:[Object.assign({},L,{hidden:false,edge:null})],strokes:[Object.assign({},s0,{t:'pen',ab:null})]}));shape=groups.length?groups[0].shapes:null;}catch(e){shape=null;}
     if(!shape||!shape.length)continue;let P=shape.map(poly=>poly.map(r=>{const q=r.map(v=>[v[0],v[1]]);if(q.length&&(q[0][0]!==q[q.length-1][0]||q[0][1]!==q[q.length-1][1]))q.push(q[0].slice());return q;}));
-    const B=bb(P),hit=[];
+    const B=bb(P),hit=[],P0=P;
     for(const f of d.strokes){const isF=skIsFill(f),isS=!isF&&f.vp&&f.pf&&f.ns;if(!(isF||isS)||skLid(d,f)!==lid||String((isF?f.c:f.pf)||'').toUpperCase()!==c||f.lk||f.hid||(f.bm||'normal')!==(st.bm||'normal'))continue;const FP=isF?polyOfFill(f):skShapePoly(f);if(!FP)continue;const b2=bb(FP);if(b2[0]>B[2]||b2[2]<B[0]||b2[1]>B[3]||b2[3]<B[1])continue;
       let inter=[];try{inter=lib.intersection(P,FP);}catch(e){}if(inter&&inter.length){hit.push(f);try{P=lib.union(P,FP);}catch(e){}}}
-    const outs=[];for(const poly of P){{const sh=skRingShape(poly.length===1?poly[0]:skKeyhole(poly),s0.c,lid);if(sh){outs.push(sh);continue;}}
+    /* points of the merged outline more than ~2.5 units from the new stroke belong to shapes you'd already drawn: keep those exactly */
+    const fixed=hit.length?(()=>{const sg=[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const poly of P0)for(const r of poly)for(let i=0;i+1<r.length;i++){const a=r[i],b=r[i+1];sg.push(a[0],a[1],b[0],b[1]);x0=Math.min(x0,a[0]);y0=Math.min(y0,a[1]);x1=Math.max(x1,a[0]);y1=Math.max(y1,a[1]);}const M=2.5;
+      return (x,y)=>{if(x<x0-M||x>x1+M||y<y0-M||y>y1+M)return true;for(let i=0;i<sg.length;i+=4){const ax=sg[i],ay=sg[i+1],dx=sg[i+2]-ax,dy=sg[i+3]-ay,L=dx*dx+dy*dy;let t=L?((x-ax)*dx+(y-ay)*dy)/L:0;t=t<0?0:t>1?1:t;const ex=ax+dx*t-x,ey=ay+dy*t-y;if(ex*ex+ey*ey<M*M)return false;}return true;};})():null;
+    const outs=[];for(const poly of P){{const sh=skRingShape(poly.length===1?poly[0]:skKeyhole(poly),s0.c,lid,fixed);if(sh){outs.push(sh);continue;}}
       const rs=[];for(const r of poly){const q=skRDPRing(r,.15);if(q.length<3)continue;const o=[];for(const [x,y] of q)o.push(Math.round(x*10)/10,Math.round(y*10)/10);if(o.length>=6)rs.push(o);}
       if(rs.length)outs.push(Object.assign({t:'fill',c:s0.c,p:[],r:rs,l:lid,id:skNewId(),m:Date.now(),ov:true},s0.bm?{bm:s0.bm}:{}));}
     if(!outs.length)continue;
@@ -9392,7 +9398,7 @@ function skBrList(compact){const L=skBrSaved(),R=(S.skBrRecent||[]).filter(r=>!L
 function skBrushesView(){if(!S.skBrOpen||!SKW)return null;if(!S.skBrPos)S.skBrPos={x:Math.max(8,innerWidth-300),y:90};
   return skFloatPanel('skbrfloat','Brushes',S.skBrPos,'brushes',[skBrList(false)],[h('button',{class:'sklb',title:'Close the Brushes panel','aria-label':'Close the Brushes panel',onclick:()=>{S.skBrOpen=false;saveUI();render();}},skIcoL('x'))]);}
 /* ---------- tool groups (like Adobe's): one button per group shows the last tool used from it; long-press or the corner triangle shows the rest ---------- */
-const SK_GROUPS=[['sel','Selection',['ptr','pt']],['area','Select areas',['lasso','rect']],['brush','Brushes',['pen','marker','hl']],['blob','Blob brush',['blob']],['vpen','Pen',['vpen','padd','pdel','pconv']],
+const SK_GROUPS=[['sel','Selection',['ptr','pt']],['area','Select areas',['lasso','rect']],['brush','Brushes',['pen','blob','marker','hl']],['vpen','Pen',['vpen','padd','pdel','pconv']],
   ['shape','Shapes',['shape:rect','shape:ellipse','shape:line','shape:poly','shape:star']],['fill','Fill, gradient and eyedropper',['fill','sfill','grad','pick']],['erase','Eraser',['eraser:line','eraser:part']],['view','View',['hand','rotv','board']]];
 const skSubNow=()=>{const t=skTool();return t==='shape'?'shape:'+(S.skShape||'rect'):t==='eraser'?'eraser:'+(skErasePart()?'part':'line'):t;};
 const skSubLabel=sub=>{const [k,m]=sub.split(':');if(k==='shape')return (SK_SHAPES.find(x=>x[0]===m)||[0,'Shape'])[1]+' (U)';if(k==='eraser')return m==='part'?'Eraser: just where you rub (E)':'Eraser: whole lines (E)';const r=SK_TOOLS.find(x=>x[0]===k);return r?r[1]:k;};
