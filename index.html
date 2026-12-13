@@ -3678,7 +3678,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261212105500',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261213143700',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -5096,6 +5096,8 @@ function recipeBrowser(){
   const terms=q?searchTerms(q):null;
   const list=S.recipes.filter(r=>quick?isQuick(r):kids?isKids(r):!isQuick(r)&&!isKids(r)).filter(r=>(quick||tagOk(r))&&(!terms||recipeMatch(r,terms)));
   const byNew=S.rsort==='new';if(byNew)list.sort((a,b)=>String(b.created||'').localeCompare(String(a.created||'')));
+  /* Shuffle: a random order that holds still until you tap ↻ */
+  if(S.rsort==='shuf'){if(!S.rShufSeed)S.rShufSeed=1+Math.floor(Math.random()*2e9);const sd=S.rShufSeed,hk=r=>{let x=sd;const t=String(r.id||r.name||'');for(let i=0;i<t.length;i++)x=Math.imul(x^t.charCodeAt(i),2654435761)>>>0;x^=x>>>15;x=Math.imul(x,2246822519)>>>0;return x^(x>>>13);};list.sort((a,b)=>hk(a)-hk(b));}
   const added=r=>{const c=String(r.created||'').slice(0,10);return c?'Added '+shortDate(c):'';};
   const label=slot?slotLabel(slot.slot):'';
   const addBtn=S.addOpen?null:h('button',{class:'btn sm',onclick:()=>{S.addOpen=true;if(quick)S.addMode='quick';render();}},quick?'+ Add quick meal':'+ Add recipe');
@@ -5116,8 +5118,10 @@ function recipeBrowser(){
       S.rq?h('button',{type:'button',class:'sx','aria-label':'Clear search',title:'Clear',onclick:()=>{S.rq='';const el=document.getElementById('rq');if(el)el.value='';render();setTimeout(()=>{const n=document.getElementById('rq');if(n)n.focus();},0);}},'×'):null),
     foldBtn('rf','Hide filters','Filter & sort','foldgap'),
     !isOpen('rf')?null:h('div',{class:'tabs rsort',role:'group','aria-label':'Sort recipes'},
-      h('button',{'aria-pressed':String(!byNew),onclick:()=>{S.rsort='az';render();}},'A–Z'),
-      h('button',{'aria-pressed':String(byNew),onclick:()=>{S.rsort='new';render();}},'Newest')),
+      h('button',{'aria-pressed':String(S.rsort==='az'),onclick:()=>{S.rsort='az';render();}},'A–Z'),
+      h('button',{'aria-pressed':String(byNew),onclick:()=>{S.rsort='new';render();}},'Newest'),
+      h('button',{'aria-pressed':String(S.rsort==='shuf'),onclick:()=>{S.rsort='shuf';render();}},'Shuffle'),
+      S.rsort==='shuf'?h('button',{title:'Shuffle again','aria-label':'Shuffle again',onclick:()=>{S.rShufSeed=1+Math.floor(Math.random()*2e9);S.rShow=0;render();}},'\u21bb'):null),
     !quick&&!isOpen('rf')&&(S.rtags||[]).length?h('div',{class:'chips tagon'},S.rtags.map(t=>h('button',{class:'chip','aria-pressed':'true',title:'Remove filter',onclick:()=>{S.rtags=S.rtags.filter(x=>x!==t);render();}},t+' ×'))):null,
     !quick&&isOpen('rf')&&S.recipeCats&&S.recipeCats.length?tagFilters():null,
     !S.recipes.length?h('div',{class:'calnote'},'Loading recipes…'):null,
