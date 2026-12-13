@@ -2802,6 +2802,12 @@ html:root:not(.warm):root:root #app :is(.tlb.rt,.wb.k-rt,.hsb.rt,.tlb.br.sug,.wb
 #app .gbyrow .gshare{margin-left:auto;color:var(--ink);font-weight:700}
 #app .gbyrow .tlink.on{color:var(--ink);font-weight:800;text-decoration:underline;text-underline-offset:4px}
 #app .gday h3{display:flex;align-items:baseline;gap:.4rem}
+.gday h3.gpick{cursor:pointer;border-radius:var(--r-sm);user-select:none}
+.gpk{display:inline-flex;align-items:center;justify-content:center;width:1.1em;height:1.1em;border:1.5px solid var(--ink);border-radius:4px;font-size:.8em;flex:none;align-self:center}
+.gday.gpicked h3 .gpk{background:var(--ink);color:var(--paper)}
+.gselbar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);margin:var(--s2) 0 var(--s3);padding:var(--s2) var(--s3);border:1.5px solid var(--ink);border-radius:var(--r)}
+.gselgen{display:inline-flex;align-items:center;gap:.3rem;font-size:.9rem}
+.gselhint{margin:0 0 var(--s2)}
 #app .gday .gdd{font-weight:500;color:var(--graphite);font-size:.85em}
 #app .gday .gdn{margin-left:auto;font-weight:500;color:var(--graphite);font-size:.8em}
 #app .gday .ghas>span:not(.ghtag){color:var(--graphite)}
@@ -3678,7 +3684,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261213143700',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261213164500',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -4588,14 +4594,34 @@ function dayRows(g,d){const m=S.meals.get(d)||{},chk=(g&&g.dchk&&g.dchk[d])||{},
   return rows;}
 function toggleDayLine(wk,d,key){const g=S.groceries.get(wk);if(!g)return;const doc=JSON.parse(JSON.stringify(g));doc.dchk=doc.dchk||{};doc.dchk[d]=doc.dchk[d]||{};doc.dchk[d][key]=!doc.dchk[d][key];
   S.groceries.set(wk,doc);render();write(()=>col('groceries').doc(wk).set(doc));}
-function grocByDay(wk,g){const days=[...Array(7)].map((_,i)=>addDays(wk,i));
-  return h('div',{class:'grocdays'},days.map(d=>{const dt=parseKey(d),m=S.meals.get(d)||{},meals=MEALKEYS.map(([s])=>m[s]&&m[s].name).filter(Boolean);
+/* pick days (across weeks too) and copy just their groceries, combined or by day, plus General */
+function gWeekOf(d){for(const k of S.groceries.keys())if(d>=k&&d<=addDays(k,6))return k;return null;}
+function gSelRows(d){const k=gWeekOf(d),g=k?S.groceries.get(k):null;return dayRows(g,d).filter(r=>!r.have&&!r.done).map(r=>r.text);}
+function gSplitQty(t){const m=String(t).match(/^((?:[\d\u00bc-\u00be\u2150-\u215e\/.,-]+\s*)+(?:(?:cups?|tbsp|tablespoons?|tsp|teaspoons?|lbs?|pounds?|oz|ounces?|g|grams?|kg|ml|l|liters?|cloves?|cans?|bunch(?:es)?|pinch(?:es)?|large|medium|small|heads?|sprigs?|slices?|pieces?|packages?|pkgs?)\.?\s+)*)(.+)$/i);
+  return m?{q:m[1].trim(),n:m[2].trim()}:{q:'',n:String(t).trim()};}
+function gNameKey(n){return n.toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim().split(' ').map(w=>w.length>3&&/[^s]s$/.test(w)?w.replace(/(ie)s$/,'y').replace(/(o|x|ch|sh)es$/,'$1').replace(/s$/,''):w).join(' ');}
+function gSelText(combined){const sel=[...(S.gsel||[])].sort(),sd=d=>{const x=parseKey(d);return DAYS[x.getDay()]+' '+MONTHS[x.getMonth()].slice(0,3)+' '+x.getDate();};
+  const out=['Groceries · '+sel.map(sd).join(', ')];
+  if(combined){const M=new Map();for(const d of sel)for(const t of gSelRows(d)){const p=gSplitQty(t),k=gNameKey(p.n)||t.toLowerCase();if(!M.has(k))M.set(k,{n:p.n,q:[],raw:t,c:0});const e=M.get(k);e.c++;if(p.q)e.q.push(p.q);}
+    const rows=[...M.values()].map(e=>e.c===1?e.raw:(e.q.length?e.n+' \u2014 '+(e.q.length===e.c&&e.q.every(q=>/^\d+(\.\d+)?$/.test(q))?String(e.q.reduce((x,q)=>x+ +q,0)):e.q.join(' + ')):e.n+' (\u00d7'+e.c+')'));if(rows.length)out.push('',...rows);}
+  else for(const d of sel){const m=S.meals.get(d)||{},meals=MEALKEYS.map(([k])=>m[k]&&m[k].name).filter(Boolean),rows=gSelRows(d);if(rows.length)out.push('',uBold(sd(d).toUpperCase())+(meals.length?' \u2014 '+meals.join(' \u00b7 '):''),...rows);}
+  if(S.gselGen!==false){const gen=(S.general||[]).filter(x=>!x.done);if(gen.length)out.push('',combined?'GENERAL':uBold('GENERAL'),...gen.map(x=>x.n));}
+  return out.join('\n');}
+function gSelCopy(combined){const n=(S.gsel||new Set()).size;shareText(gSelText(combined),n===1?'1 day':n+' days');S.gsel=new Set();render();}
+function gSelBar(){const n=(S.gsel||new Set()).size;if(!n)return h('div',{class:'calnote gselhint'},'Tip: tap day names to pick days to copy (works across weeks).');
+  return h('div',{class:'gselbar'},h('b',null,n===1?'1 day picked':n+' days picked'),
+    h('button',{class:'btn sm solid',onclick:()=>gSelCopy(true)},'Copy combined'),h('button',{class:'btn sm',onclick:()=>gSelCopy(false)},'Copy by day'),
+    h('label',{class:'gselgen'},h('input',{type:'checkbox',checked:S.gselGen!==false,onchange:e=>{S.gselGen=e.target.checked;render();}}),' Include General'),
+    h('button',{class:'tlink',onclick:()=>{S.gsel=new Set();render();}},'Clear'));}
+function grocByDay(wk,g){const days=[...Array(7)].map((_,i)=>addDays(wk,i));if(!S.gsel)S.gsel=new Set();
+  return h('div',null,gSelBar(),h('div',{class:'grocdays'},days.map(d=>{const dt=parseKey(d),m=S.meals.get(d)||{},meals=MEALKEYS.map(([s])=>m[s]&&m[s].name).filter(Boolean);
     const rows=dayRows(g,d).filter(r=>!r.have);if(!meals.length)return null;const left=rows.filter(r=>!r.done).length;
-    return h('div',{class:'grocsec gday'+(d===S.today?' today':'')},h('h3',null,DAYS[dt.getDay()]+' ',h('span',{class:'gdd'},MONTHS[dt.getMonth()]+' '+dt.getDate()),h('span',{class:'gdn'},left?left+' left':'All set')),
+    const on=S.gsel.has(d);
+    return h('div',{class:'grocsec gday'+(d===S.today?' today':'')+(on?' gpicked':'')},h('h3',{class:'gpick',role:'button',tabindex:'0','aria-pressed':String(on),title:on?'Unpick this day':'Pick this day to copy',onclick:()=>{on?S.gsel.delete(d):S.gsel.add(d);render();},onkeydown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();on?S.gsel.delete(d):S.gsel.add(d);render();}}},h('span',{class:'gpk','aria-hidden':'true'},on?'\u2713':''),DAYS[dt.getDay()]+' ',h('span',{class:'gdd'},MONTHS[dt.getMonth()]+' '+dt.getDate()),h('span',{class:'gdn'},left?left+' left':'All set')),
       h('div',{class:'gdmeals'},meals.join(' · ')),
       rows.length?rows.map(r=>h('div',{class:'grocitem'+(r.done?' done':'')},smallChk(r.done,r.text,()=>toggleDayLine(wk,d,r.key)),h('span',null,r.text),
         h('button',{class:'tlink ghave',title:'Add to kitchen',onclick:()=>haveIt(r.text)},'Have it')))
-        :h('div',{class:'calnote'},'Nothing to buy — no ingredient list saved for this meal, or it’s all in the kitchen.'));}));}
+        :h('div',{class:'calnote'},'Nothing to buy — no ingredient list saved for this meal, or it’s all in the kitchen.'));})));}
 function toggleGrocery(wk,si,ii){const g=S.groceries.get(wk);if(!g)return;const doc=JSON.parse(JSON.stringify(g)),it0=doc.sections[si].items[ii];it0.done=!it0.done;it0.dd={};S.groceries.set(wk,doc);render();write(()=>col('groceries').doc(wk).set(doc));}
 
 function tidyMeals(){if(S.mealTidyAt&&Date.now()-S.mealTidyAt<5000)return false;S.mealTidyAt=Date.now();let ch=false;
