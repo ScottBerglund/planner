@@ -3688,7 +3688,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261214121608',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261214122916',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8453,10 +8453,12 @@ const skGMix=(g,o)=>{const st=skGStops(g);if(!st.length)return '#000000';if(o<=s
 let SKMCTX=null;const SKMP=new WeakMap();
 const skMaskMap=list=>{const m=new Map();for(const st of list||[])if(st.isMask&&st.id)m.set(st.id,st);
   /* a group used as the edge (Draw Inside/Outside on a group): its filled shapes, together */
-  for(const st of list||[]){const c=st.clip;if(typeof c==='string'&&c.startsWith('G:')&&!m.has(c)){const gid=c.slice(2);m.set(c,{id:c,grp:gid,isMask:true,mv:true,mem:(list||[]).filter(x=>x.g&&x.g.includes(gid)&&!x.clip&&!x.hid&&skMaskFilled(x))});}}return m;};
+  for(const st of list||[]){const c=st.clip;if(typeof c==='string'&&c.startsWith('G:')&&!m.has(c)){const gid=c.slice(2);m.set(c,{id:c,grp:gid,isMask:true,mv:true,mem:(list||[]).filter(x=>x.g&&x.g.includes(gid)&&!x.clip&&!x.hid&&skMaskFilled(x))});}
+    /* several shapes picked together (not grouped): the ids are in the clip itself */
+    else if(typeof c==='string'&&c.startsWith('S:')&&!m.has(c)){const ids=c.slice(2).split(',');m.set(c,{id:c,set:ids,isMask:true,mv:true,mem:(list||[]).filter(x=>x.id&&ids.includes(x.id)&&!x.hid&&skMaskFilled(x))});}}return m;};
 const SKMPG=new Map();
 /* the mask's outline as polygons (lines count as their outline), cached until it changes */
-function skMaskPoly(m){if(m&&m.grp){const k=m.mem.map(x=>(x.id||'')+':'+(x.m||0)+':'+(x.p?x.p.length+','+x.p[0]+','+x.p[1]:'')+':'+(x.r?x.r.length:'')).join('|');const c=SKMPG.get(m.id);if(c&&c.k===k)return c.mp;let mp=[];const lib=skPolyLib();try{const ps=m.mem.map(x=>skPFShape(x)).filter(x=>x&&x.length);mp=ps.length>1&&lib?lib.union(...ps):(ps[0]||[]);}catch(e){}SKMPG.set(m.id,{k,mp});return mp;}const k=JSON.stringify([m.p&&m.p.length,m.p&&m.p[0],m.p&&m.p[1],m.r&&m.r.length,m.m||0,m.v&&m.v.k]);const c=SKMP.get(m);if(c&&c.k===k)return c.mp;let mp=[];try{mp=skPFShape(m)||[];}catch(e){}SKMP.set(m,{k,mp});return mp;}
+function skMaskPoly(m){if(m&&m.mem){const k=m.mem.map(x=>(x.id||'')+':'+(x.m||0)+':'+(x.p?x.p.length+','+x.p[0]+','+x.p[1]:'')+':'+(x.r?x.r.length:'')).join('|');const c=SKMPG.get(m.id);if(c&&c.k===k)return c.mp;let mp=[];const lib=skPolyLib();try{const ps=m.mem.map(x=>skPFShape(x)).filter(x=>x&&x.length);mp=ps.length>1&&lib?lib.union(...ps):(ps[0]||[]);}catch(e){}SKMPG.set(m.id,{k,mp});return mp;}const k=JSON.stringify([m.p&&m.p.length,m.p&&m.p[0],m.p&&m.p[1],m.r&&m.r.length,m.m||0,m.v&&m.v.k]);const c=SKMP.get(m);if(c&&c.k===k)return c.mp;let mp=[];try{mp=skPFShape(m)||[];}catch(e){}SKMP.set(m,{k,mp});return mp;}
 function skMaskPath(ctx,m,s){const mp=skMaskPoly(m);ctx.beginPath();for(const poly of mp)for(const r of poly){if(r.length<3)continue;ctx.moveTo(r[0][0]*s,r[0][1]*s);for(let i=1;i<r.length;i++)ctx.lineTo(r[i][0]*s,r[i][1]*s);ctx.closePath();}}
 const skMaskD=m=>{let d='';for(const poly of skMaskPoly(m))for(const r of poly){if(r.length<3)continue;d+='M'+r.map(q=>(Math.round(q[0]*100)/100)+' '+(Math.round(q[1]*100)/100)).join('L')+'Z';}return d;};
 function skPaint(ctx,st,s){if(st.isMask&&!st.mv)return;if(st.bm&&st.bm!=='normal'&&!ctx._skbm){ctx.save();ctx.globalCompositeOperation=st.bm;ctx._skbm=1;try{skPaint(ctx,st,s);}finally{ctx._skbm=0;ctx.restore();}return;}if(st.clip&&SKMCTX){const m=SKMCTX.get(st.clip);if(m){ctx.save();skMaskPath(ctx,m,s);if(st.ci){ctx.rect(-1e6,-1e6,2e6,2e6);ctx.clip('evenodd');}else ctx.clip('nonzero');try{skPaint0(ctx,st,s);}finally{ctx.restore();}return;}}skPaint0(ctx,st,s);}
@@ -9069,10 +9071,13 @@ function skInsideTarget(list){list=(list||[]).filter(Boolean);if(!list.length)re
   const g0=list[0].g||[];const set=new Set(list);
   for(const gid of g0){if(!list.every(x=>x.g&&x.g.includes(gid)))continue;const mem=SKW.doc.strokes.filter(x=>x.g&&x.g.includes(gid)&&!x.clip);
     if(mem.every(x=>set.has(x))&&mem.some(skMaskFilled)&&!mem.some(x=>x.lk||x.hid))return {gid,mem};}
-  return list.length===1&&skInsideOk(list[0])?{st:list[0]}:null;}
+  if(list.length===1)return skInsideOk(list[0])?{st:list[0]}:null;
+  const fl=list.filter(x=>skMaskFilled(x)&&!x.clip&&!x.lk&&!x.hid);if(!fl.length)return null;return fl.length===1?{st:fl[0]}:{set:fl};}
 function skDrawInside(on,out){if(!SKW)return;const d=SKW.doc;if(on===true&&SKW.inside&&out!=null){const I=SKW.inside;I.out=!!out;const ms=I.made||new Set();let n=0;if(ms.size){const before=skSnap();d.strokes=d.strokes.map(x=>{if(!ms.has(x)||x.clip!==I.mid||!!x.ci===!!out)return x;const c=Object.assign({},x);if(out)c.ci=true;else delete c.ci;ms.delete(x);ms.add(c);n++;return c;});if(n){SKW.undo.push({type:'snap',before,after:skSnap()});SKW.redo.length=0;skSave();}}SKW.repaint&&SKW.repaint();render();flash((out?'Drawing outside':'Drawing inside')+(n?' \u00b7 '+n+(n===1?' line':' lines')+' switched':''));return;}
   if(on===false||(on==null&&SKW.inside)){if(!SKW.inside)return;SKW.inside=null;SKW.repaint&&SKW.repaint();render();flash('Drawing normally again');return;}
   const T=skInsideTarget(skSel());if(!T){flash('Select one filled shape, or a whole group, to draw inside or outside.');return;}
+  if(T.set){for(const x of T.set)if(!x.id)x.id=skNewId();const ids=T.set.map(x=>x.id).sort(),m0=T.set[0];if(m0.l&&d.layers.some(l=>l.id===m0.l))d.cur=m0.l;
+    SKW.inside={mid:'S:'+ids.join(','),set:ids,g:null,l:m0.l,out:!!out};SKW.sel=[];SKW.repaint&&SKW.repaint();render();flash('Drawing '+(out?'outside':'inside')+' '+ids.length+' shapes \u00b7 Esc or Done to stop');return;}
   if(T.gid){const m0=T.mem[0],chain=m0.g.slice(m0.g.indexOf(T.gid));if(m0.l&&d.layers.some(l=>l.id===m0.l))d.cur=m0.l;
     SKW.inside={mid:'G:'+T.gid,grp:T.gid,g:chain,l:m0.l,out:!!out};SKW.sel=[];SKW.repaint&&SKW.repaint();render();flash('Drawing '+(out?'outside':'inside')+' the group · Esc or Done to stop');return;}
   const m0=T.st;let mid=m0.id||skNewId(),g=m0.g?m0.g.slice():null;
@@ -9082,13 +9087,15 @@ function skDrawInside(on,out){if(!SKW)return;const d=SKW.doc;if(on===true&&SKW.i
   flash('Drawing '+(out?'outside':'inside')+' “'+skElName(m)+'” · Esc or Done to stop');}
 /* tag something new so it's kept inside (or outside) the shape or group, and grouped with it */
 function skInsideTag(st){const I=SKW&&SKW.inside;if(!I||!st)return st;(I.made||(I.made=new Set())).add(st);
+  if(I.set){if(!SKW.doc.strokes.some(x=>x.id&&I.set.includes(x.id))){SKW.inside=null;return st;}st.clip=I.mid;if(I.out)st.ci=true;else delete st.ci;if(I.l)st.l=I.l;if(!st.id)st.id=skNewId();return st;}
   if(I.grp){if(!SKW.doc.strokes.some(x=>x.g&&x.g.includes(I.grp)&&!x.clip)){SKW.inside=null;return st;}st.clip=I.mid;if(I.out)st.ci=true;else delete st.ci;st.g=I.g.slice();if(I.l)st.l=I.l;if(!st.id)st.id=skNewId();return st;}
   const m=SKW.doc.strokes.find(x=>x.id===I.mid&&x.isMask);if(!m){SKW.inside=null;return st;}
   st.clip=I.mid;if(I.out)st.ci=true;else delete st.ci;st.g=(m.g||I.g||[]).slice();if(m.l)st.l=m.l;if(!st.id)st.id=skNewId();return st;}
 /* new things inside go on top of what's already inside that shape or group, still inside its group */
-function skInsideAt(d,mid){const gid=String(mid).startsWith('G:')?String(mid).slice(2):null;let at=-1;d.strokes.forEach((x,i)=>{if(x.id===mid||x.clip===mid||(gid&&x.g&&x.g.includes(gid)))at=i;});return at<0?d.strokes.length:at+1;}
+function skInsideAt(d,mid){const gid=String(mid).startsWith('G:')?String(mid).slice(2):null,ids=String(mid).startsWith('S:')?String(mid).slice(2).split(','):null;let at=-1;d.strokes.forEach((x,i)=>{if(x.id===mid||x.clip===mid||(gid&&x.g&&x.g.includes(gid))||(ids&&x.id&&ids.includes(x.id)))at=i;});return at<0?d.strokes.length:at+1;}
 function skInsideBar(){const I=SKW&&SKW.inside;if(!I)return null;let nm;
-  if(I.grp){const n=SKW.doc.strokes.filter(x=>x.g&&x.g.includes(I.grp)&&!x.clip).length;if(!n){SKW.inside=null;return null;}nm='Group ('+n+')';}
+  if(I.set){const n=SKW.doc.strokes.filter(x=>x.id&&I.set.includes(x.id)).length;if(!n){SKW.inside=null;return null;}nm=n+(n===1?' shape':' shapes');}
+  else if(I.grp){const n=SKW.doc.strokes.filter(x=>x.g&&x.g.includes(I.grp)&&!x.clip).length;if(!n){SKW.inside=null;return null;}nm='Group ('+n+')';}
   else{const m=SKW.doc.strokes.find(x=>x.id===I.mid&&x.isMask);if(!m){SKW.inside=null;return null;}nm='“'+skElName(m)+'”';}
   return h('div',{class:'skisobar skinsidebar',role:'status','aria-label':'Drawing inside'},
     h('button',{type:'button',class:'skisodone',title:'Stop drawing inside (Esc)','aria-label':'Stop drawing inside',onclick:()=>skDrawInside(false)},'✕ Done'),
@@ -9104,7 +9111,7 @@ function skInsideBar(){const I=SKW&&SKW.inside;if(!I)return null;let nm;
 const skExpandable=st=>!!(st&&!st.lk&&st.t!=='hl'&&(st.clip||st.isMask||(!skIsFill(st)&&st.p&&st.p.length>=6&&skStrokeOn(st)&&!st.ns)));
 function skExpand(o){o=Object.assign({stroke:true,fill:true,clip:true},o||{});if(!SKW)return;const d=SKW.doc,lib=skPolyLib();if(!lib){flash('Expand isn’t available here.');return;}
   const want=new Set(o.ids?d.strokes.filter(x=>o.ids.includes(x.id)):skSel());if(!want.size){flash('Select something to expand.');return;}
-  if(o.clip)for(const m of [...want]){if(m.isMask)for(const x of d.strokes)if(x.clip===m.id)want.add(x);for(const gid of m.g||[])for(const x of d.strokes)if(x.clip==='G:'+gid)want.add(x);}
+  if(o.clip)for(const m of [...want]){if(m.isMask)for(const x of d.strokes)if(x.clip===m.id)want.add(x);for(const gid of m.g||[])for(const x of d.strokes)if(x.clip==='G:'+gid)want.add(x);if(m.id)for(const x of d.strokes)if(typeof x.clip==='string'&&x.clip.startsWith('S:')&&x.clip.slice(2).split(',').includes(m.id))want.add(x);}
   const MMa=skMaskMap(d.strokes),before=skSnap(),made=[];let n=0;
   const mk=(mp,col,src,grad)=>{const res=[];for(const poly of mp||[]){if(!poly||!poly.length)continue;let sh=null;try{sh=skRingShape(poly.length===1?poly[0]:skKeyhole(poly),col,src.l,null,true);}catch(e){}if(sh){if(src.bm)sh.bm=src.bm;if(src.g)sh.g=src.g.slice();if(grad)sh.pg=JSON.parse(JSON.stringify(grad));if(src.lk)sh.lk=src.lk;res.push(sh);}}return res;};
   const fillMp=st=>{const r=[];for(let j=0;j+1<st.p.length;j+=3)r.push([st.p[j],st.p[j+1]]);r.push(r[0].slice());try{return lib.union([[r]]);}catch(e){return [[r]];}};
