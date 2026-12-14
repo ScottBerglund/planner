@@ -3688,7 +3688,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261214115324',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261214120308',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8451,9 +8451,12 @@ const skGMix=(g,o)=>{const st=skGStops(g);if(!st.length)return '#000000';if(o<=s
    A mask is an ordinary shape marked isMask (mv: still drawn, as the visible water etc.); items clipped by it carry clip: <mask id>.
    They share a group so they select and move together. Ctrl+7 makes one, Ctrl+Alt+7 releases it. */
 let SKMCTX=null;const SKMP=new WeakMap();
-const skMaskMap=list=>{const m=new Map();for(const st of list||[])if(st.isMask&&st.id)m.set(st.id,st);return m;};
+const skMaskMap=list=>{const m=new Map();for(const st of list||[])if(st.isMask&&st.id)m.set(st.id,st);
+  /* a group used as the edge (Draw Inside/Outside on a group): its filled shapes, together */
+  for(const st of list||[]){const c=st.clip;if(typeof c==='string'&&c.startsWith('G:')&&!m.has(c)){const gid=c.slice(2);m.set(c,{id:c,grp:gid,isMask:true,mv:true,mem:(list||[]).filter(x=>x.g&&x.g.includes(gid)&&!x.clip&&!x.hid&&skMaskFilled(x))});}}return m;};
+const SKMPG=new Map();
 /* the mask's outline as polygons (lines count as their outline), cached until it changes */
-function skMaskPoly(m){const k=JSON.stringify([m.p&&m.p.length,m.p&&m.p[0],m.p&&m.p[1],m.r&&m.r.length,m.m||0,m.v&&m.v.k]);const c=SKMP.get(m);if(c&&c.k===k)return c.mp;let mp=[];try{mp=skPFShape(m)||[];}catch(e){}SKMP.set(m,{k,mp});return mp;}
+function skMaskPoly(m){if(m&&m.grp){const k=m.mem.map(x=>(x.id||'')+':'+(x.m||0)+':'+(x.p?x.p.length+','+x.p[0]+','+x.p[1]:'')+':'+(x.r?x.r.length:'')).join('|');const c=SKMPG.get(m.id);if(c&&c.k===k)return c.mp;let mp=[];const lib=skPolyLib();try{const ps=m.mem.map(x=>skPFShape(x)).filter(x=>x&&x.length);mp=ps.length>1&&lib?lib.union(...ps):(ps[0]||[]);}catch(e){}SKMPG.set(m.id,{k,mp});return mp;}const k=JSON.stringify([m.p&&m.p.length,m.p&&m.p[0],m.p&&m.p[1],m.r&&m.r.length,m.m||0,m.v&&m.v.k]);const c=SKMP.get(m);if(c&&c.k===k)return c.mp;let mp=[];try{mp=skPFShape(m)||[];}catch(e){}SKMP.set(m,{k,mp});return mp;}
 function skMaskPath(ctx,m,s){const mp=skMaskPoly(m);ctx.beginPath();for(const poly of mp)for(const r of poly){if(r.length<3)continue;ctx.moveTo(r[0][0]*s,r[0][1]*s);for(let i=1;i<r.length;i++)ctx.lineTo(r[i][0]*s,r[i][1]*s);ctx.closePath();}}
 const skMaskD=m=>{let d='';for(const poly of skMaskPoly(m))for(const r of poly){if(r.length<3)continue;d+='M'+r.map(q=>(Math.round(q[0]*100)/100)+' '+(Math.round(q[1]*100)/100)).join('L')+'Z';}return d;};
 function skPaint(ctx,st,s){if(st.isMask&&!st.mv)return;if(st.bm&&st.bm!=='normal'&&!ctx._skbm){ctx.save();ctx.globalCompositeOperation=st.bm;ctx._skbm=1;try{skPaint(ctx,st,s);}finally{ctx._skbm=0;ctx.restore();}return;}if(st.clip&&SKMCTX){const m=SKMCTX.get(st.clip);if(m){ctx.save();skMaskPath(ctx,m,s);if(st.ci){ctx.rect(-1e6,-1e6,2e6,2e6);ctx.clip('evenodd');}else ctx.clip('nonzero');try{skPaint0(ctx,st,s);}finally{ctx.restore();}return;}}skPaint0(ctx,st,s);}
@@ -8886,7 +8889,7 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
     if(skTool()==='fill'){S.inking=false;const [x,y]=pt(e),lr=live.getBoundingClientRect();
       /* inside a hole of a shape the same color you're filling with (a blob brush shape, say): the hole closes and it becomes one solid shape. Alt+click always makes a separate fill. */
       if(!e.altKey&&skFillHole(doc,x,y,skColor()))return;
-      const cs=[fromS(0,0),fromS(lr.width,0),fromS(lr.width,lr.height),fromS(0,lr.height)],rx0=Math.min(...cs.map(q=>q[0])),ry0=Math.min(...cs.map(q=>q[1])),rx1=Math.max(...cs.map(q=>q[0])),ry1=Math.max(...cs.map(q=>q[1])),region=inf?{x:rx0,y:ry0,w:rx1-rx0,h:ry1-ry0}:(()=>{const OX=doc.ox||0,OY=doc.oy||0,a=Math.min(rx0,OX),b=Math.min(ry0,OY);return {x:a,y:b,w:Math.max(rx1,OX+W)-a,h:Math.max(ry1,OY+H)-b};})(),k=Math.min(inf?V.z:2,2600/Math.max(region.w,region.h));
+      const cs=[fromS(0,0),fromS(lr.width,0),fromS(lr.width,lr.height),fromS(0,lr.height)],rx0=Math.min(...cs.map(q=>q[0])),ry0=Math.min(...cs.map(q=>q[1])),rx1=Math.max(...cs.map(q=>q[0])),ry1=Math.max(...cs.map(q=>q[1])),region=inf?{x:rx0,y:ry0,w:rx1-rx0,h:ry1-ry0}:(()=>{const OX=doc.ox||0,OY=doc.oy||0,a=Math.min(rx0,OX),b=Math.min(ry0,OY);return {x:a,y:b,w:Math.max(rx1,OX+W)-a,h:Math.max(ry1,OY+H)-b};})(),k=Math.min(inf?Math.max(V.z,2):3,3000/Math.max(region.w,region.h));
       const res=skFillCompute(skVisStrokes(doc).filter(skInIso),region,k,x,y,false,6*k/V.z);/* gaps up to ~6 screen pixels count as closed */
       if(res.err){flash(res.err==='line'?'Tap inside a shape, not on a line.':res.err==='open'?'That area isn’t closed. Close the shape (or zoom out so all of it is on screen) and try again.':'Tap inside the drawing.');return;}
       const f={t:'fill',c:skColor(),p:[],r:res.rings,l:doc.cur,seed:[Math.round(x*10)/10,Math.round(y*10)/10],...(S.skBm&&S.skBm!=='normal'?{bm:S.skBm}:{})};
@@ -9059,26 +9062,40 @@ function skIsoExit(all){if(!SKW||!SKW.iso)return;/* new lines drawn inside an is
    The shape becomes a clipping mask (still shown); new lines, blobs, shapes and fills are clipped by it and
    grouped with it, so they stay editable and move with it. Esc or Done goes back to drawing normally. */
 const skInsideOk=st=>!!(st&&!st.lk&&!st.hid&&(st.isMask||skIsFill(st)||(st.vp&&st.pf)));
+const skMaskFilled=x=>!!(x&&(skIsFill(x)||skHasPFill(x)||(x.vp&&x.pf)));
+/* what Draw Inside/Outside would use: one filled shape, or a whole group (its filled shapes together make the edge) */
+function skInsideTarget(list){list=(list||[]).filter(Boolean);if(!list.length)return null;
+  if(list.length===1&&!(list[0].g&&list[0].g.length&&SKW.doc.strokes.filter(x=>x.g&&x.g.includes(list[0].g[list[0].g.length-1])).length>1))return skInsideOk(list[0])?{st:list[0]}:null;
+  const g0=list[0].g||[];const set=new Set(list);
+  for(const gid of g0){if(!list.every(x=>x.g&&x.g.includes(gid)))continue;const mem=SKW.doc.strokes.filter(x=>x.g&&x.g.includes(gid)&&!x.clip);
+    if(mem.every(x=>set.has(x))&&mem.some(skMaskFilled)&&!mem.some(x=>x.lk||x.hid))return {gid,mem};}
+  return list.length===1&&skInsideOk(list[0])?{st:list[0]}:null;}
 function skDrawInside(on,out){if(!SKW)return;const d=SKW.doc;if(on===true&&SKW.inside&&out!=null){SKW.inside.out=!!out;render();flash(out?'Drawing outside':'Drawing inside');return;}
   if(on===false||(on==null&&SKW.inside)){if(!SKW.inside)return;SKW.inside=null;SKW.repaint&&SKW.repaint();render();flash('Drawing normally again');return;}
-  const sel=skSel(),m0=sel.length===1?sel[0]:null;if(!skInsideOk(m0)){flash('Select one filled shape to draw inside (a blob, a fill or a filled Pen shape).');return;}
-  let mid=m0.id||skNewId(),g=m0.g?m0.g.slice():null;
+  const T=skInsideTarget(skSel());if(!T){flash('Select one filled shape, or a whole group, to draw inside or outside.');return;}
+  if(T.gid){const m0=T.mem[0],chain=m0.g.slice(m0.g.indexOf(T.gid));if(m0.l&&d.layers.some(l=>l.id===m0.l))d.cur=m0.l;
+    SKW.inside={mid:'G:'+T.gid,grp:T.gid,g:chain,l:m0.l,out:!!out};SKW.sel=[];SKW.repaint&&SKW.repaint();render();flash('Drawing '+(out?'outside':'inside')+' the group · Esc or Done to stop');return;}
+  const m0=T.st;let mid=m0.id||skNewId(),g=m0.g?m0.g.slice():null;
   if(!m0.isMask){const gid='g'+skNewId();g=(m0.g||[]).concat([gid]);skLayerAct(dd=>{dd.strokes=dd.strokes.map(st=>st===m0?Object.assign({},st,{id:mid,isMask:true,mv:true,clip:null,g}):st);});}
-  const m=d.strokes.find(x=>x.id===mid&&x.isMask);if(!m){flash('Couldn\u2019t use that shape.');return;}
+  const m=d.strokes.find(x=>x.id===mid&&x.isMask);if(!m){flash('Couldn’t use that shape.');return;}
   if(m.l&&d.layers.some(l=>l.id===m.l))d.cur=m.l;SKW.inside={mid,g:(m.g||[]).slice(),out:!!out};SKW.sel=[];SKW.repaint&&SKW.repaint();render();
-  flash('Drawing '+(out?'outside':'inside')+' \u201c'+skElName(m)+'\u201d \u00b7 Esc or Done to stop');}
-/* tag something new so it's kept inside the shape (and grouped with it) */
-function skInsideTag(st){const I=SKW&&SKW.inside;if(!I||!st)return st;const m=SKW.doc.strokes.find(x=>x.id===I.mid&&x.isMask);if(!m){SKW.inside=null;return st;}
+  flash('Drawing '+(out?'outside':'inside')+' “'+skElName(m)+'” · Esc or Done to stop');}
+/* tag something new so it's kept inside (or outside) the shape or group, and grouped with it */
+function skInsideTag(st){const I=SKW&&SKW.inside;if(!I||!st)return st;
+  if(I.grp){if(!SKW.doc.strokes.some(x=>x.g&&x.g.includes(I.grp)&&!x.clip)){SKW.inside=null;return st;}st.clip=I.mid;if(I.out)st.ci=true;else delete st.ci;st.g=I.g.slice();if(I.l)st.l=I.l;if(!st.id)st.id=skNewId();return st;}
+  const m=SKW.doc.strokes.find(x=>x.id===I.mid&&x.isMask);if(!m){SKW.inside=null;return st;}
   st.clip=I.mid;if(I.out)st.ci=true;else delete st.ci;st.g=(m.g||I.g||[]).slice();if(m.l)st.l=m.l;if(!st.id)st.id=skNewId();return st;}
-/* new things inside go on top of what's already inside that shape, still inside its group */
-function skInsideAt(d,mid){let at=-1;d.strokes.forEach((x,i)=>{if(x.id===mid||x.clip===mid)at=i;});return at<0?d.strokes.length:at+1;}
-function skInsideBar(){const I=SKW&&SKW.inside;if(!I)return null;const m=SKW.doc.strokes.find(x=>x.id===I.mid&&x.isMask);if(!m){SKW.inside=null;return null;}
+/* new things inside go on top of what's already inside that shape or group, still inside its group */
+function skInsideAt(d,mid){const gid=String(mid).startsWith('G:')?String(mid).slice(2):null;let at=-1;d.strokes.forEach((x,i)=>{if(x.id===mid||x.clip===mid||(gid&&x.g&&x.g.includes(gid)))at=i;});return at<0?d.strokes.length:at+1;}
+function skInsideBar(){const I=SKW&&SKW.inside;if(!I)return null;let nm;
+  if(I.grp){const n=SKW.doc.strokes.filter(x=>x.g&&x.g.includes(I.grp)&&!x.clip).length;if(!n){SKW.inside=null;return null;}nm='Group ('+n+')';}
+  else{const m=SKW.doc.strokes.find(x=>x.id===I.mid&&x.isMask);if(!m){SKW.inside=null;return null;}nm='“'+skElName(m)+'”';}
   return h('div',{class:'skisobar skinsidebar',role:'status','aria-label':'Drawing inside'},
-    h('button',{type:'button',class:'skisodone',title:'Stop drawing inside (Esc)','aria-label':'Stop drawing inside',onclick:()=>skDrawInside(false)},'\u2715 Done'),
+    h('button',{type:'button',class:'skisodone',title:'Stop drawing inside (Esc)','aria-label':'Stop drawing inside',onclick:()=>skDrawInside(false)},'✕ Done'),
     h('div',{class:'tabs rsort skinsw',role:'group','aria-label':'Draw inside or outside'},
       h('button',{type:'button','aria-pressed':String(!I.out),onclick:()=>skDrawInside(true,false)},'Inside'),
       h('button',{type:'button','aria-pressed':String(!!I.out),onclick:()=>skDrawInside(true,true)},'Outside')),
-    h('span',{class:'skisol'},'\u201c'+skElName(m)+'\u201d'));}
+    h('span',{class:'skisol'},nm));}
 /* ---------- Expand (like Illustrator's Object › Expand, plus Crop for clipping): live things become plain filled shapes.
    Stroke: every line (brushes, art brushes, Pen outlines) becomes a solid shape in its exact look.
    Fill: a Pen shape with both fill and outline splits into a fill shape and an outline shape.
@@ -9087,7 +9104,7 @@ function skInsideBar(){const I=SKW&&SKW.inside;if(!I)return null;const m=SKW.doc
 const skExpandable=st=>!!(st&&!st.lk&&st.t!=='hl'&&(st.clip||st.isMask||(!skIsFill(st)&&st.p&&st.p.length>=6&&skStrokeOn(st)&&!st.ns)));
 function skExpand(o){o=Object.assign({stroke:true,fill:true,clip:true},o||{});if(!SKW)return;const d=SKW.doc,lib=skPolyLib();if(!lib){flash('Expand isn’t available here.');return;}
   const want=new Set(o.ids?d.strokes.filter(x=>o.ids.includes(x.id)):skSel());if(!want.size){flash('Select something to expand.');return;}
-  if(o.clip)for(const m of [...want])if(m.isMask)for(const x of d.strokes)if(x.clip===m.id)want.add(x);
+  if(o.clip)for(const m of [...want]){if(m.isMask)for(const x of d.strokes)if(x.clip===m.id)want.add(x);for(const gid of m.g||[])for(const x of d.strokes)if(x.clip==='G:'+gid)want.add(x);}
   const MMa=skMaskMap(d.strokes),before=skSnap(),made=[];let n=0;
   const mk=(mp,col,src,grad)=>{const res=[];for(const poly of mp||[]){if(!poly||!poly.length)continue;let sh=null;try{sh=skRingShape(poly.length===1?poly[0]:skKeyhole(poly),col,src.l,null,true);}catch(e){}if(sh){if(src.bm)sh.bm=src.bm;if(src.g)sh.g=src.g.slice();if(grad)sh.pg=JSON.parse(JSON.stringify(grad));if(src.lk)sh.lk=src.lk;res.push(sh);}}return res;};
   const fillMp=st=>{const r=[];for(let j=0;j+1<st.p.length;j+=3)r.push([st.p[j],st.p[j+1]]);r.push(r[0].slice());try{return lib.union([[r]]);}catch(e){return [[r]];}};
@@ -9872,8 +9889,8 @@ function skCtxView(){const m=S.skCtx;if(!m||!SKW)return null;const d=SKW.doc,lis
     list.length>1&&!list.some(st=>st.clip||st.isMask)?row('clip','Make clipping mask  (Ctrl+7) — top shape clips the rest',()=>{SKW.sel=list;skClipMake();}):null,
     list.some(st=>st.clip||st.isMask)?row('clip','Release clipping mask  (Ctrl+Alt+7)',()=>{SKW.sel=list;skClipRelease();}):null,
     list.some(st=>st.isMask)?row('eye',list.some(st=>st.isMask&&st.mv)?'Hide the mask shape':'Show the mask shape',()=>{SKW.sel=list;skClipShowMask(!list.some(st=>st.isMask&&st.mv));}):null,
-    SKW.inside?row('clip','Stop drawing '+(SKW.inside.out?'outside':'inside')+'  (Esc)',()=>skDrawInside(false)):list.length===1&&skInsideOk(list[0])?row('clip','Draw inside  (Shift+D)',()=>{SKW.sel=list;skDrawInside(true,false);}):null,
-    !SKW.inside&&list.length===1&&skInsideOk(list[0])?row('clip','Draw outside',()=>{SKW.sel=list;skDrawInside(true,true);}):null,
+    SKW.inside?row('clip','Stop drawing '+(SKW.inside.out?'outside':'inside')+'  (Esc)',()=>skDrawInside(false)):skInsideTarget(list)?row('clip','Draw inside  (Shift+D)',()=>{SKW.sel=list;skDrawInside(true,false);}):null,
+    !SKW.inside&&skInsideTarget(list)?row('clip','Draw outside',()=>{SKW.sel=list;skDrawInside(true,true);}):null,
     list.some(skExpandable)?row('outl','Expand\u2026',()=>{S.skExp={x:S.skCtx?S.skCtx.x:200,y:S.skCtx?S.skCtx.y:200,ids:list.map(x=>x.id)};}):null,
     SKW.iso?row('up','Exit isolation  (Esc)',()=>skIsoExit(true)):row('eye','Isolate  (double-click or double-tap)',()=>skIsoEnter(list[list.length-1])),
     list.some(skOutlinable)?row('outl','Create outlines  (Ctrl+Shift+O)',()=>skCreateOutlines(list)):null,
@@ -12642,6 +12659,11 @@ function skFillCompute(strokes,region,k,wx,wy,edgesClose,gap){
     let front=[],na=0;for(let i=0;i<W*H;i++)if(m[i]){front.push(i);na++;}
     for(let step=0;step<gr+2&&front.length;step++){const nf=[];for(const i of front){const x=i%W,y=(i-x)/W;
       for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=yy*W+xx;if(!m[j]&&!wall0[j]){m[j]=1;nf.push(j);na++;}}}front=nf;}
+    {/* sharp corners: distance to the nearest line, then flow from the fill only "downhill" (into narrower spots) while it's narrow */
+      const Dw=new Int32Array(W*H).fill(1e9);let q=[];for(let i=0;i<W*H;i++)if(wall0[i]){Dw[i]=0;q.push(i);}
+      while(q.length){const nq=[];for(const i of q){const x=i%W,d1=Dw[i]+1;if(x>0&&Dw[i-1]>d1){Dw[i-1]=d1;nq.push(i-1);}if(x<W-1&&Dw[i+1]>d1){Dw[i+1]=d1;nq.push(i+1);}if(i>=W&&Dw[i-W]>d1){Dw[i-W]=d1;nq.push(i-W);}if(i+W<W*H&&Dw[i+W]>d1){Dw[i+W]=d1;nq.push(i+W);}}q=nq;}
+      const lim=gr+2;let f=[];for(let i=0;i<W*H;i++)if(m[i]&&Dw[i]<=lim+1)f.push(i);
+      while(f.length){const nf=[];for(const i of f){const x=i%W;for(const o of [-1,1,-W,W]){const j=i+o;if(j<0||j>=W*H||m[j]||wall0[j])continue;if(Math.abs(j%W-x)>1)continue;if(Dw[j]>Dw[i]||Dw[j]>lim)continue;m[j]=1;na++;nf.push(j);}}f=nf;}}
     /* the exact fill is used unless it ran out through a gap (much bigger than the gap-closed shape) */
     if(bOk&&B.n<=na*1.5+64){m=B.m;exact=true;}}
   /* tuck the fill under the lines around it, out to their middle (never past them into open paper), so simplifying or
@@ -12657,6 +12679,10 @@ function skFillCompute(strokes,region,k,wx,wy,edgesClose,gap){
   /* filled shapes (blob brush, closed shapes, other fills) get a small fixed tuck, ~2px: enough to hide the soft seam, never enough to show past them */
   {const steps=Math.max(1,Math.round(2*k));let f=[];for(let i=0;i<W*H;i++)if(M[i])f.push(i);const nb=[-1,1,-W,W];
     for(let st=0;st<steps&&f.length;st++){const nf=[];for(const i of f){const x=i%W;for(const o of nb){const j=i+o;if(j<0||j>=W*H||M[j]||!wall0[j]||line0[j])continue;if(Math.abs(j%W-x)>1)continue;M[j]=1;nf.push(j);}}f=nf;}}
+  {const lab=new Int32Array(W*H),sizes=[0];let main=0;for(let i=0;i<W*H;i++){if(!M[i]||lab[i])continue;const id=sizes.length;let n=0;const st=[i];lab[i]=id;
+      while(st.length){const c=st.pop();n++;const x=c%W;for(const o of [-1,1,-W,W]){const j=c+o;if(j<0||j>=W*H||lab[j]||!M[j])continue;if(Math.abs(j%W-x)>1)continue;lab[j]=id;st.push(j);}}sizes.push(n);}
+    main=lab[s0]||sizes.indexOf(Math.max(...sizes));const big=Math.max(...sizes);
+    for(let i=0;i<W*H;i++)if(M[i]&&lab[i]!==main&&sizes[lab[i]]<big*.02)M[i]=0;}
   /* trace the edges of the filled pixels into closed rings (filled side on the left) */
   const edges=new Map(),key=(x,y)=>y*(W+1)+x,add=(x0,y0,x1,y1)=>{const k0=key(x0,y0);let a=edges.get(k0);if(!a)edges.set(k0,a=[]);a.push([x1,y1]);};
   const at=(x,y)=>x>=0&&y>=0&&x<W&&y<H&&M[y*W+x];
