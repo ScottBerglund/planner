@@ -3688,7 +3688,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261214120308',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261214121608',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -9070,7 +9070,7 @@ function skInsideTarget(list){list=(list||[]).filter(Boolean);if(!list.length)re
   for(const gid of g0){if(!list.every(x=>x.g&&x.g.includes(gid)))continue;const mem=SKW.doc.strokes.filter(x=>x.g&&x.g.includes(gid)&&!x.clip);
     if(mem.every(x=>set.has(x))&&mem.some(skMaskFilled)&&!mem.some(x=>x.lk||x.hid))return {gid,mem};}
   return list.length===1&&skInsideOk(list[0])?{st:list[0]}:null;}
-function skDrawInside(on,out){if(!SKW)return;const d=SKW.doc;if(on===true&&SKW.inside&&out!=null){SKW.inside.out=!!out;render();flash(out?'Drawing outside':'Drawing inside');return;}
+function skDrawInside(on,out){if(!SKW)return;const d=SKW.doc;if(on===true&&SKW.inside&&out!=null){const I=SKW.inside;I.out=!!out;const ms=I.made||new Set();let n=0;if(ms.size){const before=skSnap();d.strokes=d.strokes.map(x=>{if(!ms.has(x)||x.clip!==I.mid||!!x.ci===!!out)return x;const c=Object.assign({},x);if(out)c.ci=true;else delete c.ci;ms.delete(x);ms.add(c);n++;return c;});if(n){SKW.undo.push({type:'snap',before,after:skSnap()});SKW.redo.length=0;skSave();}}SKW.repaint&&SKW.repaint();render();flash((out?'Drawing outside':'Drawing inside')+(n?' \u00b7 '+n+(n===1?' line':' lines')+' switched':''));return;}
   if(on===false||(on==null&&SKW.inside)){if(!SKW.inside)return;SKW.inside=null;SKW.repaint&&SKW.repaint();render();flash('Drawing normally again');return;}
   const T=skInsideTarget(skSel());if(!T){flash('Select one filled shape, or a whole group, to draw inside or outside.');return;}
   if(T.gid){const m0=T.mem[0],chain=m0.g.slice(m0.g.indexOf(T.gid));if(m0.l&&d.layers.some(l=>l.id===m0.l))d.cur=m0.l;
@@ -9081,7 +9081,7 @@ function skDrawInside(on,out){if(!SKW)return;const d=SKW.doc;if(on===true&&SKW.i
   if(m.l&&d.layers.some(l=>l.id===m.l))d.cur=m.l;SKW.inside={mid,g:(m.g||[]).slice(),out:!!out};SKW.sel=[];SKW.repaint&&SKW.repaint();render();
   flash('Drawing '+(out?'outside':'inside')+' “'+skElName(m)+'” · Esc or Done to stop');}
 /* tag something new so it's kept inside (or outside) the shape or group, and grouped with it */
-function skInsideTag(st){const I=SKW&&SKW.inside;if(!I||!st)return st;
+function skInsideTag(st){const I=SKW&&SKW.inside;if(!I||!st)return st;(I.made||(I.made=new Set())).add(st);
   if(I.grp){if(!SKW.doc.strokes.some(x=>x.g&&x.g.includes(I.grp)&&!x.clip)){SKW.inside=null;return st;}st.clip=I.mid;if(I.out)st.ci=true;else delete st.ci;st.g=I.g.slice();if(I.l)st.l=I.l;if(!st.id)st.id=skNewId();return st;}
   const m=SKW.doc.strokes.find(x=>x.id===I.mid&&x.isMask);if(!m){SKW.inside=null;return st;}
   st.clip=I.mid;if(I.out)st.ci=true;else delete st.ci;st.g=(m.g||I.g||[]).slice();if(m.l)st.l=m.l;if(!st.id)st.id=skNewId();return st;}
@@ -9439,7 +9439,7 @@ function skBlobCommit(st,o){o=o||{};skBlobSmoothW(st);if(o.at==null)skInsideTag(
     const outs=[];for(const poly of P){{const sh=skRingShape(poly.length===1?poly[0]:skKeyhole(poly),s0.c,lid,fixed,true);if(sh){outs.push(sh);continue;}}
       const rs=[];for(const r of poly){const q=skRDPRing(r,.15);if(q.length<3)continue;const o=[];for(const [x,y] of q)o.push(Math.round(x*10)/10,Math.round(y*10)/10);if(o.length>=6)rs.push(o);}
       if(rs.length)outs.push(Object.assign({t:'fill',c:s0.c,p:[],r:rs,l:lid,id:skNewId(),m:Date.now(),ov:true},s0.bm?{bm:s0.bm}:{}));}
-    if(!outs.length)continue;if(s0.clip)for(const x of outs){x.clip=s0.clip;if(s0.g)x.g=s0.g.slice();}
+    if(!outs.length)continue;if(s0.clip)for(const x of outs){x.clip=s0.clip;if(s0.ci)x.ci=true;if(s0.g)x.g=s0.g.slice();if(SKW.inside&&SKW.inside.made)SKW.inside.made.add(x);}
     /* the blob you just painted is on top, so the merged shape goes on top too (not back to where the oldest piece was) */
     let at=d.strokes.length;if(o.at!=null){/* Create outlines: the shape stays where the line was (or at the front-most piece it merged with) */let a=Math.min(o.at,d.strokes.length);if(hit.length){const set=new Set(hit),idx=hit.map(x=>d.strokes.indexOf(x));a=Math.max(a,Math.max(...idx)+1);a-=idx.filter(i=>i<a).length;d.strokes=d.strokes.filter(x=>!set.has(x));}at=a;}
     else if(hit.length){const set=new Set(hit);d.strokes=d.strokes.filter(x=>!set.has(x));at=d.strokes.length;}
@@ -9891,6 +9891,7 @@ function skCtxView(){const m=S.skCtx;if(!m||!SKW)return null;const d=SKW.doc,lis
     list.some(st=>st.isMask)?row('eye',list.some(st=>st.isMask&&st.mv)?'Hide the mask shape':'Show the mask shape',()=>{SKW.sel=list;skClipShowMask(!list.some(st=>st.isMask&&st.mv));}):null,
     SKW.inside?row('clip','Stop drawing '+(SKW.inside.out?'outside':'inside')+'  (Esc)',()=>skDrawInside(false)):skInsideTarget(list)?row('clip','Draw inside  (Shift+D)',()=>{SKW.sel=list;skDrawInside(true,false);}):null,
     !SKW.inside&&skInsideTarget(list)?row('clip','Draw outside',()=>{SKW.sel=list;skDrawInside(true,true);}):null,
+    list.some(x=>x.clip)?row('clip',list.filter(x=>x.clip).every(x=>x.ci)?'Switch to inside':'Switch to outside',()=>{const toOut=!list.filter(x=>x.clip).every(x=>x.ci);skEditSel(list.filter(x=>x.clip),()=>(toOut?{ci:true}:{ci:null}));flash(toOut?'Now kept outside':'Now kept inside');}):null,
     list.some(skExpandable)?row('outl','Expand\u2026',()=>{S.skExp={x:S.skCtx?S.skCtx.x:200,y:S.skCtx?S.skCtx.y:200,ids:list.map(x=>x.id)};}):null,
     SKW.iso?row('up','Exit isolation  (Esc)',()=>skIsoExit(true)):row('eye','Isolate  (double-click or double-tap)',()=>skIsoEnter(list[list.length-1])),
     list.some(skOutlinable)?row('outl','Create outlines  (Ctrl+Shift+O)',()=>skCreateOutlines(list)):null,
