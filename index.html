@@ -3688,7 +3688,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261214125253',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261214125726',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -9759,15 +9759,21 @@ function skArrange(dir,list){list=list||skSel();const sel=new Set(list);if(!sel.
     for(const L of lids){const idx=[];a.forEach((st,i)=>{if(skLid(d,st)===L)idx.push(i);});
       /* lay the layer out in the order it's actually drawn (older bucket fills sit at the bottom) and make that order the real one */
       let q=skOrder(idx.map(i=>a[i])).map(st=>skIsFill(st)&&st.seed&&!st.ov?(()=>{const c=Object.assign({},st,{ov:true});if(sel.has(st)){sel.delete(st);sel.add(c);}return c;})():st);
-      const B=q.map(skArrBB),hitBB=(i,j)=>B[i]&&B[j]&&B[i][0]<=B[j][2]&&B[j][0]<=B[i][2]&&B[i][1]<=B[j][3]&&B[j][1]<=B[i][3];
-      const order=q.map((_,i)=>i);/* positions as indexes into q */
+      /* groups move as one block (and other groups are stepped past whole): work on units, not single items */
+      const I=SKW.iso,uk=(st,i)=>{const g=st.g;if(!g||!g.length)return 'i'+i;if(I&&I.g&&g.includes(I.g)){const k=g.indexOf(I.g);return k>0?'g'+g[k-1]:'i'+i;}return 'g'+g[g.length-1];};
+      const um=new Map();q.forEach((st,i)=>{const key=uk(st,i);if(!um.has(key))um.set(key,[]);um.get(key).push(i);});
+      const U=[...um.values()].sort((x,y)=>x[x.length-1]-y[y.length-1]);
+      const bbOf=m=>{let b=null;for(const i of m){const c=skArrBB(q[i]);if(!c)continue;b=b?[Math.min(b[0],c[0]),Math.min(b[1],c[1]),Math.max(b[2],c[2]),Math.max(b[3],c[3])]:c.slice();}return b;};
+      const B=U.map(bbOf),hitBB=(i,j)=>B[i]&&B[j]&&B[i][0]<=B[j][2]&&B[j][0]<=B[i][2]&&B[i][1]<=B[j][3]&&B[j][1]<=B[i][3];
+      const usel=new Set(U.map((m,u)=>m.some(i=>sel.has(q[i]))?u:-1).filter(u=>u>=0));
+      const order=U.map((_,u)=>u);/* positions as indexes into U */
       const pos=()=>{const p=new Map();order.forEach((qi,k)=>p.set(qi,k));return p;};
-      const mine=q.map((st,i)=>sel.has(st)?i:-1).filter(i=>i>=0);
+      const mine=[...usel].sort((x,y)=>x-y);
       for(const qi of dir>0?mine.slice().reverse():mine){const P=pos(),k=P.get(qi);let t=-1;
-        if(dir>0){for(let j=k+1;j<order.length;j++){const o=order[j];if(sel.has(q[o]))continue;if(hitBB(qi,o)){t=j;break;}}if(t<0)continue;order.splice(k,1);order.splice(t,0,qi);}
-        else{for(let j=k-1;j>=0;j--){const o=order[j];if(sel.has(q[o]))continue;if(hitBB(qi,o)){t=j;break;}}if(t<0)continue;order.splice(k,1);order.splice(t,0,qi);}
+        if(dir>0){for(let j=k+1;j<order.length;j++){const o=order[j];if(usel.has(o))continue;if(hitBB(qi,o)){t=j;break;}}if(t<0)continue;order.splice(k,1);order.splice(t,0,qi);}
+        else{for(let j=k-1;j>=0;j--){const o=order[j];if(usel.has(o))continue;if(hitBB(qi,o)){t=j;break;}}if(t<0)continue;order.splice(k,1);order.splice(t,0,qi);}
         moved++;}
-      const nq=order.map(i=>q[i]);idx.forEach((p,k)=>{a[p]=nq[k];});}
+      const nq=order.flatMap(u=>U[u].map(i=>q[i]));idx.forEach((p,k)=>{a[p]=nq[k];});}
     d.strokes=a;SKW.sel=SKW.sel.map(s=>{if(sel.has(s))return s;const c=a.find(x=>x.id&&x.id===s.id);return c||s;});
     if(!moved)setTimeout(()=>flash(dir>0?'Already in front of everything it touches':'Already behind everything it touches'),0);}});}
 /* rough bounds of anything drawn, for "does it overlap" */
