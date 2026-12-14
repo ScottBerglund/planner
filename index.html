@@ -3689,7 +3689,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261214164839',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261214170352',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -9036,10 +9036,10 @@ function skApply(a,undo){const d=SKW.doc;
   else if(a.type==='bgc'){skBgSet(d,(undo?a.a:a.b)||null);try{render();}catch(e){}}
   else if(a.type==='edit')for(const it of a.items){Object.assign(it.st,undo?it.b:it.a);it.st.m=Date.now();SKSM.delete(it.st);}}
 function skUndoGo(a){const d=SKW.doc;if(a&&a.fr&&skHasFrames(d)&&a.fr!==d.fcur&&d.frames.includes(a.fr)){skGoFrame(a.fr,true);return true;}return false;}
-function skUndo(){if(!SKW)return;if(SKW.pen){skPenBack();return;}const a=SKW.undo.pop();if(!a)return;skUndoGo(a);a.selA=(SKW.sel||[]).slice();skApply(a,true);skSelBack(a.selB);SKW.redo.push(a);skSave();render();}
+function skUndo(){if(!SKW)return;if(SKW.pen){skPenBack();return;}const a=SKW.undo.pop();if(!a)return;skUndoGo(a);a.selA=(SKW.sel||[]).slice();skApply(a,true);/* nothing was selected before (a tap that selected and nudged it in one go): keep the item selected */skSelBack(a.selB&&a.selB.length?a.selB:a.selA);SKW.redo.push(a);skSave();render();}
 function skRedo(){if(!SKW)return;const a=SKW.redo.pop();if(!a)return;skUndoGo(a);a.selB=a.selB||(SKW.sel||[]).slice();skApply(a,false);skSelBack(a.selA);SKW.undo.push(a);skSave();render();}
 /* put back the selection that went with that step (only things still in the drawing) */
-function skSelBack(L){if(!L)return;const have=new Set(SKW.doc.strokes);SKW.sel=L.filter(st=>have.has(st));SKW.selIn=SKW.sel.slice();}
+function skSelBack(L){if(!L)return;const have=new Set(SKW.doc.strokes),byId=new Map();for(const s of SKW.doc.strokes)if(s.id)byId.set(s.id,s);const out=[];for(const st of L){const x=have.has(st)?st:(st&&st.id&&byId.get(st.id));if(x&&!out.includes(x))out.push(x);}SKW.sel=out;SKW.selIn=SKW.sel.slice();}
 /* what was selected just before each action (taken as the tap or key press starts, before the action changes it) */
 for(const ev of ['pointerdown','keydown'])addEventListener(ev,()=>{if(SKW)SKW.selIn=(SKW.sel||[]).slice();},true);
 /* ---------- selection: lasso and rectangle select the lines on the current layer; move, scale (line weights stay the same), rotate ---------- */
