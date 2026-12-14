@@ -3688,7 +3688,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261214125726',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261214130212',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -11365,7 +11365,7 @@ function skRevealSel(force){const d=SKW&&SKW.doc,sel=skSel();if(!d||!sel.length)
 function skRevealAuto(){const d=SKW&&SKW.doc;if(!d)return;const sel=skSel(),k=sel.map(st=>st.id).join(',')+'|'+(S.skLOpen||[]).join(',');if(k===SKREVK)return;SKREVK=k;if(sel.length)skRevealSel(false);}
 const SKELC=new Map();
 function skElRows(l){const d=SKW.doc,list=skOrder(d.strokes.filter(st=>skLid(d,st)===l.id)).slice().reverse(),sel=new Set(skSel()),lc=(SK_LBL[skLabelOf(d,l)]||[])[1]||'var(--ink)';
-  const ck=SKW.id+'|'+lc+'|'+(S.skGOpen||[]).join(',')+'|'+S.confirm+'|'+list.map(st=>(st.id||'')+(st.m||0)+(st.hid?'h':'')+(st.lk?'k':'')+(sel.has(st)?'s':'')+(skTopG(st)||'')+(st.c||'')).join(';'),cc=SKELC.get(l.id);
+  const ck=SKW.id+'|'+lc+'|'+(S.skGrpOpen||[]).join(',')+'|'+S.confirm+'|'+list.map(st=>(st.id||'')+(st.m||0)+(st.hid?'h':'')+(st.lk?'k':'')+(sel.has(st)?'s':'')+(skTopG(st)||'')+(st.c||'')).join(';'),cc=SKELC.get(l.id);
   if(cc&&cc.k===ck&&cc.list.length===list.length&&cc.list.every((x,i)=>x===list[i]))return cc.el;
   const el=skElRows0(l,d,list,sel,lc);SKELC.set(l.id,{k:ck,el,list});return el;}
 function skElRows0(l,d,list,sel,lc){
@@ -11385,8 +11385,8 @@ function skElRows0(l,d,list,sel,lc){
   const out=[];let n=0;
   /* every shape gets a row; previews further down are drawn when they scroll into view, so long layers stay quick */
   for(const e of ents){n++;
-    if(e.g){const open=!!(S.skGOpen&&S.skGOpen.includes(e.g)),nm='Group ('+e.items.length+')';
-      out.push(row(e.items,nm,'grp',h('button',{type:'button',class:'sklb sktw'+(open?' open':''),'aria-label':(open?'Collapse ':'Expand ')+nm,'aria-expanded':String(open),title:open?'Hide its items':'Show its items',onclick:()=>{const a=(S.skGOpen||[]).filter(x=>x!==e.g);if(!open)a.push(e.g);S.skGOpen=a;render();}},skIcoL('twirl'))));
+    if(e.g){const open=!!(S.skGrpOpen&&S.skGrpOpen.includes(e.g)),nm='Group ('+e.items.length+')';
+      out.push(row(e.items,nm,'grp',h('button',{type:'button',class:'sklb sktw'+(open?' open':''),'aria-label':(open?'Collapse ':'Expand ')+nm,'aria-expanded':String(open),title:open?'Hide its items':'Show its items',onclick:()=>{const a=(S.skGrpOpen||[]).filter(x=>x!==e.g);if(!open)a.push(e.g);S.skGrpOpen=a;render();}},skIcoL('twirl'))));
       if(open)for(const st of e.items)out.push(row([st],skElName(st),'sub'));}
     else out.push(row(e.items,skElName(e.st)));}
   const nl=list.filter(st=>st.lk).length,lead=nl?h('button',{type:'button',class:'tlink skelunl',title:'Unlock every item on this layer',onclick:()=>skElSet(list.filter(st=>st.lk),'lk',false)},skIcoL('unlock'),'Unlock all on this layer ('+nl+')'):null;
