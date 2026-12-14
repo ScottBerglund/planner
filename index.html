@@ -3689,7 +3689,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261214131415',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261214131641',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -9090,7 +9090,7 @@ function skInsideTarget(list){list=(list||[]).filter(Boolean);if(!list.length)re
   if(list.length===1)return skInsideOk(list[0])?{st:list[0]}:null;
   const fl=list.filter(x=>skMaskFilled(x)&&!x.clip&&!x.lk&&!x.hid);if(!fl.length)return null;return fl.length===1?{st:fl[0]}:{set:fl};}
 function skDrawInside(on,out){if(!SKW)return;const d=SKW.doc;if(on===true&&SKW.inside&&out!=null){const I=SKW.inside;I.out=!!out;const ms=I.made||new Set();let n=0;if(ms.size){const before=skSnap();d.strokes=d.strokes.map(x=>{if(!ms.has(x)||x.clip!==I.mid||!!x.ci===!!out)return x;const c=Object.assign({},x);if(out)c.ci=true;else delete c.ci;ms.delete(x);ms.add(c);n++;return c;});if(n){SKW.undo.push({type:'snap',before,after:skSnap()});SKW.redo.length=0;skSave();}}SKW.repaint&&SKW.repaint();render();flash((out?'Drawing outside':'Drawing inside')+(n?' \u00b7 '+n+(n===1?' line':' lines')+' switched':''));return;}
-  if(on===false||(on==null&&SKW.inside)){if(!SKW.inside)return;SKW.inside=null;SKW.repaint&&SKW.repaint();render();flash('Drawing normally again');return;}
+  if(on===false||(on==null&&SKW.inside)){if(!SKW.inside)return;SKW.inside=null;/* leaving Draw Inside/Outside also leaves isolation, so the clipping shows again */if(SKW.iso)try{skIsoExit(true);}catch(e){}SKW.repaint&&SKW.repaint();render();flash('Drawing normally again');return;}
   const T=skInsideTarget(skSel());if(!T){flash('Select one filled shape, or a whole group, to draw inside or outside.');return;}
   if(T.set){for(const x of T.set)if(!x.id)x.id=skNewId();const ids=T.set.map(x=>x.id).sort(),m0=T.set[0];if(m0.l&&d.layers.some(l=>l.id===m0.l))d.cur=m0.l;
     SKW.inside={mid:'S:'+ids.join(','),set:ids,g:null,l:m0.l,out:!!out};SKW.sel=[];SKW.repaint&&SKW.repaint();render();flash('Drawing '+(out?'outside':'inside')+' '+ids.length+' shapes \u00b7 Esc or Done to stop');return;}
