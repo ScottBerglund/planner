@@ -3688,7 +3688,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261214130212',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261214130715',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8461,7 +8461,7 @@ const SKMPG=new Map();
 function skMaskPoly(m){if(m&&m.mem){const k=m.mem.map(x=>(x.id||'')+':'+(x.m||0)+':'+(x.p?x.p.length+','+x.p[0]+','+x.p[1]:'')+':'+(x.r?x.r.length:'')).join('|');const c=SKMPG.get(m.id);if(c&&c.k===k)return c.mp;let mp=[];const lib=skPolyLib();try{const ps=m.mem.map(x=>skPFShape(x)).filter(x=>x&&x.length);mp=ps.length>1&&lib?lib.union(...ps):(ps[0]||[]);}catch(e){}SKMPG.set(m.id,{k,mp});return mp;}const k=JSON.stringify([m.p&&m.p.length,m.p&&m.p[0],m.p&&m.p[1],m.r&&m.r.length,m.m||0,m.v&&m.v.k]);const c=SKMP.get(m);if(c&&c.k===k)return c.mp;let mp=[];try{mp=skPFShape(m)||[];}catch(e){}SKMP.set(m,{k,mp});return mp;}
 function skMaskPath(ctx,m,s){const mp=skMaskPoly(m);ctx.beginPath();for(const poly of mp)for(const r of poly){if(r.length<3)continue;ctx.moveTo(r[0][0]*s,r[0][1]*s);for(let i=1;i<r.length;i++)ctx.lineTo(r[i][0]*s,r[i][1]*s);ctx.closePath();}}
 const skMaskD=m=>{let d='';for(const poly of skMaskPoly(m))for(const r of poly){if(r.length<3)continue;d+='M'+r.map(q=>(Math.round(q[0]*100)/100)+' '+(Math.round(q[1]*100)/100)).join('L')+'Z';}return d;};
-function skPaint(ctx,st,s){if(st.isMask&&!st.mv)return;if(st.bm&&st.bm!=='normal'&&!ctx._skbm){ctx.save();ctx.globalCompositeOperation=st.bm;ctx._skbm=1;try{skPaint(ctx,st,s);}finally{ctx._skbm=0;ctx.restore();}return;}if(st.clip&&SKMCTX){const m=SKMCTX.get(st.clip);if(m){ctx.save();skMaskPath(ctx,m,s);if(st.ci){ctx.rect(-1e6,-1e6,2e6,2e6);ctx.clip('evenodd');}else ctx.clip('nonzero');try{skPaint0(ctx,st,s);}finally{ctx.restore();}return;}}skPaint0(ctx,st,s);}
+function skPaint(ctx,st,s){if(st.isMask&&!st.mv)return;if(st.bm&&st.bm!=='normal'&&!ctx._skbm){ctx.save();ctx.globalCompositeOperation=st.bm;ctx._skbm=1;try{skPaint(ctx,st,s);}finally{ctx._skbm=0;ctx.restore();}return;}if(st.clip&&SKMCTX&&!skIsoUnclip(st)){const m=SKMCTX.get(st.clip);if(m){ctx.save();skMaskPath(ctx,m,s);if(st.ci){ctx.rect(-1e6,-1e6,2e6,2e6);ctx.clip('evenodd');}else ctx.clip('nonzero');try{skPaint0(ctx,st,s);}finally{ctx.restore();}return;}}skPaint0(ctx,st,s);}
 /* Opacity brush: pen pressure sets how solid the line is instead of how wide. The line keeps one width (st.po);
    each point's width value holds its pressure (width / st.po = opacity). It's drawn once per zoom into a small
    offscreen picture: every bit of the line in gray = its opacity, overlaps keep the lighter (stronger) one,
@@ -9068,7 +9068,13 @@ function skIsoEnter(st){if(!SKW||!st)return;const I=SKW.iso;/* inside a group: t
 function skIsoKeep(x){if(!x||!x.old)return;const d=SKW.doc,isNew=y=>!x.old.has(y)&&!(y.id&&x.oldIds.has(y.id));
   const mem=y=>!isNew(y)&&(x.g?!!(y.g&&y.g.includes(x.g)):y.id===x.id);let top=-1;d.strokes.forEach((y,i)=>{if(mem(y))top=i;});if(top<0)return;
   const up=d.strokes.slice(top+1).filter(isNew);if(!up.length)return;const rest=d.strokes.filter(y=>!up.includes(y));const at=rest.indexOf(d.strokes[top])+1;rest.splice(at,0,...up);d.strokes=rest;try{skSave();}catch(e){}}
-function skIsoExit(all){if(!SKW||!SKW.iso)return;/* new lines drawn inside an isolated group join that group */for(let x=SKW.iso;x;x=all?x.parent:null){try{skIsoKeep(x);}catch(e){}if(x.g&&x.old){const mem=SKW.doc.strokes.find(y=>y.g&&y.g.includes(x.g)&&x.old.has(y));const chain=mem?mem.g.slice(mem.g.indexOf(x.g)):[x.g];for(const y of SKW.doc.strokes)if(!x.old.has(y)&&!(y.id&&x.oldIds.has(y.id))&&!(y.g&&y.g.includes(x.g)))y.g=(y.g||[]).concat(chain);}if(!all)break;}SKW.iso=all?null:(SKW.iso.parent||null);SKW.sel=[];SKW.repaint&&SKW.repaint();render();}
+/* isolating one clipped (Draw Inside/Outside) item shows it whole, unclipped, so it can be filled and edited all the way out */
+function skIsoUnclip(st){const I=SKW&&SKW.iso;if(!I||I.g||!I.id||!st)return false;const it=I.it&&I.it.id===I.id&&SKW.doc.strokes.includes(I.it)?I.it:(I.it=SKW.doc.strokes.find(x=>x.id===I.id));return !!(it&&it.clip&&skInIso(st));}
+/* on the way out, what was made while it was isolated takes on the same clip (inside or outside), and its group */
+function skIsoClipNew(x){if(!x||x.g||!x.id||!x.old)return;const d=SKW.doc,it=d.strokes.find(y=>y.id===x.id);if(!it||!it.clip)return;let n=0;
+  for(const y of d.strokes){if(x.old.has(y)||(y.id&&x.oldIds.has(y.id))||y.clip||y.isMask)continue;y.clip=it.clip;if(it.ci)y.ci=true;else delete y.ci;if(it.g)y.g=it.g.slice();if(!y.id)y.id=skNewId();n++;}
+  if(n)try{skSave();}catch(e){}}
+function skIsoExit(all){if(!SKW||!SKW.iso)return;/* new lines drawn inside an isolated group join that group */for(let x=SKW.iso;x;x=all?x.parent:null){try{skIsoClipNew(x);skIsoKeep(x);}catch(e){}if(x.g&&x.old){const mem=SKW.doc.strokes.find(y=>y.g&&y.g.includes(x.g)&&x.old.has(y));const chain=mem?mem.g.slice(mem.g.indexOf(x.g)):[x.g];for(const y of SKW.doc.strokes)if(!x.old.has(y)&&!(y.id&&x.oldIds.has(y.id))&&!(y.g&&y.g.includes(x.g)))y.g=(y.g||[]).concat(chain);}if(!all)break;}SKW.iso=all?null:(SKW.iso.parent||null);SKW.sel=[];SKW.repaint&&SKW.repaint();render();}
 /* ---------- Draw Inside (like Illustrator): pick a filled shape, and everything you draw is kept inside it.
    The shape becomes a clipping mask (still shown); new lines, blobs, shapes and fills are clipped by it and
    grouped with it, so they stay editable and move with it. Esc or Done goes back to drawing normally. */
