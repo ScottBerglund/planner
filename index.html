@@ -3689,7 +3689,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261214131641',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261214133900',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -9485,7 +9485,11 @@ function skFillMerge(d,f){const lib=skPolyLib();if(!lib)return null;const c=Stri
   /* only bucket fills: stays a bucket fill (under the lines). Anything drawn involved (a blob, a shape): it keeps its place, at the front-most of the pieces */
   const plain=hit.every(g=>skIsFill(g)&&g.seed&&!g.ov);let at=plain?d.strokes.findIndex(x=>set.has(x)):(()=>{let k=-1;d.strokes.forEach((x,i)=>{if(set.has(x)&&x!==f)k=i;});return k;})();
   const before=d.strokes.slice(0,Math.max(0,at)).filter(x=>set.has(x)).length;d.strokes=d.strokes.filter(x=>!set.has(x));at=plain?Math.max(0,Math.min(at,d.strokes.length)):Math.max(0,Math.min(at-before,d.strokes.length));
-  const m=Object.assign({t:'fill',c:f.c,p:[],r:rs,l:lid,id:skNewId(),m:Date.now()},f.bm?{bm:f.bm}:{},plain?{seed:f.seed}:{ov:true});d.strokes.splice(at,0,m);return m;}
+  const m=Object.assign({t:'fill',c:f.c,p:[],r:rs,l:lid,id:skNewId(),m:Date.now()},f.bm?{bm:f.bm}:{},plain?{seed:f.seed}:{ov:true});
+  /* the merged shape keeps the clip (Draw Inside/Outside) and the group of what it was made from */
+  {const cs=f.clip?f:hit.find(g=>g.clip);if(cs&&cs.clip){m.clip=cs.clip;if(cs.ci)m.ci=true;}const gs=hit.find(g=>g.g&&g.g.length)||(f.g&&f.g.length?f:null);if(gs)m.g=gs.g.slice();
+   try{const I=SKW&&SKW.inside;if(I&&I.made&&[...set].some(x=>I.made.has(x)))I.made.add(m);}catch(e){}}
+  d.strokes.splice(at,0,m);return m;}
 function skBlobCommit(st,o){o=o||{};skBlobSmoothW(st);if(o.at==null)skInsideTag(st);const d=SKW.doc,lib=skPolyLib();if(!lib){st.t='marker';skAddWithSym(st);flash('The blob brush isn’t available here, so that’s a marker line.');return;}
   const all=o.noSym?[st]:[st].concat(skSymCopies(st)),before=skSnap(),c=String(st.c||'').toUpperCase(),lid=st.l,L=d.layers.find(l=>l.id===lid)||{id:lid};
   const ringsOf=f=>(f.r||[]).map(r=>{const q=[];for(let i=0;i+1<r.length;i+=2)q.push([r[i],r[i+1]]);if(q.length&&(q[0][0]!==q[q.length-1][0]||q[0][1]!==q[q.length-1][1]))q.push(q[0].slice());return q;}).filter(q=>q.length>=4);
