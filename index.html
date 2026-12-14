@@ -3688,7 +3688,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261214124244',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261214124340',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -9063,7 +9063,12 @@ let SKTAP=null;
 function skIsoEnter(st){if(!SKW||!st)return;const I=SKW.iso;/* inside a group: the next group in, or the item itself */
   let g=null;if(st.g&&st.g.length){if(I&&I.g){const k=st.g.indexOf(I.g);g=k>0?st.g[k-1]:null;}else g=st.g[st.g.length-1];}
   SKW.iso=g?{g,parent:I||null}:{id:st.id,parent:I||null};SKW.iso.old=new Set(SKW.doc.strokes);SKW.iso.oldIds=new Set(SKW.doc.strokes.map(x=>x.id).filter(Boolean));SKW.sel=[];SKW.repaint&&SKW.repaint();render();}
-function skIsoExit(all){if(!SKW||!SKW.iso)return;/* new lines drawn inside an isolated group join that group */for(let x=SKW.iso;x;x=all?x.parent:null){if(x.g&&x.old){const mem=SKW.doc.strokes.find(y=>y.g&&y.g.includes(x.g)&&x.old.has(y));const chain=mem?mem.g.slice(mem.g.indexOf(x.g)):[x.g];for(const y of SKW.doc.strokes)if(!x.old.has(y)&&!(y.id&&x.oldIds.has(y.id))&&!(y.g&&y.g.includes(x.g)))y.g=(y.g||[]).concat(chain);}if(!all)break;}SKW.iso=all?null:(SKW.iso.parent||null);SKW.sel=[];SKW.repaint&&SKW.repaint();render();}
+/* things made while isolated stay in the isolated art's place in the stacking order: anything that landed above
+   the topmost original member moves down to sit right above it (keeping their own order) */
+function skIsoKeep(x){if(!x||!x.old)return;const d=SKW.doc,isNew=y=>!x.old.has(y)&&!(y.id&&x.oldIds.has(y.id));
+  const mem=y=>!isNew(y)&&(x.g?!!(y.g&&y.g.includes(x.g)):y.id===x.id);let top=-1;d.strokes.forEach((y,i)=>{if(mem(y))top=i;});if(top<0)return;
+  const up=d.strokes.slice(top+1).filter(isNew);if(!up.length)return;const rest=d.strokes.filter(y=>!up.includes(y));const at=rest.indexOf(d.strokes[top])+1;rest.splice(at,0,...up);d.strokes=rest;try{skSave();}catch(e){}}
+function skIsoExit(all){if(!SKW||!SKW.iso)return;/* new lines drawn inside an isolated group join that group */for(let x=SKW.iso;x;x=all?x.parent:null){try{skIsoKeep(x);}catch(e){}if(x.g&&x.old){const mem=SKW.doc.strokes.find(y=>y.g&&y.g.includes(x.g)&&x.old.has(y));const chain=mem?mem.g.slice(mem.g.indexOf(x.g)):[x.g];for(const y of SKW.doc.strokes)if(!x.old.has(y)&&!(y.id&&x.oldIds.has(y.id))&&!(y.g&&y.g.includes(x.g)))y.g=(y.g||[]).concat(chain);}if(!all)break;}SKW.iso=all?null:(SKW.iso.parent||null);SKW.sel=[];SKW.repaint&&SKW.repaint();render();}
 /* ---------- Draw Inside (like Illustrator): pick a filled shape, and everything you draw is kept inside it.
    The shape becomes a clipping mask (still shown); new lines, blobs, shapes and fills are clipped by it and
    grouped with it, so they stay editable and move with it. Esc or Done goes back to drawing normally. */
