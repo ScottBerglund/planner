@@ -3689,7 +3689,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261214133900',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261214163557',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -9181,7 +9181,7 @@ function skSBOverlay(ctx,toS,cur){const F=skSBFaces();if(!F)return;const hov=SKW
   else if(hov){const pat=ctx.createPattern((()=>{const c=document.createElement('canvas');c.width=c.height=8;const g=c.getContext('2d');g.strokeStyle='rgba(30,136,229,.55)';g.lineWidth=1.5;g.beginPath();g.moveTo(0,8);g.lineTo(8,0);g.stroke();return c;})(),'repeat');draw(hov,pat,'rgba(30,136,229,.9)');}
   if(cur&&cur.path&&cur.path.length>1){ctx.strokeStyle=cur.alt?'rgba(229,57,53,.9)':'rgba(30,136,229,.9)';ctx.lineWidth=1.5;ctx.beginPath();cur.path.forEach((q,i)=>{const s=toS(q[0],q[1]);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1]);});ctx.stroke();}
   ctx.restore();}
-function skSBEnd(c){const F=skSBFaces(),lib=skPolyLib();if(!F||!c.picked||!c.picked.size||!lib)return;const d=SKW.doc,picked=[...c.picked],before=skSnap();
+function skSBEnd(c){const F=skSBFaces(),lib=skPolyLib();if(!F||!c.picked||!c.picked.size||!lib)return;const d=SKW.doc,picked=[...c.picked],before=skSnap(),sel0=skSBItems();
   let U=[];try{U=picked.length>1?lib.union(...picked.map(f=>[f.poly])):[picked[0].poly];}catch(e){U=picked.map(f=>f.poly);}
   const srcs=new Set();for(const f of picked)for(const s of f.src)srcs.add(s);
   const mk=(mp,col,src)=>{const res=[];for(const poly of mp||[]){if(!poly||!poly.length)continue;let sh=null;try{sh=skRingShape(poly.length===1?poly[0]:skKeyhole(poly),col,src.l,null,true);}catch(e){}if(sh){if(src.bm)sh.bm=src.bm;if(src.g)sh.g=src.g.slice();if(src.clip){sh.clip=src.clip;if(src.ci)sh.ci=true;}res.push(sh);}}return res;};
@@ -9191,6 +9191,8 @@ function skSBEnd(c){const F=skSBFaces(),lib=skPolyLib();if(!F||!c.picked||!c.pic
     const r=mk(rest,skPFCol(st),st);next.push(...r);made.push(...r);topAt=next.length;});
   if(!c.alt){const s0=(c.start||picked[0]).top,m=mk(U,(c.start||picked[0]).c,s0);next.splice(topAt<0?next.length:topAt,0,...m);made.push(...m);SKW.sel=m.concat(made.filter(x=>!m.includes(x)));}
   else SKW.sel=made;
+  /* stay in the shape builder: everything that was selected (minus what was rebuilt) plus the new pieces stays selected, so you can keep merging and deleting */
+  {const keep=sel0.filter(x=>!srcs.has(x)&&next.includes(x));SKW.sel=keep.concat(SKW.sel.filter(x=>!keep.includes(x)));}
   d.strokes=next;SKSBC.sig='';SKW.undo.push({type:'snap',before,after:skSnap()});SKW.redo.length=0;skSave();SKW.repaint&&SKW.repaint();render();
   flash(c.alt?(picked.length===1?'Piece deleted':picked.length+' pieces deleted'):picked.length===1?'Piece broken out':picked.length+' pieces merged');}
 function skIsoBar(){const I=SKW&&SKW.iso;if(!I)return null;const lv=[];for(let x=I;x;x=x.parent)lv.unshift(x);
