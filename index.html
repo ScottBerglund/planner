@@ -3693,7 +3693,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261215121510',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261215123212',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -13168,7 +13168,8 @@ async function skPNG(doc){const sc=Math.min(2,16000/Math.max(doc.w,doc.h,1)),cv=
 /* ---------- After Effects: a script (zipped) that builds a comp with one shape layer per sketch layer ---------- */
 /* path string (M/L/C/Z) -> AE shape data: vertices with in/out tangents (relative) */
 /* tag each After Effects item with its shape's blend (items are named after their place in the layer's list) */
-function skBmItems(strokes,items){for(const it of items){const m=/(\d+)$/.exec(it.n||''),st=m&&strokes[+m[1]-1];if(st&&st.bm&&SK_BMAE[st.bm]>1)it.b=SK_BMAE[st.bm];}return items;}
+function skBmItems(strokes,items){for(const it of items){const m=/(\d+)$/.exec(it.n||''),st=m&&strokes[+m[1]-1];if(st&&st.bm&&SK_BMAE[st.bm]>1)it.b=SK_BMAE[st.bm];
+  /* the shape's own opacity (Transform panel) scales its fill and line opacity */if(st&&st.oa!=null&&st.oa<1&&!it._oa){it.a=Math.round((it.a==null?100:it.a)*st.oa);it._oa=1;}}return items;}
 function skAEPaths(d){const tk=d.match(/[MLCZ]|-?\d*\.?\d+(?:e-?\d+)?/g)||[],out=[];let cur=null,i=0;const num=()=>+tk[i++],r2=v=>Math.round(v*100)/100;
   const close=closed=>{if(!cur)return;const n=cur.v.length;if(closed&&n>1&&Math.abs(cur.v[n-1][0]-cur.v[0][0])<.01&&Math.abs(cur.v[n-1][1]-cur.v[0][1])<.01){cur.i[0]=cur.i[n-1];cur.v.pop();cur.i.pop();cur.o.pop();}
     while(cur.o.length<cur.v.length)cur.o.push([0,0]);cur.c=!!closed;out.push(cur);cur=null;};
@@ -13198,7 +13199,7 @@ function skAEScript(doc,mode,into,au){skEdocSet(doc);const rgb=c=>skHex(c).map(v
           if(st.isMask&&!st.mv)return [];
           {const cm=st.clip&&MMa.get(st.clip),lib=cm&&skPolyLib();if(cm&&lib){let mp=[];try{mp=st.ci?lib.difference(skPFShape(st),skMaskPoly(cm)):lib.intersection(skPFShape(st),skMaskPoly(cm));}catch(e){}if(!mp.length)return [];
             const d=mp.map(poly=>poly.map(skRingCurve).join('')).join('');return [{k:'f',n:'Clipped',c:rgb(skPFCol(st)),a:100,rule:1,p:skAEPaths(d),o:st._o,g:gA(skHasPFill(st)?st.pg:st.cg)}];}}
-          return [].concat(out0).filter(it=>{if(it&&!it.g)delete it.g;if(it&&st.bm&&SK_BMAE[st.bm]>1)it.b=SK_BMAE[st.bm];if(it&&st.oa!=null&&st.oa<1)it.a=Math.round((it.a==null?100:it.a)*st.oa);return !!it;});}));
+          return [].concat(out0).filter(it=>{if(it&&!it.g)delete it.g;if(it&&st.bm&&SK_BMAE[st.bm]>1)it.b=SK_BMAE[st.bm];if(it&&st.oa!=null&&st.oa<1&&!it._oa){it.a=Math.round((it.a==null?100:it.a)*st.oa);it._oa=1;}return !!it;});}));
       items.forEach((it,i)=>{it.n+=' '+(i+1);if(it.g){it.g.txt=(l.name||'Layer')+' · '+it.n+' · '+it.g.txt;}});L.push({lb:skLabelOf(doc,l),n:l.name||'Layer',bm:l.bm||'normal',op:Math.round((l.op==null?1:l.op)*100),items});all=all.concat(items);}}
   return {L,all};};
   let L,all,F=null;
