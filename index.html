@@ -1230,7 +1230,7 @@ input.sklname{background:var(--sheet,#fff);border:1px solid var(--line,#ddd);cur
 .skxfg{display:grid;grid-template-columns:1fr 1fr;gap:.3rem .5rem;padding:.2rem .55rem}.skxff{display:flex;align-items:center;gap:.3rem;font-size:.82rem;color:var(--graphite)}.skxff>span{min-width:1rem}.skxff.wide>span{min-width:3.4rem}.skxff input{width:5.2rem;min-width:0;flex:1;font:inherit;color:var(--ink);background:none;border:1px solid var(--line,rgba(127,127,127,.35));border-radius:6px;padding:.2rem .35rem}.skxff.sm input{width:3.6rem;flex:0 0 auto}.skxfrow{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.1rem .55rem 0 0}.skxfrow .skalsnap{padding-right:0;white-space:nowrap}.skxfnote{font-size:.72rem;color:var(--graphite);padding:.1rem .55rem .4rem;max-width:15rem}
 .skoarow{display:flex;align-items:center;gap:.4rem}.skoarow input[type=range]{flex:1;min-width:5rem}.skoan{width:3.4rem;font:inherit;color:var(--ink);background:none;border:1px solid var(--line,rgba(127,127,127,.35));border-radius:6px;padding:.15rem .3rem}.skxfoa{padding:.2rem .55rem 0}.skxfoa .skoarow{flex:1;font-size:.82rem;color:var(--graphite)}
 .skspkrow{display:flex;flex-wrap:wrap;gap:.3rem;padding:.2rem .55rem .35rem}.skspkrow .skaltob{font-size:.78rem}
-.skfsbtn{position:fixed;right:62px;bottom:24px;z-index:46;background:var(--paper,#fff);border:0;border-radius:8px;padding:5px;margin:0;color:var(--ink);opacity:.7;cursor:pointer;line-height:0}.skfsbtn:hover{opacity:1}.skfsbtn svg{width:18px;height:18px}
+.skfsbtn{position:fixed;left:92px;bottom:8px;z-index:46;background:var(--paper,#fff);border:0;border-radius:8px;padding:5px;margin:0;color:var(--ink);opacity:.7;cursor:pointer;line-height:0}.skfsbtn:hover{opacity:1}.skfsbtn svg{width:18px;height:18px}
 .skctxx{border:0;background:none;color:var(--graphite);font-size:1.15rem;line-height:1;width:1.9rem;height:1.9rem;margin:-.35rem -.45rem -.2rem 0;border-radius:6px;cursor:pointer;padding:0;touch-action:manipulation}.skctxx:hover{background:rgba(127,127,127,.15);color:var(--ink)}
 .sksel{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:95;display:flex;align-items:center;gap:2px;background:var(--sheet,#fff);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:6px 8px}
 .skseln{font-size:.82rem;font-weight:700;color:var(--graphite);padding:0 .5rem 0 .3rem;white-space:nowrap}
@@ -3694,7 +3694,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261215141826',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261215141918',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
