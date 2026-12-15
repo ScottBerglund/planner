@@ -3693,7 +3693,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261215140804',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261215141619',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8019,6 +8019,7 @@ function skTLMenuView(){const m=S.skTLMenu;if(!m||!SKW||!skHasFrames(SKW.doc))re
     h('select',{class:'sklbm','aria-label':'Blending mode',title:'Blending mode',onkeydown:e=>e.stopPropagation(),onchange:e=>{const v=e.target.value;skLayerAct(d=>{const x=d.layers.find(y=>y.id===l.id);if(v==='normal')delete x.bm;else x.bm=v;});}},
       SK_BLENDS.map(([v,n])=>v==='-'?h('option',{disabled:true},'──────'):h('option',{value:v,selected:(l.bm||'normal')===v},n))),
     row('allframes',l.all?'Same on every frame ✓':'Same on every frame',()=>{skLayerAllFrames(l.id);},S.confirm==='skall:'+l.id?' skarm':''),
+    window.AEP?row('export','Send this layer to After Effects',()=>{S.skTLMenu=null;let v='upd';try{v=localStorage.getItem('skCompMode')||'upd';}catch(e){}SKAEOPT={upd:v!=='add',one:true,lid:l.id};render();skExport(v==='new'?'newcomp':'comp','strokes');}):null,
     row('dupnew','Duplicate layer',()=>{S.skTLMenu=null;skLayerDup(l.id);}),
     below?row('merge','Merge down',()=>{S.skTLMenu=null;skLayersMerge([below.id,l.id]);}):null,
     row('layers','Flatten',()=>{S.skTLMenu=null;skFlattenLayer(l.id);}),
@@ -12429,11 +12430,12 @@ function skToolbar(){try{skSelColorSync();}catch(e){}const fl=!!S.skFloat,t=skTo
 /* Export menu: one row per destination; After Effects, PDF and SVG open to their choices. In the panel, "Send to After Effects" goes straight
    into This comp or a New comp (remembered); the script file is only offered outside the panel, where it's the way into AE */
 function skExpMenu(){const o=S.skExpOpen||null,tw=x=>h('span',{class:'skplt'},h('span',{class:'sksecc'},x?'▾':'▸')),go=(f,m)=>{S.skPop=null;S.skExpOpen=null;render();skExport(f,m);};
-  let nc=false;try{nc=localStorage.getItem('skCompNew')==='1';}catch(e){}
+  let cm='upd',one=false;try{const v=localStorage.getItem('skCompMode');cm=v==='add'||v==='new'||v==='upd'?v:localStorage.getItem('skCompNew')==='1'?'new':'upd';one=localStorage.getItem('skAEScope')==='layer';}catch(e){}const nc=cm==='new';
   const grp=(k,label,kids)=>{const on=o===k;return [h('button',{class:'skrow','aria-expanded':String(on),onclick:e=>{e.stopPropagation();S.skExpOpen=on?null:k;render();}},label,tw(on))].concat(on?[h('div',{class:'skpllist'},kids)]:[]);};
   const kinds=[['strokes','Strokes'],['replay','Strokes + replay'],['outline','Outlined shapes']],out=[];
-  if(window.AEP){const seg=h('div',{class:'skexpseg'},[['0','This comp'],['1','New comp']].map(([v,l])=>h('button',{class:(nc?'1':'0')===v?'on':'',onclick:e=>{e.stopPropagation();try{localStorage.setItem('skCompNew',v);}catch(er){}render();}},l)));
-    out.push(...grp('ae','Send to After Effects',[seg].concat(kinds.map(([m,l])=>h('button',{class:'skrow',role:'menuitem',onclick:()=>go(nc?'newcomp':'comp',m)},l)))));}
+  if(window.AEP){const sg=(key,opts,cur)=>h('div',{class:'skexpseg',role:'radiogroup'},opts.map(([v,l,t])=>h('button',{class:cur===v?'on':'',role:'radio','aria-checked':String(cur===v),title:t,onclick:e=>{e.stopPropagation();try{localStorage.setItem(key,v);}catch(er){}render();}},l)));
+    const seg=sg('skCompMode',[['upd','Update comp','Refresh the layers this drawing made in the active comp (matching names for older ones). Your AE animation, effects and timing stay.'],['add','Add to comp','Add new layers to the active comp'],['new','New comp','Make a new comp']],cm),seg2=sg('skAEScope',[['all','All layers'],['layer','This layer','Only the current layer']],one?'layer':'all');
+    out.push(...grp('ae','Send to After Effects',[seg,seg2].concat(kinds.map(([m,l])=>h('button',{class:'skrow',role:'menuitem',onclick:()=>{SKAEOPT={upd:cm==='upd',one};go(nc?'newcomp':'comp',m);}},l)))));}
   else out.push(...grp('ae','After Effects script',kinds.map(([m,l])=>h('button',{class:'skrow',role:'menuitem',onclick:()=>go('ae',m)},l))));
   for(const [f,l] of [['pdf','PDF'],['svg','SVG']])out.push(...grp(f,l,[['strokes','Editable strokes'],['outline','Outlined shapes']].map(([m,t])=>h('button',{class:'skrow',role:'menuitem',onclick:()=>go(f,m)},t))));
   out.push(h('button',{class:'skrow',role:'menuitem',onclick:()=>go('png',null)},'PNG image'),h('button',{class:'skrow',role:'menuitem',onclick:()=>go('file',null)},window.AEP?'Drawing file (to share or move)':(window.VSK?'Drawing file (to share or move)':'Drawing file · for Planner ↔ After Effects')));
@@ -13186,6 +13188,8 @@ function skAEPaths(d){const tk=d.match(/[MLCZ]|-?\d*\.?\d+(?:e-?\d+)?/g)||[],out
   close(false);return out;}
 const skCurveD=st=>{const cv=skCurve(skSmooth(st));return 'M'+cv.m[0]+' '+cv.m[1]+cv.c.map(c=>'C'+c.map(q=>q[0]+' '+q[1]).join(' ')).join('');};
 function skAELen(d){let L=0;for(const P of skAEPaths(d))for(let k=1;k<P.v.length;k++)L+=Math.hypot(P.v[k][0]-P.v[k-1][0],P.v[k][1]-P.v[k-1][1]);return L;}
+/* After Effects send options: upd = refresh matching layers in the comp instead of adding; one = only one layer (lid, or the current layer) */
+let SKAEOPT={};
 function skAEScript(doc,mode,into,au){skEdocSet(doc);const rgb=c=>skHex(c).map(v=>Math.round(v*1000)/1000),SPEED=1500,GAP=.04;
   /* frames: each frame becomes its own set of shape layers, one frame long */
   const fr=skHasFrames(doc)&&doc.frames.length>1?doc.frames:null,FPS=fr?(doc.fps||12):24,replay=mode==='replay'&&!fr;
@@ -13193,7 +13197,7 @@ function skAEScript(doc,mode,into,au){skEdocSet(doc);const rgb=c=>skHex(c).map(v
   if(mode==='outline'){const {groups}=skOutlineGroups(doc);let n=0;
     for(const {l} of lays){const items=groups.filter(g=>g.l===l.id).map(g=>({k:'f',n:'Shape '+(++n),c:rgb(g.c),a:g.hl?SK_HL_ALPHA*100:100,rule:g.rule==='evenodd'?2:1,p:skAEPaths(g.shapes.map(poly=>poly.map(skRingCurve).join('')).join('')),g:skGA(g.g)}));
       items.forEach(it=>{if(it.g)it.g.txt=(l.name||'Layer')+' · '+it.n+' · '+it.g.txt;});
-      if(items.length)L.push({lb:skLabelOf(doc,l),n:l.name||'Layer',bm:l.bm||'normal',op:Math.round((l.op==null?1:l.op)*100),items});}}
+      if(items.length)L.push({id:l.id,lb:skLabelOf(doc,l),n:l.name||'Layer',bm:l.bm||'normal',op:Math.round((l.op==null?1:l.op)*100),items});}}
   else{const gA=skGA;
     for(const {l,strokes} of lays){const items=[].concat(...strokes.map(st=>{const out0=(()=>{if(skIsFill(st))return {k:'f',n:'Fill',c:rgb(st.c),a:100,rule:2,p:skAEPaths(skFillD(st)),o:st._o,g:gA(st.cg)};
         if(skIsArt(st))return {k:'f',n:'Brush',c:rgb(st.c),a:100,rule:1,p:skAEPaths(skOutlineD(st)),o:st._o,g:gA(st.cg)};
@@ -13205,7 +13209,7 @@ function skAEScript(doc,mode,into,au){skEdocSet(doc);const rgb=c=>skHex(c).map(v
           {const cm=st.clip&&MMa.get(st.clip),lib=cm&&skPolyLib();if(cm&&lib){let mp=[];try{mp=st.ci?lib.difference(skPFShape(st),skMaskPoly(cm)):lib.intersection(skPFShape(st),skMaskPoly(cm));}catch(e){}if(!mp.length)return [];
             const d=mp.map(poly=>poly.map(skRingCurve).join('')).join('');return [{k:'f',n:'Clipped',c:rgb(skPFCol(st)),a:100,rule:1,p:skAEPaths(d),o:st._o,g:gA(skHasPFill(st)?st.pg:st.cg)}];}}
           return [].concat(out0).filter(it=>{if(it&&!it.g)delete it.g;if(it&&st.bm&&SK_BMAE[st.bm]>1)it.b=SK_BMAE[st.bm];if(it&&st.oa!=null&&st.oa<1&&!it._oa){it.a=Math.round((it.a==null?100:it.a)*st.oa);it._oa=1;}return !!it;});}));
-      items.forEach((it,i)=>{it.n+=' '+(i+1);if(it.g){it.g.txt=(l.name||'Layer')+' · '+it.n+' · '+it.g.txt;}});L.push({lb:skLabelOf(doc,l),n:l.name||'Layer',bm:l.bm||'normal',op:Math.round((l.op==null?1:l.op)*100),items});all=all.concat(items);}}
+      items.forEach((it,i)=>{it.n+=' '+(i+1);if(it.g){it.g.txt=(l.name||'Layer')+' · '+it.n+' · '+it.g.txt;}});L.push({id:l.id,lb:skLabelOf(doc,l),n:l.name||'Layer',bm:l.bm||'normal',op:Math.round((l.op==null?1:l.op)*100),items});all=all.concat(items);}}
   return {L,all};};
   let L,all,F=null;
   /* frames: each layer's drawing becomes one shape layer that lasts as long as it's on screen (a hold is one layer, not one per frame) */
@@ -13220,7 +13224,8 @@ function skAEScript(doc,mode,into,au){skEdocSet(doc);const rgb=c=>skHex(c).map(v
   let dur=fr?Math.max(1,FL.reduce((a,b)=>a+b,0))/FPS:5;if(au&&au.dur)dur=Math.max(dur,(au.off||0)+au.dur);if(replay){/* replay: each line draws on in the order you drew it, at an even pen speed */let t=.3;all.sort((a,b)=>(a.o||0)-(b.o||0));
     for(const it of all){const d=it.k==='f'?.25:Math.max(.12,it.len/SPEED);it.t0=Math.round(t*1000)/1000;it.t1=Math.round((t+d)*1000)/1000;t+=d+GAP;delete it.len;}dur=Math.max(3,Math.ceil(t+1));}
   for(const ly of (SP?[].concat(...SP.map(x=>x.L)):L))for(const it of ly.items){delete it.o;delete it.len;}
-  const D={name:(doc.name||'Sketch').slice(0,60),w:Math.max(4,Math.round(doc.w)),h:Math.max(4,Math.round(doc.h)),fps:FPS,dur,bg:rgb(doc.bgc||'#FFFFFF'),replay,into:!!into,layers:L,spans:SP,au:au?{path:au.path||null,file:au.file||null,off:au.off||0}:null};
+  {const O=SKAEOPT||{},lid=O.lid||doc.cur;if(O.one){L=L.filter(x=>x.id===lid);if(SP)SP=SP.map(x=>Object.assign({},x,{L:x.L.filter(y=>y.id===lid)})).filter(x=>x.L.length);}}
+  const D={did:String(SKW&&SKW.id||doc.name||'sk'),upd:!!(into&&SKAEOPT&&SKAEOPT.upd),name:(doc.name||'Sketch').slice(0,60),w:Math.max(4,Math.round(doc.w)),h:Math.max(4,Math.round(doc.h)),fps:FPS,dur,bg:rgb(doc.bgc||'#FFFFFF'),replay,into:!!into,layers:L,spans:SP,au:au?{path:au.path||null,file:au.file||null,off:au.off||0}:null};
   return skGFix(`// Sketch → After Effects. Made by ${SK_APP()}.
 // In After Effects: File > Scripts > Run Script File… and pick this file.
 // Builds a comp the size of the sketch with one shape layer per sketch layer${replay?', with the drawing replayed (Trim Paths)':''}${fr?', for each of the '+fr.length+' frames (one frame long each, '+FPS+' fps)':''}.
@@ -13237,10 +13242,16 @@ var FD=into?comp.frameDuration*Math.max(1,Math.round(1/(D.fps*comp.frameDuration
 /*VSKGRAD*/
 var LBM={},LBN=0,LBC=[2,8,4,9,11,3,10,6,14,13,7,15,5,16,12,1];function lab(n){if(!LBM.hasOwnProperty(n))LBM[n]=LBC[LBN++%LBC.length];return LBM[n];}
 function ctr(ly){var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,a,b,c;for(a=0;a<ly.items.length;a++){var Q=ly.items[a].p;for(b=0;b<Q.length;b++){var V=Q[b].v;for(c=0;c<V.length;c++){var x=V[c][0],y=V[c][1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}}return x0>x1?[0,0]:[Math.round((x0+x1)*50)/100,Math.round((y0+y1)*50)/100];}
-function addLayer(ly,sp){var L=comp.layers.addShape();L.name=sp==null?ly.n:ly.n+" · f"+sp.f+(sp.n>1?" (hold "+sp.n+")":"");
+var NU=0,NA=0,SEEN={};
+function findL(tag,nm){var i,c,byName=null;for(i=1;i<=comp.numLayers;i++){c=comp.layer(i);if(c.comment===tag)return c;if(!byName&&c.name===nm&&!(c.comment&&c.comment.indexOf("vsk:")===0)&&c.property("ADBE Root Vectors Group"))byName=c;}return byName;}
+function addLayer(ly,sp){var nm=sp==null?ly.n:ly.n+" · f"+sp.f+(sp.n>1?" (hold "+sp.n+")":""),tag="vsk:"+D.did+":"+ly.id+(sp==null?"":":f"+sp.f);
+  if(D.upd){var X=findL(tag,nm);if(X){var lk=X.locked;X.locked=false;X.comment=tag;SEEN[tag]=1;var rt=X.property("ADBE Root Vectors Group");for(var q=rt.numProperties;q>=1;q--)rt.property(q).remove();fillL(X,ly,rt);X.locked=lk;NU++;return;}}
+  var L=comp.layers.addShape();L.name=nm;L.comment=tag;SEEN[tag]=1;NA++;
   if(sp!=null){L.startTime=0;L.inPoint=t0+sp.s*FD;L.outPoint=t0+(sp.s+sp.n)*FD;}
   var tr=L.property("ADBE Transform Group");var cc=ctr(ly);try{L.label=ly.lb!=null?ly.lb:lab(ly.n);}catch(eL){}tr.property("ADBE Anchor Point").setValue(cc);tr.property("ADBE Position").setValue([off[0]+cc[0],off[1]+cc[1]]);tr.property("ADBE Opacity").setValue(ly.op);try{var BMM={"multiply":BlendingMode.MULTIPLY,"screen":BlendingMode.SCREEN,"overlay":BlendingMode.OVERLAY,"darken":BlendingMode.DARKEN,"lighten":BlendingMode.LIGHTEN,"color-dodge":BlendingMode.COLOR_DODGE,"color-burn":BlendingMode.COLOR_BURN,"soft-light":BlendingMode.SOFT_LIGHT,"hard-light":BlendingMode.HARD_LIGHT,"difference":BlendingMode.DIFFERENCE,"exclusion":BlendingMode.EXCLUSION,"hue":BlendingMode.HUE,"saturation":BlendingMode.SATURATION,"color":BlendingMode.COLOR,"luminosity":BlendingMode.LUMINOSITY};if(ly.bm&&BMM[ly.bm])L.blendingMode=BMM[ly.bm];}catch(eBM){}
-  var root=L.property("ADBE Root Vectors Group");
+  fillL(L,ly,L.property("ADBE Root Vectors Group"));}
+/* the layer's shapes (an update only rebuilds these; the layer's transform, keyframes, effects and timing stay as you set them) */
+function fillL(L,ly,root){
   for(var k=ly.items.length-1;k>=0;k--){var it=ly.items[k],g=root.addProperty("ADBE Vector Group");g.name=it.n;if(it.b>1){try{g.property("ADBE Vector Blend Mode").setValue(it.b);}catch(e){}}var gc=g.property("ADBE Vectors Group");addPaths(gc,it.p);
     if(it.k==="s"){
       if(D.replay){var tm=gc.addProperty("ADBE Vector Filter - Trim"),e=tm.property("ADBE Vector Trim End");e.setValueAtTime(t0+it.t0,0);e.setValueAtTime(t0+it.t1,100);}
@@ -13252,12 +13263,15 @@ if(D.spans){for(var si=0;si<D.spans.length;si++)for(var li=0;li<D.spans[si].L.le
 else for(var li=0;li<D.layers.length;li++)addLayer(D.layers[li],null);
 /* the drawing's sound, as an audio layer at the bottom */
 if(D.au){try{var af=D.au.path?new File(D.au.path):new File(File($.fileName).parent.fsName+"/"+D.au.file);
-  if(af.exists){var ai=proj.importFile(new ImportOptions(af));ai.name=D.name+" – sound";var AL=comp.layers.add(ai);AL.name="Sound";AL.startTime=t0+(D.au.off||0);AL.moveToEnd();}
+  var hasAu=false;if(D.upd){for(var ai2=1;ai2<=comp.numLayers;ai2++)if(comp.layer(ai2).comment==="vsk-au:"+D.did)hasAu=true;}
+  if(hasAu){}else if(af.exists){var ai=proj.importFile(new ImportOptions(af));ai.name=D.name+" – sound";var AL=comp.layers.add(ai);AL.name="Sound";AL.comment="vsk-au:"+D.did;AL.startTime=t0+(D.au.off||0);AL.moveToEnd();}
   else alert("The sound file wasn't found:\\r"+af.fsName);}catch(eA){alert("The sound couldn't be added: "+eA.toString());}}
 gNote(comp,"",off);
 if(!into)comp.openInViewer();
 }catch(err){alert("Sketch import stopped: "+err.toString());}
 app.endUndoGroup();
+var NM=0;if(D.upd){for(var mi=1;mi<=comp.numLayers;mi++){var mc=comp.layer(mi).comment;if(mc&&mc.indexOf("vsk:"+D.did+":")===0&&!SEEN[mc])NM++;}}
+return "vsk-ok:"+NU+":"+NA+":"+NM;
 })();
 `);}
 /* a minimal zip (stored, no compression) */
@@ -13289,7 +13303,8 @@ async function skExport(fmt,mode){if(!SKW)return;skSaveNow();
     else if(fmt==='comp'||fmt==='newcomp'){let au=null;const m=SKW.doc.aud;
       if(m&&skAudLen(m)>0&&mode!=='replay'){const f=await skAudFileFor(m);if(f&&f.err)flash(f.err);
         else if(f){const pth=window.AEPSTORE&&AEPSTORE.writeBin?await AEPSTORE.writeBin('audio/'+SKW.id+'.'+f.ext,f.data):null;if(pth)au={path:pth,off:m.off||0,dur:skAudLen(m)};else flash('Couldn’t pass the sound to After Effects; sending the drawing without it.');if(f.uncut)flash('The sound went over uncut (this computer couldn’t apply the trims).');}}
-      const r=await window.aeRun(skAEScript(doc,mode,fmt==='comp',au));flash(r&&/error/i.test(r)?'After Effects said: '+r:fmt==='comp'?'Sent to the comp':'New comp made: '+(doc.name||'Sketch'));return;}
+      const r=await window.aeRun(skAEScript(doc,mode,fmt==='comp',au));SKAEOPT={};const q=/vsk-ok:(\d+):(\d+):(\d+)/.exec(r||''),pl=(n,w)=>n+' '+w+(n===1?'':'s');
+      flash(r&&/error/i.test(r)?'After Effects said: '+r:q&&(+q[1]||+q[3])?'Updated '+pl(+q[1],'layer')+(+q[2]?', added '+q[2]:'')+(+q[3]?' · '+pl(+q[3],'layer')+' in the comp '+(+q[3]===1?'isn’t':'aren’t')+' in this drawing (left as is)':''):fmt==='comp'?'Sent to the comp':'New comp made: '+(doc.name||'Sketch'));return;}
     else if(fmt==='ae'){const tag=mode==='outline'?' (AE outlined)':mode==='replay'?' (AE replay)':' (AE strokes)',js=base+tag+'.jsx';
       let au=null,af=null;const m=SKW.doc.aud;if(m&&skAudLen(m)>0&&mode!=='replay'){const f=await skAudFileFor(m);if(f&&f.err)flash(f.err);else if(f){af={name:base+' sound.'+f.ext,data:f.data};au={file:af.name,off:m.off||0,dur:skAudLen(m)};}}
       data=skZip([{name:js,data:skAEScript(doc,mode,false,au)}].concat(af?[af]:[]).concat([{name:'How to use.txt',data:'1. Unzip this file.\n2. In After Effects choose File > Scripts > Run Script File... and pick "'+js+'".\n3. A new comp opens with one shape layer per sketch layer.\n\nWith Sketch Panel installed you can skip this: import the drawing file in the panel and use Export > Send to comp.\n'+(mode==='replay'?'Each line has Trim Paths keyed to draw on in the order you drew it.\n':'')}]));fn=base+tag+'.zip';}
