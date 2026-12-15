@@ -3694,7 +3694,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261215141918',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261215143756',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -9358,6 +9358,31 @@ function skSpkItems(){const P=skSpkP(),set=o=>{S.skSpk=Object.assign({},skSpkP()
 /* full screen in and out, inside a drawing too (in the planner; Vector Sketch has its own button on every screen) */
 function skFSBtn(){if(typeof toggleFS!=='function'||typeof fsOK!=='function'||!fsOK())return null;const on=isFS();
   return h('button',{class:'skfsbtn','aria-label':on?'Exit full screen':'Full screen',title:on?'Exit full screen (Esc)':'Full screen',onclick:async e=>{e.stopPropagation();await toggleFS();render();}},fsIcon(on));}
+/* ---------- staying current across windows and After Effects ----------
+   skFresh: fetch the open drawing straight from storage and merge it in (the live listener can lag after sleep or in the background).
+   Runs when a window comes back to the front, and before a save if the window was away. Leaving or hiding a window saves at once. */
+let SKFRESH=0;
+function skFresh(id,quiet){if(!id||!S.db||typeof col!=='function')return Promise.resolve(false);
+  const t=new Promise(r=>setTimeout(()=>r(null),4000));
+  const job=col('sketches').doc(id).get().then(s=>{if(!s||!s.exists)return false;const m=s.data(),n=m&&m.parts||0;
+    return Promise.all([...Array(n)].map((_,i)=>col('skparts').doc(id+'~'+i).get())).then(ps=>{if(!S.skMain)S.skMain=new Map();if(!S.skParts)S.skParts=new Map();
+      const was=SKW&&SKW.doc?skAllStrokes().length:0;S.skMain.set(id,m);ps.forEach((p,i)=>{if(p&&p.exists)S.skParts.set(id+'~'+i,p.data());});skSyncFromDb();SKFRESH=Date.now();
+      const now=SKW&&SKW.doc?skAllStrokes().length:0;if(!quiet&&now!==was)flash('Brought in newer changes');return true;});}).catch(()=>false);
+  return Promise.race([job,t]);}
+/* a whole-drawing merge for two saved copies (used when the panel syncs a drawing that isn't open):
+   lines from both are kept, deleted lines stay deleted, the newer edit of the same line wins, new layers are added */
+function skMergeDocs(a,b){if(!a)return b;if(!b)return a;if(skHasFrames(a)||skHasFrames(b))return String(a.updated||'')>=String(b.updated||'')?a:b;
+  const nw=String(a.updated||'')>=String(b.updated||'')?a:b,o=Object.assign({},nw),del=new Set([...(a.del||[]),...(b.del||[])]),ldel=new Set([...(a.ldel||[]),...(b.ldel||[])]);
+  const bm=new Map();for(const st of b.strokes||[])if(st&&st.id)bm.set(st.id,st);const seen=new Set(),out=[];
+  for(const st of a.strokes||[]){if(st.id&&del.has(st.id))continue;const x=st.id&&bm.get(st.id);out.push(x&&(x.m||0)>(st.m||0)?x:st);if(st.id)seen.add(st.id);}
+  let at=0;for(const st of b.strokes||[]){if(st.id&&seen.has(st.id)){at=out.findIndex(y=>y.id===st.id)+1;continue;}if(st.id&&del.has(st.id))continue;out.splice(at,0,st);at++;if(st.id)seen.add(st.id);}
+  const lay=(a.layers||[]).filter(l=>!ldel.has(l.id)),li=new Set(lay.map(l=>l.id));for(const l of b.layers||[])if(!li.has(l.id)&&!ldel.has(l.id))lay.push(l);
+  o.strokes=out;if(lay.length)o.layers=lay;if(del.size)o.del=[...del].slice(-2000);if(ldel.size)o.ldel=[...ldel].slice(-200);o.updated=new Date().toISOString();delete o.parts;return o;}
+(function(){if(typeof document==='undefined')return;
+  const back=()=>{if(SKW&&SKW.id&&Date.now()-SKFRESH>1500){skFresh(SKW.id);}};
+  const away=()=>{try{if(SKW&&SKW.dirty)skSaveNow();}catch(e){}};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')back();else away();});
+  addEventListener('focus',back);addEventListener('online',back);addEventListener('pagehide',away);addEventListener('blur',away);})();
 function skIsoBar(){const I=SKW&&SKW.iso;if(!I)return null;const lv=[];for(let x=I;x;x=x.parent)lv.unshift(x);
   const nm=x=>{if(x.g){const n=SKW.doc.strokes.filter(st=>st.g&&st.g.includes(x.g)).length;return 'Group ('+n+')';}const st=SKW.doc.strokes.find(y=>y.id===x.id);return st?skElName(st):'Item';};
   return h('div',{class:'skisobar',role:'navigation','aria-label':'Isolation mode'},
