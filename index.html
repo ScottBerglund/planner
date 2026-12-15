@@ -3694,7 +3694,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261215143756',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261215144335',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -10394,7 +10394,7 @@ function skSBAEGroup(B,f,l){const on=S.skExpOpen==='sbae',o=skSBOut(),go=v=>{try
 function skOutSeg(){const o=skSBOut();return h('div',{class:'skexpseg',title:'How lines go to After Effects: Strokes stay editable (one width); Outlined keeps the pen pressure exactly'},[['0','Strokes'],['1','Outlined']].map(([v,l])=>h('button',{class:(o?'1':'0')===v?'on':'',onclick:e=>{e.stopPropagation();try{localStorage.setItem('skSBOut',v);}catch(er){}render();}},l)));}
 function skAEOutLays(d,rgb){const {groups}=skOutlineGroups(d);let n=0;
   return skByLayer(d).map((x,ix)=>Object.assign({},x,{ix})).filter(x=>x.strokes.length).map(({l,ix})=>({id:l.id,ix,lb:skLabelOf(d,l),n:l.name||'Layer',bm:l.bm||'normal',op:Math.round((l.op==null?1:l.op)*100),
-    items:groups.filter(g=>g.l===l.id).map(g=>({k:'f',n:'Shape '+(++n),c:rgb(g.c),a:g.hl?SK_HL_ALPHA*100:100,rule:g.rule==='evenodd'?2:1,p:skAEPaths(g.shapes.map(poly=>poly.map(skRingCurve).join('')).join('')),g:skGA(g.g)}))})).filter(x=>x.items.length);}
+    items:groups.filter(g=>g.l===l.id).map(g=>({k:'f',n:'Shape '+(++n),c:rgb(g.c),a:Math.round((g.hl?SK_HL_ALPHA*100:100)*(g.oa||1)),_oa:1,rule:g.rule==='evenodd'?2:1,p:skAEPaths(g.shapes.map(poly=>poly.map(skRingCurve).join('')).join('')),g:skGA(g.g)}))})).filter(x=>x.items.length);}
 function skLabelChip(d,l,grp){const v=skLabelOf(d,l),c=SK_LBL[v]||SK_LBL[0];
   return h('button',{type:'button',class:'sklabel'+(v?'':' none')+(l.lb==null?' auto':''),style:c[1]?'background:'+c[1]:'',title:'Label color: '+c[0]+(l.lb==null?' (automatic)':'')+' · goes to After Effects','aria-label':'Label color for '+l.name+': '+c[0],
     onclick:e=>{e.stopPropagation();S.skLabPick=S.skLabPick===l.id?null:l.id;render();}});}
@@ -13107,21 +13107,21 @@ function skOutlineGroups(doc,cut){skEdocSet(doc);const lib=skPolyLib(),groups=[]
     const runs=[],hls=new Map();
     for(const st of strokes){if(st.t==='hl'){const k=st.c.toUpperCase();if(!hls.has(k))hls.set(k,{c:st.c,polys:[]});hls.get(k).polys.push(skOutline(st));continue;}
       if(skHasPFill(st)){const r=[];for(let j=0;j<st.p.length;j+=3)r.push([st.p[j],st.p[j+1]]);r.push(r[0]);let F=[[r]];try{F=lib.union([[r]]);}catch(e){}const k=st.pf.toUpperCase()+(st.pg?JSON.stringify(st.pg):''),last=runs[runs.length-1];
-        if(last&&last.k===k)last.polys.push(F);else runs.push({k,c:st.pf,g:st.pg||null,polys:[F]});if(!skStrokeOn(st))continue;}
-      const P=skIsFill(st)?fillPoly(st):skOutline(st);if(!P.length)continue;const k=st.c.toUpperCase()+(st.cg?JSON.stringify(st.cg):''),last=runs[runs.length-1];
-      if(last&&last.k===k)last.polys.push(P);else runs.push({k,c:st.c,g:st.cg||null,polys:[P]});}
+        const k2=k+(st.oa!=null&&st.oa<1?'|oa'+st.oa:'');if(last&&last.k===k2)last.polys.push(F);else runs.push({k:k2,c:st.pf,g:st.pg||null,oa:st.oa!=null&&st.oa<1?st.oa:null,polys:[F]});if(!skStrokeOn(st))continue;}
+      const P=skIsFill(st)?fillPoly(st):skOutline(st);if(!P.length)continue;const oa=st.oa!=null&&st.oa<1?st.oa:null,k=st.c.toUpperCase()+(st.cg?JSON.stringify(st.cg):'')+(oa?'|oa'+oa:''),last=runs[runs.length-1];
+      if(last&&last.k===k)last.polys.push(P);else runs.push({k,c:st.c,g:st.cg||null,oa,polys:[P]});}
     /* stacked, like the drawing: every piece stays whole (nothing is cut out of what lies under it), so moving a shape in After Effects
        shows the art underneath. A piece joins an earlier one of the same color when nothing in between overlaps it, so the order never changes. */
     if(cut){/* Flatten: cut from the top down, each color keeps only what's visible, then merges into one shape */
       let acc=[];const vis=new Map();
       for(let i=runs.length-1;i>=0;i--){const r=runs[i],sh=U(...r.polys);let v=sh;if(acc.length){try{v=lib.difference(sh,acc);}catch(e){}}acc=U(acc,sh);
-        if(v.length){if(!vis.has(r.k))vis.set(r.k,{c:r.c,g:r.g,polys:[],top:i});vis.get(r.k).polys.push(v);}}
-      for(const g of [...vis.values()].sort((a,b)=>a.top-b.top))groups.push({key:l.id+'|'+g.c+'|'+groups.length,l:l.id,c:g.c,g:g.g||null,hl:false,shapes:U(...g.polys),merged:true,rule:'evenodd'});}
+        if(v.length){if(!vis.has(r.k))vis.set(r.k,{c:r.c,g:r.g,oa:r.oa,polys:[],top:i});vis.get(r.k).polys.push(v);}}
+      for(const g of [...vis.values()].sort((a,b)=>a.top-b.top))groups.push({key:l.id+'|'+g.c+'|'+groups.length,l:l.id,c:g.c,g:g.g||null,oa:g.oa||null,hl:false,shapes:U(...g.polys),merged:true,rule:'evenodd'});}
     else{
     const G=[],hit=(x,y)=>{try{return lib.intersection(x,y).some(p=>p.some(r=>r.length>3));}catch(e){return true;}};
     for(const r of runs){const sh=U(...r.polys);if(!sh.length)continue;let j=-1;for(let i=G.length-1;i>=0;i--)if(G[i].k===r.k){j=i;break;}
-      if(j>=0&&!G.slice(j+1).some(o=>hit(o.sh,sh))){G[j].sh=U(G[j].sh,sh);continue;}G.push({k:r.k,c:r.c,g:r.g,sh});}
-    for(const g of G)groups.push({key:l.id+'|'+g.c+'|'+groups.length,l:l.id,c:g.c,g:g.g||null,hl:false,shapes:g.sh,merged:true,rule:'evenodd'});}
+      if(j>=0&&!G.slice(j+1).some(o=>hit(o.sh,sh))){G[j].sh=U(G[j].sh,sh);continue;}G.push({k:r.k,c:r.c,g:r.g,oa:r.oa,sh});}
+    for(const g of G)groups.push({key:l.id+'|'+g.c+'|'+groups.length,l:l.id,c:g.c,g:g.g||null,oa:g.oa||null,hl:false,shapes:g.sh,merged:true,rule:'evenodd'});}
     for(const h of hls.values())groups.push({key:l.id+'|'+h.c+'|hl',l:l.id,c:h.c,hl:true,shapes:U(...h.polys),merged:true,rule:'evenodd'});}
     return {groups,merged:true};}
   /* without the merging library: one shape per line, grouped by color */
@@ -13224,7 +13224,7 @@ function skAEScript(doc,mode,into,au){skEdocSet(doc);const rgb=c=>skHex(c).map(v
   const fr=skHasFrames(doc)&&doc.frames.length>1?doc.frames:null,FPS=fr?(doc.fps||12):24,replay=mode==='replay'&&!fr;
   const build=doc=>{const lays=skByLayer(doc).filter(x=>x.strokes.length),L=[],MMa=skMaskMap(doc.strokes);let all=[];
   if(mode==='outline'){const {groups}=skOutlineGroups(doc);let n=0;
-    for(const {l} of lays){const items=groups.filter(g=>g.l===l.id).map(g=>({k:'f',n:'Shape '+(++n),c:rgb(g.c),a:g.hl?SK_HL_ALPHA*100:100,rule:g.rule==='evenodd'?2:1,p:skAEPaths(g.shapes.map(poly=>poly.map(skRingCurve).join('')).join('')),g:skGA(g.g)}));
+    for(const {l} of lays){const items=groups.filter(g=>g.l===l.id).map(g=>({k:'f',n:'Shape '+(++n),c:rgb(g.c),a:Math.round((g.hl?SK_HL_ALPHA*100:100)*(g.oa||1)),_oa:1,rule:g.rule==='evenodd'?2:1,p:skAEPaths(g.shapes.map(poly=>poly.map(skRingCurve).join('')).join('')),g:skGA(g.g)}));
       items.forEach(it=>{if(it.g)it.g.txt=(l.name||'Layer')+' · '+it.n+' · '+it.g.txt;});
       if(items.length)L.push({id:l.id,lb:skLabelOf(doc,l),n:l.name||'Layer',bm:l.bm||'normal',op:Math.round((l.op==null?1:l.op)*100),items});}}
   else{const gA=skGA;
