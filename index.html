@@ -3693,7 +3693,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261215123212',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261215140804',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -9315,19 +9315,24 @@ function skShapeDlgView(){const D=S.skShapeDlg;if(!D||!SKW)return null;const L=D
 const SK_SPK_SHAPES=[['ink','Splatter'],['circle','Circle'],['square','Square'],['tri','Triangle'],['star','Star'],['drop','Drop'],['mix','Mix'],['custom','Your shape']];
 const SK_SPK_PRESETS=[['Ink splatter',{shape:'ink',dr:0,sv:.8,sp:.5,sc:1.8,rv:.4,ov:.1}],['Confetti',{shape:'mix',sv:.35,sp:1.1,sc:2.2,rv:1,ov:0}],['Stars',{shape:'star',sv:.5,sp:1.4,sc:1.4,rv:1,ov:.25}],
   ['Dotted line',{shape:'circle',sv:0,sp:1.8,sc:0,rv:0,ov:0}],['Spray',{shape:'circle',sv:.6,sp:.25,sc:3,rv:0,ov:.5}]];
-const skSpkP=()=>Object.assign({dr:0,shape:'ink',sv:.8,sp:.5,sc:1.8,rv:.4,ov:.1,pr:true,pre:'Ink splatter'},S.skSpk||{});
+const skSpkP=()=>Object.assign({rg:0,dr:0,shape:'ink',sv:.8,sp:.5,sc:1.8,rv:.4,ov:.1,pr:true,pre:'Ink splatter'},S.skSpk||{});
 const SK_SPK_RING={square:[[-.85,-.85],[.85,-.85],[.85,.85],[-.85,.85]],tri:[0,1,2].map(k=>{const a=-Math.PI/2+k*2*Math.PI/3;return [Math.cos(a),Math.sin(a)*1+.2];}),
   star:[...Array(10)].map((_,k)=>{const a=-Math.PI/2+k*Math.PI/5,r=k%2?.42:1;return [Math.cos(a)*r,Math.sin(a)*r];}),
   drop:[...Array(29)].map((_,k)=>{const a=(60+k*(240/28))*Math.PI/180;return [-.3+Math.cos(a)*.62,Math.sin(a)*.62];}).concat([[.94,0]])};/* a round body with straight sides meeting at the tip, like a real drop */
-function skSpkShape(kind,x,y,r,rot,col,l,cust){const id=skNewId(),m=Date.now();
-  if(kind==='circle'){const st={t:'pen',vp:1,c:col,pf:col,ns:true,l,sm:0,p:[],id,m};return skVecSet(st,skShapeV('ellipse',x-r,y-r,x+r,y+r,false,false,1));}
-  const R=kind==='custom'&&cust&&cust.length>2?cust:SK_SPK_RING[kind]||SK_SPK_RING.square,co=Math.cos(rot),si=Math.sin(rot);
+/* cut-paper edges: a circle becomes a handful of straight snips; other shapes get slightly uneven sides. Every speck gets its own cut */
+function skSpkRough(kind,R,rg){const J=()=>Math.random()*2-1;
+  if(kind==='circle'){const n=Math.max(6,Math.round(30-22*rg)),st=2*Math.PI/n,o=Math.random()*st;return [...Array(n)].map((_,k)=>{const a=o+k*st+J()*st*.3*rg,q=1+J()*.1*rg;return [Math.cos(a)*q,Math.sin(a)*q];});}
+  const out=[];for(let i=0;i<R.length;i++){const p=R[i],q=R[(i+1)%R.length],L=Math.hypot(q[0]-p[0],q[1]-p[1])||1;out.push([p[0]+J()*.05*rg,p[1]+J()*.05*rg]);
+    const m=Math.min(3,Math.floor(L/.5));for(let k=1;k<=m;k++){const t=k/(m+1),d=J()*.06*rg;out.push([p[0]+(q[0]-p[0])*t-(q[1]-p[1])/L*d,p[1]+(q[1]-p[1])*t+(q[0]-p[0])/L*d]);}}return out;}
+function skSpkShape(kind,x,y,r,rot,col,l,cust,rg){const id=skNewId(),m=Date.now();
+  if(kind==='circle'&&!(rg>0)){const st={t:'pen',vp:1,c:col,pf:col,ns:true,l,sm:0,p:[],id,m};return skVecSet(st,skShapeV('ellipse',x-r,y-r,x+r,y+r,false,false,1));}
+  let R=kind==='custom'&&cust&&cust.length>2?cust:SK_SPK_RING[kind]||SK_SPK_RING.square;if(rg>0)R=skSpkRough(kind,R,rg);const co=Math.cos(rot),si=Math.sin(rot);
   const fr=[];for(const [u,v] of R)fr.push(Math.round((x+(u*co-v*si)*r)*100)/100,Math.round((y+(u*si+v*co)*r)*100)/100);return {t:'fill',c:col,p:[],r:[fr],l,id,m};}
 function skSpkSize(c,pr){let s=skBaseW('speck');const P=skSpkP();if(c.pen&&P.pr!==false&&pr>0)s*=.35+.65*Math.min(1,pr*1.25);return s;}
 function skSpkAt(c,q,pr){if(c.made.length>=3000)return;const P=skSpkP(),s=skSpkSize(c,pr),R=Math.random;
   const sz=Math.max(.3,s*Math.max(.08,1+P.sv*(R()*2-1))),ang=R()*2*Math.PI,dist=P.sc*s*Math.sqrt(R()),x=q[0]+Math.cos(ang)*dist,y=q[1]+Math.sin(ang)*dist;
   let k=P.shape;if(k==='mix')k=['circle','square','tri','star'][Math.floor(R()*4)];else if(k==='ink')k=P.dr>0&&R()<P.dr&&dist>s*.3?'drop':'circle';if(k==='custom'&&!(P.cust&&P.cust.length>2))k='circle';
-  const rot=k==='drop'?ang+(R()-.5)*P.rv*Math.PI:P.rv*R()*2*Math.PI,st=skSpkShape(k,x,y,sz/2,rot,skColor(),c.l,P.cust);if(!st)return;
+  const rot=k==='drop'?ang+(R()-.5)*P.rv*Math.PI:P.rv*R()*2*Math.PI,st=skSpkShape(k,x,y,sz/2,rot,skColor(),c.l,P.cust,P.rg||0);if(!st)return;
   st.g=[c.gid];if(P.ov>0){const o=Math.round((1-P.ov*R())*100)/100;if(o<.995)st.oa=o;}c.made.push(st);}
 function skSpkMove(c,q,pr){const P=skSpkP(),s=skSpkSize(c,pr),D=Math.max(.4,s*Math.max(.05,P.sp)),a=c.last,dx=q[0]-a[0],dy=q[1]-a[1],len=Math.hypot(dx,dy);if(len<1e-6)return;
   let pos=D-c.acc,n=0;while(pos<=len&&n<400){const t=pos/len;skSpkAt(c,[a[0]+dx*t,a[1]+dy*t],pr);pos+=D;n++;}c.acc=len-(pos-D);c.last=q;}
@@ -9344,7 +9349,7 @@ function skSpkItems(){const P=skSpkP(),set=o=>{S.skSpk=Object.assign({},skSpkP()
   return [h('div',{class:'skgh'},'Speckle'),h('div',{class:'skspkrow',role:'group','aria-label':'Presets'},SK_SPK_PRESETS.map(([n,o])=>h('button',{type:'button',class:'skaltob'+(P.pre===n?' on':''),'aria-pressed':String(P.pre===n),onclick:()=>set(Object.assign({},o,{pre:n}))},n))),
     h('div',{class:'skgh'},'Shape'),h('div',{class:'skspkrow',role:'group','aria-label':'Speck shape'},SK_SPK_SHAPES.map(([k,n])=>h('button',{type:'button',class:'skaltob'+(P.shape===k?' on':''),'aria-pressed':String(P.shape===k),
       title:k==='custom'?'Use the selected shape (select it first)':k==='ink'?'Round dots of mixed sizes (add teardrops with the Drops slider)':n,onclick:()=>{if(k==='custom'&&!skSpkTakeCustom(P))return;S.skSpk=Object.assign({},skSpkP(),{shape:k,pre:null});saveUI();render();}},n))),
-    sl('sv','Size variation',1,'How much the specks vary in size'),sl('sp','Spacing',3,'Distance between specks along the stroke (left: dense)'),sl('sc','Scatter',5,'How far specks fly from the stroke'),
+    sl('sv','Size variation',1,'How much the specks vary in size'),sl('rg','Roughness',1,'Cut-paper edges: straight snips and uneven sides (left: smooth)'),sl('sp','Spacing',3,'Distance between specks along the stroke (left: dense)'),sl('sc','Scatter',5,'How far specks fly from the stroke'),
     P.shape==='ink'?sl('dr','Drops',1,'Share of specks that become teardrops flung outward, like flicked ink'):null,
     sl('rv','Rotation',1,'How much each speck is turned at random'),sl('ov','Opacity variation',1,'How much the specks vary in opacity'),
     h('label',{class:'skalsnap'},h('input',{type:'checkbox',checked:P.pr!==false,onchange:e=>set({pr:e.target.checked})}),'Pen pressure sets size')];}
