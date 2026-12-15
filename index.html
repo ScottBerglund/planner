@@ -1230,6 +1230,7 @@ input.sklname{background:var(--sheet,#fff);border:1px solid var(--line,#ddd);cur
 .skxfg{display:grid;grid-template-columns:1fr 1fr;gap:.3rem .5rem;padding:.2rem .55rem}.skxff{display:flex;align-items:center;gap:.3rem;font-size:.82rem;color:var(--graphite)}.skxff>span{min-width:1rem}.skxff.wide>span{min-width:3.4rem}.skxff input{width:5.2rem;min-width:0;flex:1;font:inherit;color:var(--ink);background:none;border:1px solid var(--line,rgba(127,127,127,.35));border-radius:6px;padding:.2rem .35rem}.skxff.sm input{width:3.6rem;flex:0 0 auto}.skxfrow{display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.1rem .55rem 0 0}.skxfrow .skalsnap{padding-right:0;white-space:nowrap}.skxfnote{font-size:.72rem;color:var(--graphite);padding:.1rem .55rem .4rem;max-width:15rem}
 .skoarow{display:flex;align-items:center;gap:.4rem}.skoarow input[type=range]{flex:1;min-width:5rem}.skoan{width:3.4rem;font:inherit;color:var(--ink);background:none;border:1px solid var(--line,rgba(127,127,127,.35));border-radius:6px;padding:.15rem .3rem}.skxfoa{padding:.2rem .55rem 0}.skxfoa .skoarow{flex:1;font-size:.82rem;color:var(--graphite)}
 .skspkrow{display:flex;flex-wrap:wrap;gap:.3rem;padding:.2rem .55rem .35rem}.skspkrow .skaltob{font-size:.78rem}
+.skfsbtn{position:fixed;right:62px;bottom:24px;z-index:46;background:var(--paper,#fff);border:0;border-radius:8px;padding:5px;margin:0;color:var(--ink);opacity:.7;cursor:pointer;line-height:0}.skfsbtn:hover{opacity:1}.skfsbtn svg{width:18px;height:18px}
 .skctxx{border:0;background:none;color:var(--graphite);font-size:1.15rem;line-height:1;width:1.9rem;height:1.9rem;margin:-.35rem -.45rem -.2rem 0;border-radius:6px;cursor:pointer;padding:0;touch-action:manipulation}.skctxx:hover{background:rgba(127,127,127,.15);color:var(--ink)}
 .sksel{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:95;display:flex;align-items:center;gap:2px;background:var(--sheet,#fff);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.18);padding:6px 8px}
 .skseln{font-size:.82rem;font-weight:700;color:var(--graphite);padding:0 .5rem 0 .3rem;white-space:nowrap}
@@ -3693,7 +3694,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261215141619',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261215141826',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -9354,6 +9355,9 @@ function skSpkItems(){const P=skSpkP(),set=o=>{S.skSpk=Object.assign({},skSpkP()
     P.shape==='ink'?sl('dr','Drops',1,'Share of specks that become teardrops flung outward, like flicked ink'):null,
     sl('rv','Rotation',1,'How much each speck is turned at random'),sl('ov','Opacity variation',1,'How much the specks vary in opacity'),
     h('label',{class:'skalsnap'},h('input',{type:'checkbox',checked:P.pr!==false,onchange:e=>set({pr:e.target.checked})}),'Pen pressure sets size')];}
+/* full screen in and out, inside a drawing too (in the planner; Vector Sketch has its own button on every screen) */
+function skFSBtn(){if(typeof toggleFS!=='function'||typeof fsOK!=='function'||!fsOK())return null;const on=isFS();
+  return h('button',{class:'skfsbtn','aria-label':on?'Exit full screen':'Full screen',title:on?'Exit full screen (Esc)':'Full screen',onclick:async e=>{e.stopPropagation();await toggleFS();render();}},fsIcon(on));}
 function skIsoBar(){const I=SKW&&SKW.iso;if(!I)return null;const lv=[];for(let x=I;x;x=x.parent)lv.unshift(x);
   const nm=x=>{if(x.g){const n=SKW.doc.strokes.filter(st=>st.g&&st.g.includes(x.g)).length;return 'Group ('+n+')';}const st=SKW.doc.strokes.find(y=>y.id===x.id);return st?skElName(st):'Item';};
   return h('div',{class:'skisobar',role:'navigation','aria-label':'Isolation mode'},
@@ -12584,7 +12588,7 @@ const SK_INKMARK='M4.1 30.1 L6.3 29.3 L8.5 28.6 L10.7 27.9 L12.9 27.3 L15.0 26.7
 function skInkMark(){const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg'),pa=document.createElementNS(NS,'path');svg.setAttribute('viewBox','0 -4 340 44');svg.setAttribute('aria-hidden','true');svg.setAttribute('class','vskink');pa.setAttribute('d',SK_INKMARK);pa.setAttribute('fill','#F5CE58');svg.appendChild(pa);return svg;}
 function sketchView(){const head=h('div',{class:'monthhead'},h('div',{class:'bigrow'},h('h1',{class:'wkh1 fith'+(window.VSK?' vskmark':''),'aria-label':window.VSK?'Vector Sketch':'Sketch'},window.VSK?['Vector Sketch',skInkMark()]:'SKETCH'),bigClock()));
   if(SKW){const doc=SKW.doc;requestAnimationFrame(skStackBottom);
-    const pl=!!(SKW&&SKW.playing);return [h('div',{class:'skeditor skfs'+(S.skFloat?' floating':'')+(pl?' skplaying'+(skPlayRect(SKW.doc)?' skplayfr':''):'')},S.skFloat?skCorner():null,skToolbar(),skEditor(),skIsoBar(),skInsideBar(),skExpandView(),skShapeDlgView(),skUndoView(),skCompass(),skStripView(),skLayersFloatView(),skFramesView(),skTLMenuView(),skTimerView(),skSelBar(),skCtxView(),skKeysView(),skSBNoteView(),skPalFloatView(),skPalSoloViews(),skPFFloatView(),skColFloatView(),skPenFloatView(),skSizeFloatView(),skBoardNav(),skTweenView(),skPasteView(),pl?skPlayVeil():null,skPlayFab(),skGenView(),skBgPickBar(),skGPopView(),skGradFloatView(),skArtMakerView(),skSecFloatViews(),skSwMenuView(),skBrushesView(),skHistView(),skGenFloatViews(),skFamBigView())];}
+    const pl=!!(SKW&&SKW.playing);return [h('div',{class:'skeditor skfs'+(S.skFloat?' floating':'')+(pl?' skplaying'+(skPlayRect(SKW.doc)?' skplayfr':''):'')},S.skFloat?skCorner():null,skToolbar(),skEditor(),skIsoBar(),skInsideBar(),skExpandView(),skShapeDlgView(),skFSBtn(),skUndoView(),skCompass(),skStripView(),skLayersFloatView(),skFramesView(),skTLMenuView(),skTimerView(),skSelBar(),skCtxView(),skKeysView(),skSBNoteView(),skPalFloatView(),skPalSoloViews(),skPFFloatView(),skColFloatView(),skPenFloatView(),skSizeFloatView(),skBoardNav(),skTweenView(),skPasteView(),pl?skPlayVeil():null,skPlayFab(),skGenView(),skBgPickBar(),skGPopView(),skGradFloatView(),skArtMakerView(),skSecFloatViews(),skSwMenuView(),skBrushesView(),skHistView(),skGenFloatViews(),skFamBigView())];}
   const all=[...(S.sketches||new Map()).entries()].sort((a,b)=>String(b[1].updated||'').localeCompare(String(a[1].updated||'')));
   skBooksEnsure();const books=skBookList().slice().sort((a,b)=>(b.def?1:0)-(a.def?1:0)),has=new Set(books.map(b=>b.id)),BC=skBookCtx(),inB=(id,d)=>skBooksOf(id,d,BC);
   if(S.skBoardOpen){const v=skBoardEditor();if(v)return [v];}
