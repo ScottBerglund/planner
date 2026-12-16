@@ -3698,7 +3698,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261216171036',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261216171521',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -13124,6 +13124,7 @@ function skSmoothRing(pts,step){let r=pts.slice();if(r.length>1&&r[0][0]===r[r.l
   return skRDPRing(q,step*.18);}
 /* the outlined shapes of a sketch, layer by layer: lines become outlines, touching pieces of one color merge, and the pieces stay stacked in drawing order */
 function skOutlineGroups(doc,cut){skEdocSet(doc);const lib=skPolyLib(),groups=[];
+  const OMM=skMaskMap(skByLayer(doc).flatMap(x=>x.strokes));
   if(lib){for(const {l,strokes} of skByLayer(doc)){
     const pts=r=>{const o=[];for(let i=0;i<r.length;i+=2)o.push([r[i],r[i+1]]);return o;};
     /* only rings with pixel stair-steps get smoothed; clean curves are left exactly as they are */
@@ -13131,10 +13132,14 @@ function skOutlineGroups(doc,cut){skEdocSet(doc);const lib=skPolyLib(),groups=[]
     const fillPoly=st=>{const rs=skFillR(st).filter(r=>r.length>=6).map(r=>{let q=pts(r);if(steppy(q))q=skSmoothRing(q);return [q.concat([q[0]])];});if(!rs.length)return [];try{return rs.length>1?lib.xor(...rs):rs;}catch(e){return rs;}};
     const U=(...g)=>{const a=g.filter(x=>x&&x.length);if(!a.length)return [];try{return lib.union(...a);}catch(e){return [].concat(...a);}};
     const runs=[],hls=new Map();
-    for(const st of strokes){if(st.t==='hl'){const k=st.c.toUpperCase();if(!hls.has(k))hls.set(k,{c:st.c,polys:[]});hls.get(k).polys.push(skOutline(st));continue;}
-      if(skHasPFill(st)){const r=[];for(let j=0;j<st.p.length;j+=3)r.push([st.p[j],st.p[j+1]]);r.push(r[0]);let F=[[r]];try{F=lib.union([[r]]);}catch(e){}const k=st.pf.toUpperCase()+(st.pg?JSON.stringify(st.pg):''),last=runs[runs.length-1];
+    for(const st of strokes){
+      /* Draw Inside/Outside: the shapes are cut to their edge here (a hidden edge shape itself isn't exported) */
+      if(st.isMask&&!st.mv)continue;const cm=st.clip&&OMM.get(st.clip),cmp=cm?skMaskPoly(cm):null;
+      const CL=P=>{if(!cmp||!P||!P.length)return P;try{return st.ci?lib.difference(P,cmp):lib.intersection(P,cmp);}catch(e){return P;}};
+      if(st.t==='hl'){const k=st.c.toUpperCase();if(!hls.has(k))hls.set(k,{c:st.c,polys:[]});hls.get(k).polys.push(CL(skOutline(st)));continue;}
+      if(skHasPFill(st)){const r=[];for(let j=0;j<st.p.length;j+=3)r.push([st.p[j],st.p[j+1]]);r.push(r[0]);let F=[[r]];try{F=lib.union([[r]]);}catch(e){}F=CL(F);const k=st.pf.toUpperCase()+(st.pg?JSON.stringify(st.pg):''),last=runs[runs.length-1];
         const k2=k+(st.oa!=null&&st.oa<1?'|oa'+st.oa:'');if(last&&last.k===k2)last.polys.push(F);else runs.push({k:k2,c:st.pf,g:st.pg||null,oa:st.oa!=null&&st.oa<1?st.oa:null,polys:[F]});if(!skStrokeOn(st))continue;}
-      const P=skIsFill(st)?fillPoly(st):skOutline(st);if(!P.length)continue;const oa=st.oa!=null&&st.oa<1?st.oa:null,k=st.c.toUpperCase()+(st.cg?JSON.stringify(st.cg):'')+(oa?'|oa'+oa:''),last=runs[runs.length-1];
+      const P=CL(skIsFill(st)?fillPoly(st):skOutline(st));if(!P.length)continue;const oa=st.oa!=null&&st.oa<1?st.oa:null,k=st.c.toUpperCase()+(st.cg?JSON.stringify(st.cg):'')+(oa?'|oa'+oa:''),last=runs[runs.length-1];
       if(last&&last.k===k)last.polys.push(P);else runs.push({k,c:st.c,g:st.cg||null,oa,polys:[P]});}
     /* stacked, like the drawing: every piece stays whole (nothing is cut out of what lies under it), so moving a shape in After Effects
        shows the art underneath. A piece joins an earlier one of the same color when nothing in between overlaps it, so the order never changes. */
