@@ -3694,7 +3694,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261215144335',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261215220959',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -9351,7 +9351,8 @@ function skSpkItems(){const P=skSpkP(),set=o=>{S.skSpk=Object.assign({},skSpkP()
   return [h('div',{class:'skgh'},'Speckle'),h('div',{class:'skspkrow',role:'group','aria-label':'Presets'},SK_SPK_PRESETS.map(([n,o])=>h('button',{type:'button',class:'skaltob'+(P.pre===n?' on':''),'aria-pressed':String(P.pre===n),onclick:()=>set(Object.assign({},o,{pre:n}))},n))),
     h('div',{class:'skgh'},'Shape'),h('div',{class:'skspkrow',role:'group','aria-label':'Speck shape'},SK_SPK_SHAPES.map(([k,n])=>h('button',{type:'button',class:'skaltob'+(P.shape===k?' on':''),'aria-pressed':String(P.shape===k),
       title:k==='custom'?'Use the selected shape (select it first)':k==='ink'?'Round dots of mixed sizes (add teardrops with the Drops slider)':n,onclick:()=>{if(k==='custom'&&!skSpkTakeCustom(P))return;S.skSpk=Object.assign({},skSpkP(),{shape:k,pre:null});saveUI();render();}},n))),
-    sl('sv','Size variation',1,'How much the specks vary in size'),sl('rg','Roughness',1,'Cut-paper edges: straight snips and uneven sides (left: smooth)'),sl('sp','Spacing',3,'Distance between specks along the stroke (left: dense)'),sl('sc','Scatter',5,'How far specks fly from the stroke'),
+    sl('sv','Size variation',1,'How much the specks vary in size'),sl('rg','Roughness',1,'Cut-paper edges: straight snips and uneven sides (left: smooth)'),/* spacing: up to 12x the speck size; the slider is curved so the dense end stays fine-grained */
+    h('label',{class:'sklop skoarow',title:'Distance between specks along the stroke (left: dense, right: far apart, up to 12x their size)'},'Spacing',h('input',{type:'range',min:'0',max:'100',step:'1',value:String(Math.round(Math.sqrt(Math.min(12,P.sp)/12)*100)),'aria-label':'Spacing',onchange:e=>{const v=+e.target.value/100;set({sp:Math.max(.05,Math.round(12*v*v*100)/100),pre:null});},onkeydown:e=>e.stopPropagation()})),sl('sc','Scatter',5,'How far specks fly from the stroke'),
     P.shape==='ink'?sl('dr','Drops',1,'Share of specks that become teardrops flung outward, like flicked ink'):null,
     sl('rv','Rotation',1,'How much each speck is turned at random'),sl('ov','Opacity variation',1,'How much the specks vary in opacity'),
     h('label',{class:'skalsnap'},h('input',{type:'checkbox',checked:P.pr!==false,onchange:e=>set({pr:e.target.checked})}),'Pen pressure sets size')];}
