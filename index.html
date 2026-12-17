@@ -3698,7 +3698,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261217154357',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261217155100',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8116,7 +8116,7 @@ function skTLHeadBtns(compact){const k=+S.skTLScale||1;return [h('span',{class:'
   h('select',{class:'sktlsz',title:'Timeline size','aria-label':'Timeline size',onchange:e=>{S.skTLScale=+e.target.value;saveUI();render();}},[1,1.25,1.5,2].map(v=>h('option',{value:String(v),selected:v===k},v+'×'))),
   h('button',{class:'sklb',title:compact?'Show the whole timeline (layers, sound and all the frame controls)':'Make the timeline smaller: just the frames and the basic buttons','aria-label':compact?'Expand the timeline':'Make the timeline smaller',onclick:()=>{S.skTLMode=compact?null:'compact';saveUI();render();}},skIcoL(compact?'maximize':'minimize')),
   h('button',{class:'sklb',title:'Fold the timeline down to a small button','aria-label':'Fold the timeline',onclick:()=>{S.skFrMini=true;saveUI();render();}},skIcoL('collapse'))];}
-function skOpen(id){skColTargetSet('stroke');const d=S.sketches&&S.sketches.get(id);if(!d)return;if(S.skFromBoard&&!(skBoardGet(S.skFromBoard)||{panels:[]}).panels.some(p=>p.sk===id))S.skFromBoard=null;if(d._partial){flash('Still loading this drawing…');if(!skOpen.busy){skOpen.busy=1;Promise.resolve(skFresh(id,true)).catch(()=>{}).then(()=>{skOpen.busy=0;const n=S.sketches&&S.sketches.get(id);if(n&&!n._partial)skOpen(id);else flash(Date.now()-(window.SKLOAD0||Date.now())>10000?'Part of this drawing hasn’t reached this device. If it’s open on another computer or in After Effects, save a Drawing file there and import it here.':'Still loading this drawing. Try again in a moment.');});}return;}SKW={id,doc:skLayersInit(skClone(d)),undo:[],redo:[],fitNext:true};if(skEdgeBake(SKW.doc))setTimeout(()=>{if(SKW&&SKW.id===id)skSave();},0);skPrefsApply(SKW.doc.prefs);SKW.known=new Set(SKW.doc.strokes.map(st=>st.id));skSplitFrames();SKW.knownL=new Set(SKW.doc.layers.map(l=>l.id));skUndoRestore();/* always open fitted and centered */S.skFS=false;render();window.scrollTo(0,0);}
+function skOpen(id){skColTargetSet('stroke');const d=S.sketches&&S.sketches.get(id);if(!d)return;if(S.skFromBoard&&!(skBoardGet(S.skFromBoard)||{panels:[]}).panels.some(p=>p.sk===id))S.skFromBoard=null;if(d._partial){flash('Still loading this drawing…');if(!skOpen.busy){skOpen.busy=1;Promise.resolve(skFresh(id,true)).catch(()=>{}).then(()=>{skOpen.busy=0;const n=S.sketches&&S.sketches.get(id);if(n&&!n._partial)skOpen(id);else flash(Date.now()-(window.SKLOAD0||Date.now())>10000?'Part of this drawing hasn’t reached this device. If it’s open on another computer or in After Effects, save a Drawing file there and import it here.':'Still loading this drawing. Try again in a moment.');});}return;}SKW={id,doc:skLayersInit(skClone(d)),undo:[],redo:[],fitNext:true};SKW.ordPrev=skOrdIds(SKW.doc);if(skEdgeBake(SKW.doc))setTimeout(()=>{if(SKW&&SKW.id===id)skSave();},0);skPrefsApply(SKW.doc.prefs);SKW.known=new Set(SKW.doc.strokes.map(st=>st.id));skSplitFrames();SKW.knownL=new Set(SKW.doc.layers.map(l=>l.id));skUndoRestore();/* always open fitted and centered */S.skFS=false;render();window.scrollTo(0,0);}
 function skClose(){skColTargetSet('stroke');S.skTween=null;if(SKPLAY){clearInterval(SKPLAY);SKPLAY=0;}try{skPenFinish();}catch(e){}if(SKW&&SKW.simp)skSimpEnd(true);if(SKW)SKW.wantThumb=true;skSaveNow();skUndoKeep();SKW=null;S.skFS=false;S.skMenu=false;render();}
 let SKSAVE=0,SKLASTSAVE=0;
 /* saves right after each change (in the background, so drawing isn't held up); quick bursts are grouped, at most every quarter second */
@@ -8168,6 +8168,7 @@ function skUndoRestore(){try{const o=JSON.parse(localStorage.getItem('sk-undo-'+
 const skFlush=()=>{if(!SKW)return;if(SKW.dirty)skSaveNow();skUndoKeep();};
 addEventListener('pagehide',skFlush);addEventListener('beforeunload',skFlush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')skFlush();});
 function skSaveNow(){clearTimeout(SKSAVE);if(!SKW)return;if(SKW.simp){SKSAVE=setTimeout(skSaveNow,1500);return;}SKLASTSAVE=Date.now();try{skMergeRemote(SKW.remote);}catch(e){}const id=SKW.id,doc=Object.assign({},skFullDoc(SKW.doc),{updated:new Date().toISOString()});SKW.doc.updated=doc.updated;
+  {const now=skOrdIds(doc);if(SKW.ordPrev&&skOrdMoved(SKW.ordPrev,now))SKW.doc.ordT=Date.now();SKW.ordPrev=now;if(SKW.doc.ordT)doc.ordT=SKW.doc.ordT;}
   if(SKW.wantThumb){SKW.wantThumb=false;try{doc.thumb=skThumb(doc,300,1.5).toDataURL('image/webp',.82);doc.thumbU=doc.updated;SKW.doc.thumb=doc.thumb;SKW.doc.thumbU=doc.thumbU;}catch(e){}}
   if(!S.sketches)S.sketches=new Map();S.sketches.set(id,skClone(doc));SKW.dirty=false;
   skStore(id,doc,SKW);}
@@ -8224,6 +8225,10 @@ function skSyncLocal(){const d=SKW.doc;if(!SKW.known)SKW.known=new Set();if(!SKW
   const lnow=new Set(d.layers.map(l=>l.id));for(const id of SKW.knownL)if(!lnow.has(id))ldel.add(id);for(const id of lnow){ldel.delete(id);SKW.knownL.add(id);}
   d.del=[...del].slice(-3000);d.ldel=[...ldel].slice(-200);}
 /* list put in ref's order: items both have swap into ref's order; items only in list keep their slots */
+/* restacking is tracked on its own (doc.ordT = when shapes or layers were last put in a new order here), so a copy that only re-saves
+   can't undo a restack made somewhere else; adding or deleting shapes doesn't count as restacking */
+const skOrdIds=d=>({s:(d.strokes||[]).map(x=>x.id),l:(d.layers||[]).map(x=>x.id)});
+function skOrdMoved(a,b){const same=(p,q)=>{const P=new Set(p),Q=new Set(q),x=p.filter(i=>Q.has(i)),y=q.filter(i=>P.has(i));return x.length===y.length&&x.every((v,i)=>v===y[i]);};return !same(a.s,b.s)||!same(a.l,b.l);}
 function skOrderLike(list,ref){const pos=new Map();ref.forEach((x,i)=>{if(x&&x.id)pos.set(x.id,i);});const known=list.filter(x=>x&&pos.has(x.id)).sort((p,q)=>pos.get(p.id)-pos.get(q.id));let k=0;return list.map(x=>x&&pos.has(x.id)?known[k++]:x);}
 function skMergeRemote(r){if(!SKW||!r)return false;const d=SKW.doc;skSyncLocal();let changed=false;if((r.tspent||0)>(d.tspent||0))d.tspent=r.tspent;if((r.bookAt||0)>(d.bookAt||0)){d.book=r.book||null;d.books=Array.isArray(r.books)?r.books.slice():undefined;if(!d.books)delete d.books;d.bookAt=r.bookAt;}
   const del=new Set([...(d.del||[]),...(r.del||[])]),ldel=new Set([...(d.ldel||[]),...(r.ldel||[])]);
@@ -8244,7 +8249,7 @@ function skMergeRemote(r){if(!SKW||!r)return false;const d=SKW.doc;skSyncLocal()
     else if((rs.m||0)>(ls.m||0)){/* the newer edit wins whole: fill, clip, opacity, blend, brush and all */for(const k of Object.keys(ls))if(!(k in rs))delete ls[k];Object.assign(ls,skDeep(rs));SKSM.delete(ls);changed=true;}}
   const n0=d.strokes.length;d.strokes=d.strokes.filter(st=>!del.has(st.id));if(d.strokes.length!==n0)changed=true;
   /* stacking order and layer order: if the other copy was saved later and nothing here is waiting to save, take its order (reordering only, nothing added or lost) */
-  if(!skHasFrames(d)&&!SKW.dirty&&String(r.updated||'')>String(d.updated||'')){const so=skOrderLike(d.strokes,r.strokes||[]);if(so.some((st,i)=>st!==d.strokes[i])){d.strokes=so;changed=true;}const lo=skOrderLike(d.layers,r.layers||[]);if(lo.some((l,i)=>l!==d.layers[i])){d.layers=lo;changed=true;}}
+  if(!skHasFrames(d)&&!SKW.dirty&&(r.ordT||0)>(d.ordT||0)){const so=skOrderLike(d.strokes,r.strokes||[]);if(so.some((st,i)=>st!==d.strokes[i])){d.strokes=so;changed=true;}const lo=skOrderLike(d.layers,r.layers||[]);if(lo.some((l,i)=>l!==d.layers[i])){d.layers=lo;changed=true;}d.ordT=r.ordT;SKW.ordPrev=skOrdIds(d);}
   if(SKW.fr)for(const [f,arr] of SKW.fr){const a=arr.filter(st=>!del.has(st.id));if(a.length!==arr.length){SKW.fr.set(f,a);changed=true;}}
   const ids=new Set(d.layers.map(l=>l.id));for(const st of d.strokes)if(!ids.has(st.l))st.l=d.layers[0].id;
   d.del=[...del].slice(-3000);d.ldel=[...ldel].slice(-200);for(const st of d.strokes)SKW.known.add(st.id);
@@ -9425,13 +9430,13 @@ function skFresh(id,quiet){if(!id||!S.db||typeof col!=='function')return Promise
 /* a whole-drawing merge for two saved copies (used when the panel syncs a drawing that isn't open):
    lines from both are kept, deleted lines stay deleted, the newer edit of the same line wins, new layers are added */
 function skMergeDocs(a,b){if(!a)return b;if(!b)return a;if(skHasFrames(a)||skHasFrames(b))return String(a.updated||'')>=String(b.updated||'')?a:b;
-  /* stacking and layer order follow the newer copy */if(String(b.updated||'')>String(a.updated||'')){const t=a;a=b;b=t;}
+  /* stacking and layer order follow the copy that was last restacked (ordT), else the newer one */{const ta=a.ordT||0,tb=b.ordT||0;if(tb>ta||(tb===ta&&String(b.updated||'')>String(a.updated||''))){const t=a;a=b;b=t;}}
   const nw=String(a.updated||'')>=String(b.updated||'')?a:b,o=Object.assign({},nw),del=new Set([...(a.del||[]),...(b.del||[])]),ldel=new Set([...(a.ldel||[]),...(b.ldel||[])]);
   const bm=new Map();for(const st of b.strokes||[])if(st&&st.id)bm.set(st.id,st);const seen=new Set(),out=[];
   for(const st of a.strokes||[]){if(st.id&&del.has(st.id))continue;const x=st.id&&bm.get(st.id);out.push(x&&(x.m||0)>(st.m||0)?x:st);if(st.id)seen.add(st.id);}
   let at=0;for(const st of b.strokes||[]){if(st.id&&seen.has(st.id)){at=out.findIndex(y=>y.id===st.id)+1;continue;}if(st.id&&del.has(st.id))continue;out.splice(at,0,st);at++;if(st.id)seen.add(st.id);}
   const lay=(a.layers||[]).filter(l=>!ldel.has(l.id)),li=new Set(lay.map(l=>l.id));for(const l of b.layers||[])if(!li.has(l.id)&&!ldel.has(l.id))lay.push(l);
-  o.strokes=out;if(lay.length)o.layers=lay;if(del.size)o.del=[...del].slice(-2000);if(ldel.size)o.ldel=[...ldel].slice(-200);o.updated=new Date().toISOString();delete o.parts;return o;}
+  o.strokes=out;if(lay.length)o.layers=lay;if(a.ordT||b.ordT)o.ordT=Math.max(a.ordT||0,b.ordT||0);if(del.size)o.del=[...del].slice(-2000);if(ldel.size)o.ldel=[...ldel].slice(-200);o.updated=new Date().toISOString();delete o.parts;return o;}
 (function(){if(typeof document==='undefined')return;
   const back=()=>{if(SKW&&SKW.id&&Date.now()-SKFRESH>1500){skFresh(SKW.id);}};
   const away=()=>{try{if(SKW&&SKW.dirty)skSaveNow();}catch(e){}};
