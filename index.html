@@ -3698,7 +3698,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261217145955',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261217152954',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -10282,6 +10282,7 @@ function skCtxView(){const m=S.skCtx;if(!m||!SKW)return null;const d=SKW.doc,lis
     list.some(skExpandable)?row('outl','Expand\u2026',()=>{S.skExp={x:S.skCtx?S.skCtx.x:200,y:S.skCtx?S.skCtx.y:200,ids:list.map(x=>x.id)};}):null,
     SKW.iso?row('up','Exit isolation  (Esc)',()=>skIsoExit(true)):row('eye','Isolate  (double-click or double-tap)',()=>skIsoEnter(list[list.length-1])),
     list.some(skOutlinable)?row('outl','Create outlines  (Ctrl+Shift+O)',()=>skCreateOutlines(list)):null,
+    row('simplify','Simplify…  (fewer points)',()=>{SKW.sel=list;skSimpStart();if(SKW.simp){SKW.simp.fl={x:S.skCtx?S.skCtx.x:200,y:S.skCtx?S.skCtx.y:200};render();}}),
     row('group','Group  (Ctrl+G)',()=>{SKW.sel=list;skGroupSel();}),row('ungroup','Ungroup  (Ctrl+Shift+G)',()=>{SKW.sel=list;skUngroupSel();}),
     row('up','Bring forward  (Ctrl+])',()=>skArrange(1,list)),row('down','Send backward  (Ctrl+[)',()=>skArrange(-1,list)),
     row('front','Bring to front',()=>skArrange(2,list)),row('back','Send to back',()=>skArrange(-2,list)),
@@ -10398,6 +10399,9 @@ function skSimpEnd(apply){const sp=SKW&&SKW.simp;if(!sp)return;if(apply&&sp.rt)s
   if(apply&&sp.n1!==sp.n0){SKW.undo.push({type:'snap',before:sp.base,after:skSnap()});SKW.redo.length=0;skSave();}
   else{skSnapSet(SKW.doc,sp.base);if(sp.sel)SKW.sel=sp.items.map(it=>it.st);}
   SKW.repaint&&SKW.repaint();}
+/* Simplify opened from the right-click menu: the same controls, floating where you clicked */
+function skSimpFloat(){const sp=SKW&&SKW.simp;if(!sp||!sp.fl)return null;const x=Math.max(8,Math.min(innerWidth-280,sp.fl.x)),y=Math.max(8,Math.min(innerHeight-220,sp.fl.y));
+  return h('div',{class:'skpop list skexp sksimpfl',role:'dialog','aria-label':'Simplify',style:`left:${x}px;top:${y}px;min-width:240px`,onpointerdown:e=>e.stopPropagation()},skSimpView());}
 function skSimpView(){const sp=SKW.simp;return h('div',{class:'sksimp'},
   h('div',{class:'sksimph'},h('b',null,sp.sel?'Simplify selection':'Simplify “'+skCurLayer(SKW.doc).name+'”'),h('span',{class:'sksimpn'},skSimpLabel(sp))),
   h('label',{class:'sklop'},'Amount',h('input',{type:'range',min:'0',max:'100',step:'1',value:String(sp.amt),'aria-label':'How much to simplify',oninput:e=>{skSimpPreview(+e.target.value);e.target.nextSibling.textContent=e.target.value+'%';}}),h('span',null,sp.amt+'%')),
@@ -11820,7 +11824,7 @@ function skLayersPanel(floating){const d=SKW.doc,L=d.layers;requestAnimationFram
   const msel=skLMulti(),mbar=msel.size>1||S.skLPick?h('div',{class:'sklmulti'},h('span',null,msel.size>1?msel.size+' layers selected':'Tap layers to select them'),
       msel.size>1?h('button',{type:'button',class:'sklt',title:'Merge the selected layers into the top one','aria-label':'Merge layers',onclick:()=>skLayersMerge([...msel])},skIcoL('merge')):null,
       h('button',{type:'button',class:'tlink',onclick:()=>{S.skLPick=false;SKW.lsel=null;render();}},'Done')):null;
-  return [].concat(...L.slice().reverse().map(row),skSBRows(),skGuideRows(),[mbar,tools,SKW.simp?skSimpView():null]);}
+  return [].concat(...L.slice().reverse().map(row),skSBRows(),skGuideRows(),[mbar,tools,SKW.simp&&!SKW.simp.fl?skSimpView():null]);}
 function skClear(){if(!SKW||!SKW.doc.strokes.length)return;if(S.confirm!=='skclr')return armConfirm('skclr');S.confirm=null;SKW.undo.push({type:'clear',all:SKW.doc.strokes.slice()});SKW.redo.length=0;SKW.doc.strokes=[];skSave();render();}
 function skBarSync(){const has=!!(SKW&&SKW.doc.strokes.length);document.querySelectorAll('#app .skclear').forEach(b=>b.disabled=!has);document.querySelectorAll('#app .skexpk>.skpb').forEach(b=>b.disabled=!has||!!S.skBusy);document.querySelectorAll('#app .skundo').forEach(b=>b.disabled=!(SKW&&SKW.undo.length));document.querySelectorAll('#app .skredo').forEach(b=>b.disabled=!(SKW&&SKW.redo.length));}
 const SKI={speck:'<g fill="currentColor" stroke="none"><circle cx="7" cy="8" r="2.4"/><circle cx="15.5" cy="5.5" r="1.4"/><circle cx="12" cy="13" r="3.2"/><circle cx="18.5" cy="14.5" r="1.8"/><circle cx="6.5" cy="18" r="1.6"/><path d="M16 21l1.5-3 1.5 3z"/></g>',sbuild:'<circle cx="9" cy="10" r="5.5"/><circle cx="15" cy="14" r="5.5"/><path d="M12.6 9.4a5.5 5.5 0 0 1-1.2 5.2 5.5 5.5 0 0 1 1.2-5.2z" fill="currentColor"/><path d="M17.5 4.5l3 3M19 3v3M22 6h-3"/>',blob:'<path d="M9.4 15l.9-3.4 7.4-7.4a2 2 0 0 1 2.8 0l.3.3a2 2 0 0 1 0 2.8l-7.4 7.4z"/><path d="M2.6 19.4c-.6-2.5 1.2-5 3.7-5.3 1.4-.2 2.4.4 3.2-.1.9-.5 2 .3 1.8 1.4-.2 1.1-.9 1.4-.7 2.6.3 1.9-1 3.6-3.1 3.9-2.2.3-4.4-.6-4.9-2.5z" fill="currentColor" stroke="none"/>',pen:'<path d="M4 20l1.2-4.6L15.8 4.8a2 2 0 0 1 2.8 0l.6.6a2 2 0 0 1 0 2.8L8.6 18.8z"/><path d="M13.6 7l3.4 3.4" fill="none" stroke="var(--paper)" stroke-width="1.4"/>',
@@ -12728,7 +12732,7 @@ const SK_INKMARK='M4.1 30.1 L6.3 29.3 L8.5 28.6 L10.7 27.9 L12.9 27.3 L15.0 26.7
 function skInkMark(){const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg'),pa=document.createElementNS(NS,'path');svg.setAttribute('viewBox','0 -4 340 44');svg.setAttribute('aria-hidden','true');svg.setAttribute('class','vskink');pa.setAttribute('d',SK_INKMARK);pa.setAttribute('fill','#F5CE58');svg.appendChild(pa);return svg;}
 function sketchView(){const head=h('div',{class:'monthhead'},h('div',{class:'bigrow'},h('h1',{class:'wkh1 fith'+(window.VSK?' vskmark':''),'aria-label':window.VSK?'Vector Sketch':'Sketch'},window.VSK?['Vector Sketch',skInkMark()]:'SKETCH'),bigClock()));
   if(SKW){const doc=SKW.doc;requestAnimationFrame(skStackBottom);
-    const pl=!!(SKW&&SKW.playing);return [h('div',{class:'skeditor skfs'+(S.skFloat?' floating':'')+(pl?' skplaying'+(skPlayRect(SKW.doc)?' skplayfr':''):'')},S.skFloat?skCorner():null,skToolbar(),skEditor(),skIsoBar(),skInsideBar(),skExpandView(),skShapeDlgView(),skFSBtn(),skUndoView(),skCompass(),skStripView(),skLayersFloatView(),skFramesView(),skTLMenuView(),skTimerView(),skSelBar(),skCtxView(),skKeysView(),skSBNoteView(),skPalFloatView(),skPalSoloViews(),skPFFloatView(),skColFloatView(),skPenFloatView(),skSizeFloatView(),skBoardNav(),skTweenView(),skPasteView(),pl?skPlayVeil():null,skPlayFab(),skGenView(),skBgPickBar(),skGPopView(),skGradFloatView(),skArtMakerView(),skSecFloatViews(),skSwMenuView(),skBrushesView(),skHistView(),skGenFloatViews(),skFamBigView())];}
+    const pl=!!(SKW&&SKW.playing);return [h('div',{class:'skeditor skfs'+(S.skFloat?' floating':'')+(pl?' skplaying'+(skPlayRect(SKW.doc)?' skplayfr':''):'')},S.skFloat?skCorner():null,skToolbar(),skEditor(),skIsoBar(),skInsideBar(),skExpandView(),skSimpFloat(),skShapeDlgView(),skFSBtn(),skUndoView(),skCompass(),skStripView(),skLayersFloatView(),skFramesView(),skTLMenuView(),skTimerView(),skSelBar(),skCtxView(),skKeysView(),skSBNoteView(),skPalFloatView(),skPalSoloViews(),skPFFloatView(),skColFloatView(),skPenFloatView(),skSizeFloatView(),skBoardNav(),skTweenView(),skPasteView(),pl?skPlayVeil():null,skPlayFab(),skGenView(),skBgPickBar(),skGPopView(),skGradFloatView(),skArtMakerView(),skSecFloatViews(),skSwMenuView(),skBrushesView(),skHistView(),skGenFloatViews(),skFamBigView())];}
   const all=[...(S.sketches||new Map()).entries()].sort((a,b)=>String(b[1].updated||'').localeCompare(String(a[1].updated||'')));
   skBooksEnsure();const books=skBookList().slice().sort((a,b)=>(b.def?1:0)-(a.def?1:0)),has=new Set(books.map(b=>b.id)),BC=skBookCtx(),inB=(id,d)=>skBooksOf(id,d,BC);
   if(S.skBoardOpen){const v=skBoardEditor();if(v)return [v];}
