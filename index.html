@@ -3698,7 +3698,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261217100643',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261217144228',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8005,7 +8005,7 @@ function skTLHead(d,l,big){const tb=(cls,title,on,fn,kid)=>h('button',{class:'sk
   }
   return h('div',{class:'sktlh'},
     tb(l.hidden?' off':'',l.hidden?'Show this layer':'Hide this layer',!l.hidden,()=>skLayerAct(d=>{const x=d.layers.find(y=>y.id===l.id);x.hidden=!x.hidden;}),skIcoL(l.hidden?'eyeoff':'eye')),
-    tb(SKW.solo===l.id?' sksolo on':' sksolo','Solo: show only this layer while you work',SKW.solo===l.id,()=>{SKW.solo=SKW.solo===l.id?null:l.id;SKW.repaint&&SKW.repaint();render();},'S'),
+    tb(skSoloIs(l.id)?' sksolo on':' sksolo','Solo: show only the soloed layers while you work (tap more layers to solo them too)',skSoloIs(l.id),()=>skSoloTog(l.id),'S'),
     tb(l.locked?'':' off',l.locked?'Unlock this layer':'Lock this layer',!!l.locked,()=>skLayerAct(d=>{const x=d.layers.find(y=>y.id===l.id);x.locked=!x.locked;}),skIcoL(l.locked?'lock':'unlock')),
     nm,
     h('button',{class:'sktlb sktlmore'+(S.skTLMenu&&S.skTLMenu.id===l.id?' on':''),title:'More: rename, opacity, blending, duplicate, merge, delete…','aria-label':'More for '+l.name,
@@ -8116,7 +8116,7 @@ function skTLHeadBtns(compact){const k=+S.skTLScale||1;return [h('span',{class:'
   h('select',{class:'sktlsz',title:'Timeline size','aria-label':'Timeline size',onchange:e=>{S.skTLScale=+e.target.value;saveUI();render();}},[1,1.25,1.5,2].map(v=>h('option',{value:String(v),selected:v===k},v+'×'))),
   h('button',{class:'sklb',title:compact?'Show the whole timeline (layers, sound and all the frame controls)':'Make the timeline smaller: just the frames and the basic buttons','aria-label':compact?'Expand the timeline':'Make the timeline smaller',onclick:()=>{S.skTLMode=compact?null:'compact';saveUI();render();}},skIcoL(compact?'maximize':'minimize')),
   h('button',{class:'sklb',title:'Fold the timeline down to a small button','aria-label':'Fold the timeline',onclick:()=>{S.skFrMini=true;saveUI();render();}},skIcoL('collapse'))];}
-function skOpen(id){skColTargetSet('stroke');const d=S.sketches&&S.sketches.get(id);if(!d)return;if(S.skFromBoard&&!(skBoardGet(S.skFromBoard)||{panels:[]}).panels.some(p=>p.sk===id))S.skFromBoard=null;if(d._partial){flash(Date.now()-(window.SKLOAD0||Date.now())>10000?'Part of this drawing is missing from this copy, so it can’t open safely. Bring it back with Restore a backup (◐ menu).':'Still loading this sketch. Try again in a moment.');return;}SKW={id,doc:skLayersInit(skClone(d)),undo:[],redo:[],fitNext:true};skPrefsApply(SKW.doc.prefs);SKW.known=new Set(SKW.doc.strokes.map(st=>st.id));skSplitFrames();SKW.knownL=new Set(SKW.doc.layers.map(l=>l.id));skUndoRestore();/* always open fitted and centered */S.skFS=false;render();window.scrollTo(0,0);}
+function skOpen(id){skColTargetSet('stroke');const d=S.sketches&&S.sketches.get(id);if(!d)return;if(S.skFromBoard&&!(skBoardGet(S.skFromBoard)||{panels:[]}).panels.some(p=>p.sk===id))S.skFromBoard=null;if(d._partial){flash('Still loading this drawing…');if(!skOpen.busy){skOpen.busy=1;Promise.resolve(skFresh(id,true)).catch(()=>{}).then(()=>{skOpen.busy=0;const n=S.sketches&&S.sketches.get(id);if(n&&!n._partial)skOpen(id);else flash(Date.now()-(window.SKLOAD0||Date.now())>10000?'Part of this drawing hasn’t reached this device. If it’s open on another computer or in After Effects, save a Drawing file there and import it here.':'Still loading this drawing. Try again in a moment.');});}return;}SKW={id,doc:skLayersInit(skClone(d)),undo:[],redo:[],fitNext:true};skPrefsApply(SKW.doc.prefs);SKW.known=new Set(SKW.doc.strokes.map(st=>st.id));skSplitFrames();SKW.knownL=new Set(SKW.doc.layers.map(l=>l.id));skUndoRestore();/* always open fitted and centered */S.skFS=false;render();window.scrollTo(0,0);}
 function skClose(){skColTargetSet('stroke');S.skTween=null;if(SKPLAY){clearInterval(SKPLAY);SKPLAY=0;}try{skPenFinish();}catch(e){}if(SKW&&SKW.simp)skSimpEnd(true);if(SKW)SKW.wantThumb=true;skSaveNow();skUndoKeep();SKW=null;S.skFS=false;S.skMenu=false;render();}
 let SKSAVE=0,SKLASTSAVE=0;
 /* saves right after each change (in the background, so drawing isn't held up); quick bursts are grouped, at most every quarter second */
@@ -8174,16 +8174,28 @@ function skSaveNow(){clearTimeout(SKSAVE);if(!SKW)return;if(SKW.simp){SKSAVE=set
 /* a sketch is stored in pieces, so it can grow past the database's 256 KB limit per record:
    the main record holds everything but the lines; the lines go into numbered parts in "skparts" (only changed parts are rewritten) */
 const SK_PART=180000,SKPARTSENT=new Map();
-function skStore(id,doc,w){const parts=[];let cur=[],size=0;
+/* saving is one at a time per drawing, so an older save can never land after a newer one; the main record is only written once every part it lists
+   is saved; parts past the end are left alone (never deleted on save), so no save can remove a part another save still points to */
+const SKSQ=new Map();
+const skPartSig=a=>(a||[]).length+':'+(a||[]).map(st=>(st&&st.id)+'.'+(st&&st.m||0)).join(',');
+function skStore(id,doc,w){if(w)w.pendingSave=(w.pendingSave||0)+1;let q=SKSQ.get(id);if(!q){q={busy:false,next:null,tries:0};SKSQ.set(id,q);}
+  if(q.next&&q.next.w)q.next.w.pendingSave--;/* a newer save replaces one still waiting */
+  q.next={doc,w};if(!q.busy)skStoreRun(id,q);}
+function skStoreErr(e){const c=e&&e.code;flash(c==='quota_exceeded'?'Storage is full. Delete some finished tasks, then try again.':c==='invalid_argument'?'This drawing didn’t save: one shape is too large to store. Undo the last change and try again.':'This drawing didn’t save to the cloud yet. It will try again; check your connection.');}
+function skStoreRun(id,q){const job=q.next;q.next=null;if(!job){q.busy=false;return;}q.busy=true;const {doc,w}=job;
+  const done=()=>{if(w)w.pendingSave--;if(q.next)skStoreRun(id,q);else q.busy=false;};
+  if(!S.db){write(()=>0);done();return;}
+  const parts=[];let cur=[],size=0;
   for(const st of doc.strokes){const n=JSON.stringify(st).length+1;if(cur.length&&size+n>SK_PART){parts.push(cur);cur=[];size=0;}cur.push(st);size+=n;}
   if(cur.length||!parts.length)parts.push(cur);
   const v=Date.now().toString(36),main=Object.assign({},doc,{parts:parts.length,pv:v});delete main.strokes;
-  const prev=S.skMain&&S.skMain.get(id),prevN=prev&&prev.parts||0;
-  if(w)w.pendingSave=(w.pendingSave||0)+1;
-  const jobs=parts.map((ps,i)=>{const key=id+'~'+i,body=JSON.stringify(ps);if(SKPARTSENT.get(key)===body&&S.skParts&&S.skParts.has(key))return null;SKPARTSENT.set(key,body);
-    return write(()=>col('skparts').doc(key).set({sk:id,i,strokes:ps}));}).filter(Boolean);
-  Promise.all(jobs).then(()=>write(()=>col('sketches').doc(id).set(main))).then(()=>{for(let i=parts.length;i<prevN;i++){SKPARTSENT.delete(id+'~'+i);write(()=>col('skparts').doc(id+'~'+i).delete());}})
-    .finally(()=>{if(w)w.pendingSave--;});}
+  const failed=[];
+  const jobs=parts.map((ps,i)=>{const key=id+'~'+i,body=JSON.stringify(ps),have=S.skParts&&S.skParts.get(key);
+    if(SKPARTSENT.get(key)===body&&have&&skPartSig(have.strokes)===skPartSig(ps))return null;SKPARTSENT.set(key,body);
+    return Promise.resolve().then(()=>col('skparts').doc(key).set({sk:id,i,strokes:ps})).catch(e=>{SKPARTSENT.delete(key);failed.push(e);});}).filter(Boolean);
+  Promise.all(jobs).then(()=>{if(failed.length)throw failed[0];return col('sketches').doc(id).set(main);})
+    .then(()=>{q.tries=0;},e=>{skStoreErr(e);if(!q.next&&q.tries<3){q.tries++;setTimeout(()=>{if(!q.busy&&!q.next)skStore(id,doc,null);},4000*q.tries);}})
+    .finally(done);}
 /* put a sketch back together from its main record and its parts (older sketches keep their lines in the main record) */
 function skAssemble(){const out=new Map();if(!S.skMain)return out;
   for(const [id,m] of S.skMain){if(!m.parts){out.set(id,Object.assign({},m));continue;}const strokes=[];let miss=false;for(let i=0;i<m.parts;i++){const pt=S.skParts&&S.skParts.get(id+'~'+i);if(pt&&pt.strokes)strokes.push(...pt.strokes);else miss=true;}
@@ -8194,7 +8206,7 @@ function skSyncFromDb(){if(!window.SKLOAD0)window.SKLOAD0=Date.now();const keep=
   /* another computer's save (or our own echo): merge it into the open drawing, never replace it */
   if(SKW){const r=S.sketches.get(SKW.id);if(r&&r!==keep){SKW.remote=r;if(!S.inking){let ch=false;try{ch=skMergeRemote(SKW.remote);}catch(e){}if(ch){S.sketches.set(SKW.id,skClone(SKW.doc));SKW.repaint&&SKW.repaint();}}}}
   if(S.tab==='sketch')renderSoon();}
-function skDelete(id){if(S.confirm!=='skdel:'+id)return armConfirm('skdel:'+id);S.confirm=null;const m=S.skMain&&S.skMain.get(id),n=m&&m.parts||0;for(const g of skGuides(m))write(()=>col('skguides').doc(g.id).delete());S.sketches.delete(id);write(()=>col('sketches').doc(id).delete());for(let i=0;i<n;i++)write(()=>col('skparts').doc(id+'~'+i).delete());render();}
+function skDelete(id){if(S.confirm!=='skdel:'+id)return armConfirm('skdel:'+id);S.confirm=null;const m=S.skMain&&S.skMain.get(id),n=m&&m.parts||0;for(const g of skGuides(m))write(()=>col('skguides').doc(g.id).delete());S.sketches.delete(id);write(()=>col('sketches').doc(id).delete());const pk=new Set([...Array(n)].map((_,i)=>id+'~'+i));if(S.skParts)for(const k of S.skParts.keys())if(k.startsWith(id+'~'))pk.add(k);for(const k of pk)write(()=>col('skparts').doc(k).delete());render();}
 /* drawing a stroke: pens with pressure are drawn segment by segment; everything else is one smooth path */
 /* fills: {t:'fill', c, p:[], r:[[x,y,x,y,...], ...]} (rings, even-odd); always drawn underneath the strokes */
 const skIsFill=st=>st.t==='fill';
@@ -8251,7 +8263,7 @@ const SKGH=new WeakMap();let SKOFF2=null;
 function skOnionPaint(ctx){const n=S.skOnionOn?(S.skOnion||1):0;if(!n||!SKW||SKW.playing)return;const d=SKW.doc;if(!skHasFrames(d)||d.frames.length<2)return;const i=d.frames.indexOf(d.fcur);
   const cv=ctx.canvas;if(!SKOFF2)SKOFF2=document.createElement('canvas');const o=SKOFF2;if(o.width!==cv.width||o.height!==cv.height){o.width=cv.width;o.height=cv.height;}
   const ghost=(st,c)=>{let g=SKGH.get(st);if(!g||g.c!==c||g.p!==st.p){g=Object.assign({},st,{c,t:st.t==='hl'?'pen':st.t},st.pf?{pf:c}:{});SKGH.set(st,g);}return g;};
-  const ALL=skAllStrokes(),LI=skLidFn(d),cur=new Map(d.layers.map(l=>[l.id,skSrcF(d,l.id,d.fcur)])),SOLO=SKW.solo&&d.layers.some(l=>l.id===SKW.solo)?SKW.solo:null,GSOLO=typeof SKW.solo==='string'&&SKW.solo.startsWith('g:'),keep=st=>!GSOLO&&(!SOLO||LI(st)===SOLO);/* ghosts follow the layers: hidden layers are skipped by the painter, a soloed layer is the only one ghosted */
+  const ALL=skAllStrokes(),LI=skLidFn(d),cur=new Map(d.layers.map(l=>[l.id,skSrcF(d,l.id,d.fcur)])),SOLO=(skSoloL()||[]).filter(id=>d.layers.some(l=>l.id===id)),SOLOS=SOLO.length?new Set(SOLO):null,GSOLO=typeof SKW.solo==='string'&&SKW.solo.startsWith('g:'),keep=st=>!GSOLO&&(!SOLOS||SOLOS.has(LI(st)));/* ghosts follow the layers: hidden layers are skipped by the painter, a soloed layer is the only one ghosted */
   for(let k=n;k>=1;k--)for(const [dir,col] of [[-1,'#E5484D'],[1,'#2F9E62']]){const j=i+dir*k;if(j<0||j>=d.frames.length)continue;const arr=skLiveAt(d.frames[j],ALL,true).filter(st=>st.f!==cur.get(LI(st))&&keep(st));if(!arr.length)continue;
     const c2=o.getContext('2d');c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,o.width,o.height);c2.setTransform(ctx.getTransform());
     skPaintDoc(c2,Object.assign({},d,{strokes:arr.map(st=>ghost(st,col))}),1);
@@ -8391,7 +8403,7 @@ function skPaint1(c,st,s,iso){if(iso&&!skInIso(st)){c.save();c.globalAlpha*=.28;
 function skPaintList(c,L,s,iso){for(let i=0;i<L.length;){const st=L[i],key=skClipKey(st);let j=i+1;if(key)while(j<L.length&&skClipKey(L[j])===key)j++;
   if(key&&j-i>1){const m=SKMCTX.get(st.clip),pk=c._skclip;c.save();skMaskPath(c,m,s);if(st.ci){c.rect(-1e6,-1e6,2e6,2e6);c.clip('evenodd');}else c.clip('nonzero');c._skclip=key;
     try{for(let k=i;k<j;k++)skPaint1(c,L[k],s,iso);}finally{c._skclip=pk;c.restore();}}else skPaint1(c,st,s,iso);i=j;}}
-function skPaintDoc0(ctx,d,s){SKMCTX=skMaskMap(d.strokes);const iso=SKISOPAINT&&SKW&&SKW.iso&&d===SKW.doc,solo=SKISOPAINT&&SKW&&SKW.solo&&d===SKW.doc?SKW.solo:null;for(const g of skByLayer(d)){if(solo&&g.l.id!==solo)continue;SKEDGE=g.l.edge&&g.l.edge.r>0?g.l.edge:null;const op=g.l.op==null?1:g.l.op,bm=g.l.bm&&g.l.bm!=='normal'?g.l.bm:null;if(op<=0)continue;
+function skPaintDoc0(ctx,d,s){SKMCTX=skMaskMap(d.strokes);const iso=SKISOPAINT&&SKW&&SKW.iso&&d===SKW.doc,solo=SKISOPAINT&&SKW&&SKW.solo&&d===SKW.doc?SKW.solo:null,soloL=solo&&skSoloL();for(const g of skByLayer(d)){if(soloL?!soloL.includes(g.l.id):(solo&&g.l.id!==solo))continue;SKEDGE=g.l.edge&&g.l.edge.r>0?g.l.edge:null;const op=g.l.op==null?1:g.l.op,bm=g.l.bm&&g.l.bm!=='normal'?g.l.bm:null;if(op<=0)continue;
   if(op>=.999&&!bm&&!g.strokes.some(st=>st.bm&&st.bm!=='normal')){skPaintList(ctx,g.strokes,s,iso);continue;}
   const cv=ctx.canvas;if(!SKOFF)SKOFF=document.createElement('canvas');const o=SKOFF;if(o.width!==cv.width||o.height!==cv.height){o.width=cv.width;o.height=cv.height;}
   const c2=o.getContext('2d');c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,o.width,o.height);c2.setTransform(ctx.getTransform());skPaintList(c2,g.strokes,s,iso);
@@ -9106,7 +9118,11 @@ try{Object.defineProperty(S,'skPress',{configurable:true,enumerable:false,get:()
 function skSetTool(k){if(k!=='pt')S.skPtLasso=false;if(['pen','marker','hl','blob'].includes(k))S.skPenLast=k;if((S.skPickBg||S.skPickBrush)&&k!=='pick'){S.skPickBg=false;S.skPickBrush=false;S.skPickStop=null;}const t=skTool();if(k!==t)S.skLast=t;try{const sub=k==='shape'?'shape:'+(S.skShape||'rect'):k==='eraser'?'eraser:'+(S.skEraseMode==='part'?'part':'line'):k,g=SK_GROUPS.find(x=>x[2].includes(sub));if(g)S.skGrpLast=Object.assign({},S.skGrpLast||{},{[g[0]]:sub});}catch(e){}if(S.skColTarget==='fill'&&!['vpen','shape','ptr','pt','lasso','rect','hand','rotv','pick'].includes(k))skColTargetSet('stroke');if(SKW&&SKW.drawLive)setTimeout(()=>SKW&&SKW.drawLive&&SKW.drawLive(),0);if(SKW&&SKW.pen&&k!=='vpen')skPenFinish();if(SKW&&!['pt','padd','pdel','pconv','vpen'].includes(k))SKW.ped=null;if(k==='pick'&&t!=='pick')S.skPrevTool=t;S.skTool=k;if(k==='hl'&&(!S.skColor||S.skColor==='#23374A'||S.skColor==='#111111'))S.skColor='#FFC107';
   if(SKW&&!['lasso','rect','ptr','hand','rotv','board','pt','pick','vpen','padd','pdel','pconv','grad','sbuild','speck'].includes(k))SKW.sel=[];saveUI();render();}
 /* selection reaches every layer that's showing and unlocked, not just the current one */
-function skSelable(d,st){if(st.lk||st.hid)return false;if(SKW&&SKW.iso&&d===SKW.doc&&!skInIso(st))return false;const id=skLid(d,st);if(SKW&&SKW.solo&&d===SKW.doc&&id!==SKW.solo)return false;const L=(d.layers||[]).find(l=>l.id===id);return !L||(!L.hidden&&!L.locked);}
+/* layer solo: SKW.solo is a list of layer ids (any number can be soloed at once); a guide solo stays a 'g:…' string */
+const skSoloL=()=>!SKW||!SKW.solo?null:Array.isArray(SKW.solo)?(SKW.solo.length?SKW.solo:null):(typeof SKW.solo==='string'&&!SKW.solo.startsWith('g:')?[SKW.solo]:null);
+const skSoloIs=id=>{const L=skSoloL();return !!L&&L.includes(id);};
+function skSoloTog(id){if(!SKW)return;const L=skSoloL()||[],n=L.includes(id)?L.filter(x=>x!==id):L.concat(id);SKW.solo=n.length?n:null;SKW.repaint&&SKW.repaint();render();}
+function skSelable(d,st){if(st.lk||st.hid)return false;if(SKW&&SKW.iso&&d===SKW.doc&&!skInIso(st))return false;const id=skLid(d,st);if(SKW&&SKW.solo&&d===SKW.doc&&!(skSoloL()?skSoloIs(id):id===SKW.solo))return false;const L=(d.layers||[]).find(l=>l.id===id);return !L||(!L.hidden&&!L.locked);}
 /* isolation (like Illustrator): double-click a group or item to work only inside it; everything else dims and can't be picked */
 /* lock or hide single elements (like Illustrator's Object > Lock / Hide); a group's members go together */
 function skElName(st){if(st.name)return st.name;if(skIsFill(st))return 'Fill';if(st.t==='hl')return 'Highlight';if(st.t==='marker')return 'Marker line';if(st.vp||st.v)return skHasPFill(st)?'Shape':'Path';return 'Line';}
@@ -11753,7 +11769,7 @@ function skLayersPanel(floating){const d=SKW.doc,L=d.layers;requestAnimationFram
       h('span',{class:'skgrip',title:'Drag to reorder'+(inM?' the selected layers':''),'aria-hidden':'true',onpointerdown:e=>skLDrag(e,grp)},'⋮⋮'),
       h('button',{type:'button',class:'sklb sktw'+(tw?' open':''),title:tw?'Hide the items on this layer':'Show the items on this layer','aria-label':(tw?'Collapse ':'Expand ')+l.name,'aria-expanded':String(tw),onclick:()=>{const a=(S.skLOpen||[]).filter(x=>x!==l.id);if(!tw)a.push(l.id);S.skLOpen=a;render();}},skIcoL('twirl')),
       h('button',{class:'sklb'+(l.hidden?' off':''),title:l.hidden?'Show this layer':'Hide this layer','aria-label':(l.hidden?'Show ':'Hide ')+l.name,'aria-pressed':String(!l.hidden),onclick:()=>{const v=!l.hidden;skLayerAct(d=>{for(const id of grp){const x=d.layers.find(y=>y.id===id);if(x)x.hidden=v;}});}},skIcoL(l.hidden?'eyeoff':'eye')),
-      h('button',{class:'sklb sksolo'+(SKW.solo===l.id?' on':''),title:SKW.solo===l.id?'Solo: only this layer shows (tap to show them all again)':'Solo: show only this layer while you work (other layers stay as they are)','aria-label':'Solo '+l.name,'aria-pressed':String(SKW.solo===l.id),onclick:()=>{SKW.solo=SKW.solo===l.id?null:l.id;SKW.repaint&&SKW.repaint();render();}},'S'),
+      h('button',{class:'sklb sksolo'+(skSoloIs(l.id)?' on':''),title:skSoloIs(l.id)?'Solo is on for this layer (tap to take it out; when none are soloed, every layer shows)':'Solo: show only the soloed layers while you work (tap several to solo more than one)','aria-label':'Solo '+l.name,'aria-pressed':String(skSoloIs(l.id)),onclick:()=>skSoloTog(l.id)},'S'),
       skLabelChip(d,l,grp),
       hasSel?h('span',{class:'skseldot sklsel',style:'background:'+((SK_LBL[skLabelOf(d,l)]||[])[1]||'var(--ink)'),title:'Something on this layer is selected','aria-label':'Has selection'}):null,
       S.skLRen===l.id?skRenInput(l.name,'sklname',v=>skLayerAct(d=>{d.layers.find(x=>x.id===l.id).name=v;}),()=>{S.skLRen=null;})
