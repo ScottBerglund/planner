@@ -3698,7 +3698,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261217155100',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261217161554',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8392,7 +8392,13 @@ function skArtMakerView(){if(!S.skArtOpen||!SKW)return null;if(!S.skArtPos)S.skA
 let SKPENIN=false;
 addEventListener('pointermove',e=>{const pen=e.pointerType==='pen'||e.pointerType==='touch';if(pen!==SKPENIN){SKPENIN=pen;document.querySelectorAll('#app .skstage').forEach(el=>el.classList.toggle('skpenin',pen));}},{capture:true,passive:true});
 addEventListener('pointerdown',e=>{const pen=e.pointerType==='pen'||e.pointerType==='touch';if(pen!==SKPENIN){SKPENIN=pen;document.querySelectorAll('#app .skstage').forEach(el=>el.classList.toggle('skpenin',pen));}},{capture:true,passive:true});
-function skPaintDoc(ctx,d,s){try{skPaintDoc0(ctx,d,s);}finally{SKEDGE=undefined;}}
+function skPaintDoc(ctx,d,s){try{skPaintDoc0(ctx,d,s);}finally{SKEDGE=undefined;skOffFreeSoon();}}
+/* canvas memory: the helper canvases for blended layers and onion skin are let go a few seconds after the last redraw, and if the browser
+   runs short while painting, they're freed and the paint is tried once more instead of stopping with an error */
+let SKOFFT=0;function skMemFree(){for(const c of [SKOFF,SKOFF2])if(c){c.width=0;c.height=0;}}
+function skOffFreeSoon(){clearTimeout(SKOFFT);SKOFFT=setTimeout(skMemFree,3000);}
+const skOOM=e=>/memory/i.test(String(e&&(e.message||e)));
+function skSafePaint(f){try{f();}catch(e){if(!skOOM(e))throw e;skMemFree();try{f();}catch(e2){if(!skOOM(e2))throw e2;}}}
 /* blend for shapes: new lines and fills use it; with shapes selected, it changes them (one undo step). Shapes blend with what's under them on their layer */
 const SK_SBM=[['normal','Normal'],['multiply','Multiply'],['screen','Screen'],['overlay','Overlay'],['darken','Darken'],['lighten','Lighten']];
 const SK_BMAE={normal:1,darken:2,multiply:3,lighten:7,screen:8,overlay:12};
@@ -8619,9 +8625,9 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
       st.backgroundSize=`${40*V.z}px ${40*V.z}px`;st.backgroundPosition=`${-V.x*V.z-ox}px ${-V.y*V.z-oy}px`;}
     const nd=document.querySelector('#app .skcomp .needle');if(nd)nd.setAttribute('transform',`rotate(${deg} 20 20)`);const cb=document.querySelector('#app .skcomp');if(cb)cb.title='View turned '+Math.round(((deg%360)+360)%360)+'°. Tap to straighten to the nearest quarter turn, double-tap for 0°';stage.style.setProperty('--sk',V.z);stage.style.setProperty('--bx',(-V.x*V.z)+'px');stage.style.setProperty('--by',(-V.y*V.z)+'px');const zl=document.querySelector('#app .skzl');if(zl)zl.textContent=Math.round(V.z*100)+'%';};
   const repaint=()=>{raf=0;if(NAV.on&&NAV.snap&&NAV.c.width===base.width&&NAV.c.height===base.height){NAV.on=false;const ctx=base.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,base.width,base.height);
-    ctx.setTransform(viewM().multiply(NAV.cm.inverse()));ctx.drawImage(NAV.c,0,0);ctx.setTransform(1,0,0,1,0,0);drawLive();bgSync();return;}NAV.on=false;paintTo(base,doc.strokes);drawLive();bgSync();};
+    ctx.setTransform(viewM().multiply(NAV.cm.inverse()));ctx.drawImage(NAV.c,0,0);ctx.setTransform(1,0,0,1,0,0);drawLive();bgSync();return;}NAV.on=false;skSafePaint(()=>paintTo(base,doc.strokes));drawLive();bgSync();};
   const later=()=>{NAV.on=false;if(!raf)raf=requestAnimationFrame(repaint);};
-  const navLater=()=>{clearTimeout(NAV.t);NAV.t=setTimeout(()=>{NAV.t=0;later();},140);if(raf)return;
+  const navLater=()=>{clearTimeout(NAV.t);NAV.t=setTimeout(()=>{NAV.t=0;later();/* the pan/zoom snapshot is only kept while the view moves */NAV.snap=false;if(NAV.c){NAV.c.width=0;NAV.c.height=0;}},140);if(raf)return;
     if(!NAV.snap){if(!NAV.m||!base.width){later();return;}if(!NAV.c)NAV.c=document.createElement('canvas');if(NAV.c.width!==base.width||NAV.c.height!==base.height){NAV.c.width=base.width;NAV.c.height=base.height;}
       const c=NAV.c.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,NAV.c.width,NAV.c.height);c.drawImage(base,0,0);NAV.cm=NAV.m;NAV.snap=true;}
     NAV.on=true;raf=requestAnimationFrame(repaint);};
@@ -8700,7 +8706,7 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
     if(moved)for(const o of c.o)o.st.m=Date.now();
     if(moved)c.ops.push({type:'edit',items:c.o.map(o=>{const b=o.r?{p:o.p,r:o.r}:o.v?{p:o.p,v:o.v}:{p:o.p},a=o.r?{p:o.st.p,r:o.st.r}:o.v?{p:o.st.p,v:o.st.v}:{p:o.st.p};if(o.cg){b.cg=o.cg;a.cg=o.st.cg;}if(o.pg){b.pg=o.pg;a.pg=o.st.pg;}return {st:o.st,b,a};})});
     if(c.ops.length){SKW.undo.push(c.ops.length>1?{type:'multi',ops:c.ops}:c.ops[0]);SKW.redo.length=0;skSave();}paintTo(base,doc.strokes);drawLive();};
-  SKW.repaint=()=>paintTo(base,doc.strokes);
+  SKW.repaint=()=>skSafePaint(()=>paintTo(base,doc.strokes));
   const fit=()=>{if(!stage.isConnected)return;const wr=stage.parentElement,r=wr?wr.getBoundingClientRect():{width:600,height:400};const availW=Math.max(200,r.width),availH=Math.max(200,r.height);
     const cw=Math.round(availW),ch=Math.round(availH);SKW.vw=cw;SKW.vh=ch;
     const dpr=Math.min(window.AEP?2:3,devicePixelRatio||1,4096/Math.max(1,cw,ch));stage.style.width=cw+'px';stage.style.height=ch+'px';
