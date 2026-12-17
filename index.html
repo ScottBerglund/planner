@@ -3698,7 +3698,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261217065046',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261217071222',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8138,7 +8138,7 @@ function skHistView(){if(!S.skHistOpen||!SKW)return null;if(!S.skHistPos)S.skHis
     h('button',{class:'sklb',title:'Undo (Ctrl+Z)','aria-label':'Undo',disabled:!U.length,onclick:skUndo},skIcoL('undo')),
     h('button',{class:'sklb',title:'Redo (Ctrl+Shift+Z)','aria-label':'Redo',disabled:!R.length,onclick:skRedo},skIcoL('redo')),
     h('button',{class:'sklb',title:'Close the History panel','aria-label':'Close the History panel',onclick:()=>{S.skHistOpen=false;saveUI();render();}},skIcoL('x'))]);}
-function skSave(){if(!SKW)return;try{const a=SKW.undo[SKW.undo.length-1];if(a&&!a.selB){a.selB=(SKW.selIn||[]).slice();a.selA=(SKW.sel||[]).slice();}if(a&&!a.lbl){a.lbl=SKLBL||skHistType(a);a.at=Date.now();}}catch(e){}SKLBL=null;SKW.dirty=true;clearTimeout(SKSAVE);SKSAVE=setTimeout(skSaveNow,Math.max(0,250-(Date.now()-SKLASTSAVE)));skUndoKeepSoon();}
+function skSave(){if(!SKW)return;try{skUndoTrim();}catch(e){}try{const a=SKW.undo[SKW.undo.length-1];if(a&&!a.selB){a.selB=(SKW.selIn||[]).slice();a.selA=(SKW.sel||[]).slice();}if(a&&!a.lbl){a.lbl=SKLBL||skHistType(a);a.at=Date.now();}}catch(e){}SKLBL=null;SKW.dirty=true;clearTimeout(SKSAVE);SKSAVE=setTimeout(skSaveNow,Math.max(0,250-(Date.now()-SKLASTSAVE)));skUndoKeepSoon();}
 /* undo history is kept on this device too, so Ctrl+Z still works after the page reloads (for example after an update).
    Lines still in the drawing are stored by position; lines that undo would bring back are stored in full. */
 let SKUKEEP=0;
@@ -9429,6 +9429,20 @@ function skGBands(st){const lib=skPolyLib(),O=skGOutline(st),Ln=skGLine(st),g=st
     if(!Q.length)continue;let sh=[];try{sh=lib.intersection(O,Q.length>1?lib.union(...Q):Q[0]);}catch(err){sh=[];}if(sh.length)out.push({c:skGAt(g,(b+.5)/N),shapes:sh});}
   return out;}
 function skGBandItems(st,i,rgb){return skGBands(st).map((b,k)=>({k:'f',n:'Band '+(k+1)+' of '+(i+1),c:rgb(b.c),a:st.t==='hl'?SK_HL_ALPHA*100:100,rule:1,p:skAEPaths(b.shapes.map(poly=>poly.map(skRingCurve).join('')).join(''))}));}
+/* ---------- keeping big drawings light ---------- */
+const skRingArea=r=>{let a=0;for(let i=0,n=r.length;i<n;i++){const p=r[i],q=r[(i+1)%n];a+=p[0]*q[1]-q[0]*p[1];}return Math.abs(a)/2;};
+/* after a blob merge: drop points too close to a straight line to see (under .15 units), and invisible slivers (under 1 square unit) */
+function skCleanPolys(P,tol){const out=[];for(const poly of P||[]){const rs=[];for(let k=0;k<poly.length;k++){let q=poly[k];try{q=skRDPRing(q,tol==null?.15:tol);}catch(e){}if(q.length<3)continue;q=q.slice();if(q[0][0]!==q[q.length-1][0]||q[0][1]!==q[q.length-1][1])q.push(q[0].slice());
+    if(q.length<4||skRingArea(q)<1){if(k===0)break;continue;}rs.push(q);}if(rs.length&&poly.length&&rs[0]&&skRingArea(rs[0])>=1)out.push(rs);}return out;}
+/* undo keeps plenty of steps, but not forever: big whole-drawing steps are capped so memory can't keep climbing in a long session */
+function skUndoTrim(){if(!SKW||!SKW.undo)return;const U=SKW.undo;let snaps=0;for(const a of U)if(a&&a.type==='snap')snaps++;while(U.length>250||snaps>60){const a=U.shift();if(a&&a.type==='snap')snaps--;}}
+/* Clean up drawing: remove exact duplicates (stacked copies) and invisible slivers, as one undo step */
+function skCleanDrawing(){if(!SKW)return;const d=SKW.doc,before=skSnap(),seen=new Set(),keep=[],areaOf=st=>{try{let a=0;for(const poly of skPFShape(st)||[]){if(poly[0])a+=skRingArea(poly[0]);}return a;}catch(e){return 1e9;}};let dup=0,crumb=0;
+  for(let i=d.strokes.length-1;i>=0;i--){const st=d.strokes[i];if(st.isMask){keep.push(st);continue;}
+    /* see-through copies (opacity, highlighter, blend modes) add up visibly, so those are left alone */const see=(st.oa!=null&&st.oa<1)||st.t==='hl'||(st.bm&&st.bm!=='normal');const sig=see?null:JSON.stringify([st.t,st.l,st.c,st.pf,st.ns,st.g,st.clip,st.ci,st.cg,st.pg,st.p,st.r,st.v]);if(sig&&seen.has(sig)){dup++;continue;}if(sig)seen.add(sig);
+    if((skIsFill(st)||(st.vp&&st.pf))&&areaOf(st)<1){crumb++;continue;}keep.push(st);}
+  if(!dup&&!crumb){flash('Nothing to clean up');return;}d.strokes=keep.reverse();SKW.sel=[];SKW.undo.push({type:'snap',before,after:skSnap()});SKW.redo.length=0;skSave();SKW.repaint&&SKW.repaint();render();
+  flash('Cleaned up: '+(dup?dup+' stacked duplicate'+(dup===1?'':'s'):'')+(dup&&crumb?' and ':'')+(crumb?crumb+' invisible sliver'+(crumb===1?'':'s'):'')+' removed');}
 function skIsoBar(){const I=SKW&&SKW.iso;if(!I)return null;const lv=[];for(let x=I;x;x=x.parent)lv.unshift(x);
   const nm=x=>{if(x.g){const n=SKW.doc.strokes.filter(st=>st.g&&st.g.includes(x.g)).length;return 'Group ('+n+')';}const st=SKW.doc.strokes.find(y=>y.id===x.id);return st?skElName(st):'Item';};
   return h('div',{class:'skisobar',role:'navigation','aria-label':'Isolation mode'},
@@ -9739,8 +9753,9 @@ function skBlobCommit(st,o){o=o||{};skBlobSmoothW(st);if(o.at==null)skInsideTag(
     /* points of the merged outline more than ~2.5 units from the new stroke belong to shapes you'd already drawn: keep those exactly */
     const fixed=hit.length?(()=>{const sg=[];let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const poly of P0)for(const r of poly)for(let i=0;i+1<r.length;i++){const a=r[i],b=r[i+1];sg.push(a[0],a[1],b[0],b[1]);x0=Math.min(x0,a[0]);y0=Math.min(y0,a[1]);x1=Math.max(x1,a[0]);y1=Math.max(y1,a[1]);}const M=2.5;
       return (x,y)=>{if(x<x0-M||x>x1+M||y<y0-M||y>y1+M)return true;for(let i=0;i<sg.length;i+=4){const ax=sg[i],ay=sg[i+1],dx=sg[i+2]-ax,dy=sg[i+3]-ay,L=dx*dx+dy*dy;let t=L?((x-ax)*dx+(y-ay)*dy)/L:0;t=t<0?0:t>1?1:t;const ex=ax+dx*t-x,ey=ay+dy*t-y;if(ex*ex+ey*ey<M*M)return false;}return true;};})():null;
+    P=skCleanPolys(P);if(!P.length)continue;
     const outs=[];for(const poly of P){{const sh=skRingShape(poly.length===1?poly[0]:skKeyhole(poly),s0.c,lid,fixed,true);if(sh){outs.push(sh);continue;}}
-      const rs=[];for(const r of poly){const q=skRDPRing(r,.15);if(q.length<3)continue;const o=[];for(const [x,y] of q)o.push(Math.round(x*10)/10,Math.round(y*10)/10);if(o.length>=6)rs.push(o);}
+      const rs=[];for(const r of poly){const q=skRDPRing(r,.15);if(q.length<3)continue;const o=[];for(const [x,y] of q)o.push(Math.round(x*10)/10,Math.round(y*10)/10);if(o.length>=6&&skRingArea(q)>=1)rs.push(o);}
       if(rs.length)outs.push(Object.assign({t:'fill',c:s0.c,p:[],r:rs,l:lid,id:skNewId(),m:Date.now(),ov:true},s0.bm?{bm:s0.bm}:{}));}
     if(!outs.length)continue;if(s0.clip)for(const x of outs){x.clip=s0.clip;if(s0.ci)x.ci=true;if(s0.g)x.g=s0.g.slice();if(SKW.inside&&SKW.inside.made)SKW.inside.made.add(x);}
     /* the blob you just painted is on top, so the merged shape goes on top too (not back to where the oldest piece was) */
@@ -10203,7 +10218,8 @@ function skCtxView(){const m=S.skCtx;if(!m||!SKW)return null;const d=SKW.doc,lis
       cl?row('paste','Paste in place  (Ctrl+Shift+V)',()=>skPaste(true)):null,
       nl?row('unlock','Unlock all ('+nl+')  (Ctrl+Alt+2)',()=>skElAll('lk',false)):null,
       nh?row('eye','Show all ('+nh+')  (Ctrl+Alt+3)',()=>skElAll('hid',false)):null,
-      row('sh_rect','Rectangle the size of the canvas',()=>skCanvasRect()));
+      row('sh_rect','Rectangle the size of the canvas',()=>skCanvasRect()),
+      row('reset','Clean up drawing (stacked duplicates, invisible slivers)',()=>skCleanDrawing()));
     requestAnimationFrame(()=>{const r=el.getBoundingClientRect();if(r.right>innerWidth-8)el.style.left=Math.max(8,innerWidth-8-r.width)+'px';if(r.bottom>innerHeight-8)el.style.top=Math.max(8,innerHeight-8-r.height)+'px';});
     return el;}
   if(!list.length)return null;const locked=list.filter(st=>st.lk);
