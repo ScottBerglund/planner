@@ -3698,7 +3698,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261217152954',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261217153717',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -9517,7 +9517,7 @@ function skUngroupSel(){const sel=skSel();if(!sel.length)return;
     for(const rs of skFillPieces(st)){const n=Object.assign({},st,{r:rs,id:skNewId(),m:Date.now()});delete n.g;out.push(n);keep.push(n);made++;}}d.strokes=out;SKW.sel=keep;});
   flash('Split into '+made+' separate pieces');}
 /* while other layers are soloed, a layer that isn't one of them is out of sight, so it can't be drawn on (same as a hidden layer) */
-function skSoloOff(L){if(!SKW||!SKW.solo||!L)return false;const S0=skSoloL();return S0?!S0.includes(L.id):true;}
+function skSoloOff(L){if(!SKW||!SKW.solo||!L)return false;const S0=skSoloL();return S0?!S0.includes(L.id):false;}/* holding S (pictures only) still draws on the current layer */
 function skSoloMsg(L){return skSoloL()?'“'+L.name+'” isn’t soloed, so it isn’t showing. Solo it too, or pick a soloed layer, to draw.':'Only the pictures are showing. Turn off the picture solo to draw.';}
 function skSelOk(){const L=skCurLayer(SKW.doc);if(L.hidden||L.locked){flash('“'+L.name+'” is '+(L.hidden?'hidden':'locked')+'.');return false;}if(skSoloOff(L)){flash(skSoloMsg(L));return false;}return true;}
 function skSelAnyOk(){const d=SKW.doc;if((d.layers||[]).some(l=>!l.hidden&&!l.locked))return true;flash('Every layer is hidden or locked.');return false;}
