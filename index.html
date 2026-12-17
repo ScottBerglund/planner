@@ -3698,7 +3698,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261217145733',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261217145955',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8116,7 +8116,7 @@ function skTLHeadBtns(compact){const k=+S.skTLScale||1;return [h('span',{class:'
   h('select',{class:'sktlsz',title:'Timeline size','aria-label':'Timeline size',onchange:e=>{S.skTLScale=+e.target.value;saveUI();render();}},[1,1.25,1.5,2].map(v=>h('option',{value:String(v),selected:v===k},v+'×'))),
   h('button',{class:'sklb',title:compact?'Show the whole timeline (layers, sound and all the frame controls)':'Make the timeline smaller: just the frames and the basic buttons','aria-label':compact?'Expand the timeline':'Make the timeline smaller',onclick:()=>{S.skTLMode=compact?null:'compact';saveUI();render();}},skIcoL(compact?'maximize':'minimize')),
   h('button',{class:'sklb',title:'Fold the timeline down to a small button','aria-label':'Fold the timeline',onclick:()=>{S.skFrMini=true;saveUI();render();}},skIcoL('collapse'))];}
-function skOpen(id){skColTargetSet('stroke');const d=S.sketches&&S.sketches.get(id);if(!d)return;if(S.skFromBoard&&!(skBoardGet(S.skFromBoard)||{panels:[]}).panels.some(p=>p.sk===id))S.skFromBoard=null;if(d._partial){flash('Still loading this drawing…');if(!skOpen.busy){skOpen.busy=1;Promise.resolve(skFresh(id,true)).catch(()=>{}).then(()=>{skOpen.busy=0;const n=S.sketches&&S.sketches.get(id);if(n&&!n._partial)skOpen(id);else flash(Date.now()-(window.SKLOAD0||Date.now())>10000?'Part of this drawing hasn’t reached this device. If it’s open on another computer or in After Effects, save a Drawing file there and import it here.':'Still loading this drawing. Try again in a moment.');});}return;}SKW={id,doc:skLayersInit(skClone(d)),undo:[],redo:[],fitNext:true};skPrefsApply(SKW.doc.prefs);SKW.known=new Set(SKW.doc.strokes.map(st=>st.id));skSplitFrames();SKW.knownL=new Set(SKW.doc.layers.map(l=>l.id));skUndoRestore();/* always open fitted and centered */S.skFS=false;render();window.scrollTo(0,0);}
+function skOpen(id){skColTargetSet('stroke');const d=S.sketches&&S.sketches.get(id);if(!d)return;if(S.skFromBoard&&!(skBoardGet(S.skFromBoard)||{panels:[]}).panels.some(p=>p.sk===id))S.skFromBoard=null;if(d._partial){flash('Still loading this drawing…');if(!skOpen.busy){skOpen.busy=1;Promise.resolve(skFresh(id,true)).catch(()=>{}).then(()=>{skOpen.busy=0;const n=S.sketches&&S.sketches.get(id);if(n&&!n._partial)skOpen(id);else flash(Date.now()-(window.SKLOAD0||Date.now())>10000?'Part of this drawing hasn’t reached this device. If it’s open on another computer or in After Effects, save a Drawing file there and import it here.':'Still loading this drawing. Try again in a moment.');});}return;}SKW={id,doc:skLayersInit(skClone(d)),undo:[],redo:[],fitNext:true};if(skEdgeBake(SKW.doc))setTimeout(()=>{if(SKW&&SKW.id===id)skSave();},0);skPrefsApply(SKW.doc.prefs);SKW.known=new Set(SKW.doc.strokes.map(st=>st.id));skSplitFrames();SKW.knownL=new Set(SKW.doc.layers.map(l=>l.id));skUndoRestore();/* always open fitted and centered */S.skFS=false;render();window.scrollTo(0,0);}
 function skClose(){skColTargetSet('stroke');S.skTween=null;if(SKPLAY){clearInterval(SKPLAY);SKPLAY=0;}try{skPenFinish();}catch(e){}if(SKW&&SKW.simp)skSimpEnd(true);if(SKW)SKW.wantThumb=true;skSaveNow();skUndoKeep();SKW=null;S.skFS=false;S.skMenu=false;render();}
 let SKSAVE=0,SKLASTSAVE=0;
 /* saves right after each change (in the background, so drawing isn't held up); quick bursts are grouped, at most every quarter second */
@@ -8342,6 +8342,15 @@ function skFillR(st){const E=skEdgeOf(st);if(!E||!(E.r>0)||!st.r)return st.r;con
       const off=E.r*rz*.55*skNz2(s/rz,seed+ri*17);o.push(Q[i][0]-ty/d*off,Q[i][1]+tx/d*off);}return o;});
   SKFR.set(st,{r0:st.r,key,r:out});return out;}
 /* a layer's edge style: everything on it gets a torn, hand-cut edge (lines and fills alike); bakes into exports as real shape */
+/* the layer Edge slider is gone: a drawing that still has a layer edge gets it baked into its lines and fills the first time it opens,
+   so it looks exactly the same (lines keep the torn edge as their own brush setting, fills keep their torn outline) */
+function skEdgeBake(d){const L=(d.layers||[]).filter(l=>l.edge&&l.edge.r>0);if(!L.length){for(const l of d.layers||[])delete l.edge;return false;}
+  const E=new Map(L.map(l=>[l.id,l.edge]));SKEDOC=d;
+  try{d.strokes=d.strokes.map(st=>{const e=E.get(skLid(d,st));if(!e)return st;
+    if(skIsFill(st)&&st.r){SKEDGE=e;let r;try{r=skFillR(st);}finally{SKEDGE=undefined;}return r&&r!==st.r?Object.assign({},st,{r:r.map(x=>x.map(v=>Math.round(v*100)/100))}):st;}
+    if(!skIsFill(st)&&st.p&&st.p.length>=6&&!st.vp&&(st.t==='pen'||st.t==='marker')){const ab=Object.assign({},st.ab||(st.t==='marker'?{flat:0,tin:0,tout:0}:{tin:0,tout:0}));ab.rough=Math.max(ab.rough||0,e.r);ab.rsz=e.s||ab.rsz||8;return Object.assign({},st,{ab});}
+    return st;});}finally{SKEDOC=null;}
+  for(const l of d.layers)delete l.edge;return true;}
 function skLayerEdgeRow(l){const E=l.edge||{r:0,s:8},lab=h('b',null,Math.round((E.r||0)*100)+'%'),lab2=h('b',null,Math.round(E.s||8)+' px');
   const live=(o)=>{l.edge=Object.assign({},E,l.edge||{},o);SKW.repaint&&SKW.repaint();};
   const commit=()=>{const v=Object.assign({},l.edge||E);skLayerAct(d=>{const x=d.layers.find(y=>y.id===l.id);if(!x)return;if(!(v.r>0))delete x.edge;else x.edge={r:Math.round(v.r*100)/100,s:Math.round(v.s||8)};});};
@@ -11791,7 +11800,7 @@ function skLayersPanel(floating){const d=SKW.doc,L=d.layers;requestAnimationFram
       onchange:()=>{const before=SKW.opSnap;SKW.opSnap=null;if(before){SKW.undo.push({type:'snap',before,after:skSnap()});SKW.redo.length=0;}skSave();skBarSync();}}),lab,
       h('select',{class:'sklbm','aria-label':'Blending mode',title:'Blending mode',value:l.bm||'normal',onkeydown:e=>e.stopPropagation(),
         onchange:e=>{const v=e.target.value;skLayerAct(d=>{const x=d.layers.find(y=>y.id===l.id);if(v==='normal')delete x.bm;else x.bm=v;});}},
-        SK_BLENDS.map(([v,n])=>v==='-'?h('option',{disabled:true},'──────'):h('option',{value:v,selected:(l.bm||'normal')===v},n)))),skLayerEdgeRow(l),kids];};
+        SK_BLENDS.map(([v,n])=>v==='-'?h('option',{disabled:true},'──────'):h('option',{value:v,selected:(l.bm||'normal')===v},n)))),kids];};
   const curL=skCurLayer(d);
   const nSel=(SKW.sel&&SKW.sel.length)||0,d0=d;
   const tb=(ico,label,fn,dis,extra)=>h('button',Object.assign({type:'button',class:'sklt',title:label,'aria-label':label,disabled:!!dis,onclick:fn},extra||{}),skIcoL(ico));
