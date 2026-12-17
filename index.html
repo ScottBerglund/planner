@@ -3698,7 +3698,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261217153717',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261217154357',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8223,6 +8223,8 @@ function skSyncLocal(){const d=SKW.doc;if(!SKW.known)SKW.known=new Set();if(!SKW
   for(const id of SKW.known)if(!now.has(id))del.add(id);for(const id of now)SKW.known.add(id);
   const lnow=new Set(d.layers.map(l=>l.id));for(const id of SKW.knownL)if(!lnow.has(id))ldel.add(id);for(const id of lnow){ldel.delete(id);SKW.knownL.add(id);}
   d.del=[...del].slice(-3000);d.ldel=[...ldel].slice(-200);}
+/* list put in ref's order: items both have swap into ref's order; items only in list keep their slots */
+function skOrderLike(list,ref){const pos=new Map();ref.forEach((x,i)=>{if(x&&x.id)pos.set(x.id,i);});const known=list.filter(x=>x&&pos.has(x.id)).sort((p,q)=>pos.get(p.id)-pos.get(q.id));let k=0;return list.map(x=>x&&pos.has(x.id)?known[k++]:x);}
 function skMergeRemote(r){if(!SKW||!r)return false;const d=SKW.doc;skSyncLocal();let changed=false;if((r.tspent||0)>(d.tspent||0))d.tspent=r.tspent;if((r.bookAt||0)>(d.bookAt||0)){d.book=r.book||null;d.books=Array.isArray(r.books)?r.books.slice():undefined;if(!d.books)delete d.books;d.bookAt=r.bookAt;}
   const del=new Set([...(d.del||[]),...(r.del||[])]),ldel=new Set([...(d.ldel||[]),...(r.ldel||[])]);
   /* layers: add the other computer's new layers, drop ones it deleted */
@@ -8239,8 +8241,10 @@ function skMergeRemote(r){if(!SKW||!r)return false;const d=SKW.doc;skSyncLocal()
   const byId=new Map(skAllStrokes().map(st=>[st.id,st]));
   for(const rs of (r.strokes||[])){if(!rs.id||del.has(rs.id))continue;const ls=byId.get(rs.id);
     if(!ls){const c=Object.assign({},rs,{p:(rs.p||[]).slice()});if(rs.r)c.r=rs.r.map(x=>x.slice());arrOf(rs.f,rs).push(c);byId.set(c.id,c);SKW.known.add(c.id);changed=true;}
-    else if((rs.m||0)>(ls.m||0)){Object.assign(ls,{p:(rs.p||[]).slice(),c:rs.c,l:rs.l,t:rs.t,m:rs.m,g:rs.g,v:rs.v,smp:rs.smp});if(!rs.g)delete ls.g;if(rs.r)ls.r=rs.r.map(x=>x.slice());SKSM.delete(ls);changed=true;}}
+    else if((rs.m||0)>(ls.m||0)){/* the newer edit wins whole: fill, clip, opacity, blend, brush and all */for(const k of Object.keys(ls))if(!(k in rs))delete ls[k];Object.assign(ls,skDeep(rs));SKSM.delete(ls);changed=true;}}
   const n0=d.strokes.length;d.strokes=d.strokes.filter(st=>!del.has(st.id));if(d.strokes.length!==n0)changed=true;
+  /* stacking order and layer order: if the other copy was saved later and nothing here is waiting to save, take its order (reordering only, nothing added or lost) */
+  if(!skHasFrames(d)&&!SKW.dirty&&String(r.updated||'')>String(d.updated||'')){const so=skOrderLike(d.strokes,r.strokes||[]);if(so.some((st,i)=>st!==d.strokes[i])){d.strokes=so;changed=true;}const lo=skOrderLike(d.layers,r.layers||[]);if(lo.some((l,i)=>l!==d.layers[i])){d.layers=lo;changed=true;}}
   if(SKW.fr)for(const [f,arr] of SKW.fr){const a=arr.filter(st=>!del.has(st.id));if(a.length!==arr.length){SKW.fr.set(f,a);changed=true;}}
   const ids=new Set(d.layers.map(l=>l.id));for(const st of d.strokes)if(!ids.has(st.l))st.l=d.layers[0].id;
   d.del=[...del].slice(-3000);d.ldel=[...ldel].slice(-200);for(const st of d.strokes)SKW.known.add(st.id);
@@ -9421,6 +9425,7 @@ function skFresh(id,quiet){if(!id||!S.db||typeof col!=='function')return Promise
 /* a whole-drawing merge for two saved copies (used when the panel syncs a drawing that isn't open):
    lines from both are kept, deleted lines stay deleted, the newer edit of the same line wins, new layers are added */
 function skMergeDocs(a,b){if(!a)return b;if(!b)return a;if(skHasFrames(a)||skHasFrames(b))return String(a.updated||'')>=String(b.updated||'')?a:b;
+  /* stacking and layer order follow the newer copy */if(String(b.updated||'')>String(a.updated||'')){const t=a;a=b;b=t;}
   const nw=String(a.updated||'')>=String(b.updated||'')?a:b,o=Object.assign({},nw),del=new Set([...(a.del||[]),...(b.del||[])]),ldel=new Set([...(a.ldel||[]),...(b.ldel||[])]);
   const bm=new Map();for(const st of b.strokes||[])if(st&&st.id)bm.set(st.id,st);const seen=new Set(),out=[];
   for(const st of a.strokes||[]){if(st.id&&del.has(st.id))continue;const x=st.id&&bm.get(st.id);out.push(x&&(x.m||0)>(st.m||0)?x:st);if(st.id)seen.add(st.id);}
