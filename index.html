@@ -3698,7 +3698,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261217071222',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261217071606',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -12501,6 +12501,7 @@ function skToolbar(){try{skSelColorSync();}catch(e){}const fl=!!S.skFloat,t=skTo
         Array.isArray(window.VSK_WHATSNEW)?h('button',{class:'skrow',onclick:()=>{S.skPop=null;render();skWhatsNewMount(skWhatsNewList(true));}},skIcoL('note'),'What’s new'):null,
         SKW&&SKW.id&&skLinked(SKW.id)&&skPlaces(SKW.id).boards.length?h('button',{class:'skrow',title:S.skFromBoard?'This storyboard panel gets its own copy; the drawing stays as it is elsewhere':'The storyboards get their own copy; this drawing stays as it is',onclick:async()=>{S.skPop=null;const id=SKW.id,B=S.skFromBoard&&skBoardGet(S.skFromBoard),i=B?(B.panels||[]).findIndex(p=>p&&p.sk===id):-1;const nid=await skUnlink(id,B&&i>=0?{B,i}:null);if(nid&&B&&i>=0){skSaveNow();skOpen(nid);}}},skIcoL('chainx'),'Unlink'):null,
         window.aeRun?h('button',{class:'skrow',title:'Copy the shape layers selected in the comp into this drawing as new layers (paths at the current frame)',onclick:()=>{S.skPop=null;render();skAEImport();}},skIcoL('import'),'Bring in shape layers from AE'):null,
+        h('button',{class:'skrow',title:'Remove stacked duplicates and invisible slivers (one undo step)',onclick:()=>{S.skPop=null;skCleanDrawing();}},skIcoL('reset'),'Clean up drawing'),
         skHasFrames(doc)?null:h('button',{class:'skrow',title:'Turn this sketch into frames for rough animation',onclick:()=>{S.skPop=null;skFramesOn();flash('Frames on: add frames from the strip at the bottom left');}},skIcoL('frames'),'Animation frames'),
         (navigator.maxTouchPoints>0)?h('button',{class:'skrow','aria-pressed':String(S.skTap2!==false),title:'Tap with two fingers to undo, three to redo. Ctrl+Z and the undo button always work.',onclick:()=>{S.skTap2=S.skTap2===false;saveUI();render();}},skIcoL('undo'),'Two-finger tap to undo',h('span',{class:'skswitch'+(S.skTap2!==false?' on':'')})):null,
         h('button',{class:'skrow','aria-expanded':String(!!S.skCanvOpen),onclick:()=>{S.skCanvOpen=!S.skCanvOpen;if(!S.skCanvOpen)S.skSizeEdit=false;render();}},skIcoL('canvas'),'Canvas',
