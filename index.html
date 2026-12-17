@@ -3698,7 +3698,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261217170141',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261217170752',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8983,7 +8983,7 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
       /* inside a hole of a shape the same color you're filling with (a blob brush shape, say): the hole closes and it becomes one solid shape. Alt+click always makes a separate fill. */
       if(!e.altKey&&skFillHole(doc,x,y,skColor()))return;
       const cs=[fromS(0,0),fromS(lr.width,0),fromS(lr.width,lr.height),fromS(0,lr.height)],rx0=Math.min(...cs.map(q=>q[0])),ry0=Math.min(...cs.map(q=>q[1])),rx1=Math.max(...cs.map(q=>q[0])),ry1=Math.max(...cs.map(q=>q[1])),region=inf?{x:rx0,y:ry0,w:rx1-rx0,h:ry1-ry0}:(()=>{const OX=doc.ox||0,OY=doc.oy||0,a=Math.min(rx0,OX),b=Math.min(ry0,OY);return {x:a,y:b,w:Math.max(rx1,OX+W)-a,h:Math.max(ry1,OY+H)-b};})(),k=Math.min(inf?Math.max(V.z,2):3,3000/Math.max(region.w,region.h));
-      const res=skFillCompute(skVisStrokes(doc).filter(skInIso),region,k,x,y,false,6*k/V.z);/* gaps up to ~6 screen pixels count as closed */
+      const res=skFillCompute(skVisStrokes(doc).filter(st=>skInIso(st)&&skSoloSees(doc,st)),region,k,x,y,false,6*k/V.z);/* gaps up to ~6 screen pixels count as closed */
       if(res.err){flash(res.err==='line'?'Tap inside a shape, not on a line.':res.err==='open'?'That area isn’t closed. Close the shape (or zoom out so all of it is on screen) and try again.':'Tap inside the drawing.');return;}
       const f={t:'fill',c:skColor(),p:[],r:res.rings,l:doc.cur,seed:[Math.round(x*10)/10,Math.round(y*10)/10],...(S.skBm&&S.skBm!=='normal'?{bm:S.skBm}:{})};
       skInsideTag(f);if(!e.altKey&&S.skFillMerge!==false){const before=skSnap();doc.strokes.push(f);const m=skFillMerge(doc,f);if(m){if(!m.ov&&!m.clip)skFillPlace(doc,m);SKW.lastStroke=m;paintTo(base,doc.strokes);SKW.undo.push({type:'snap',before,after:skSnap()});SKW.redo.length=0;skSave();skBarSync();return;}doc.strokes.pop();}
@@ -9533,6 +9533,8 @@ function skUngroupSel(){const sel=skSel();if(!sel.length)return;
     for(const rs of skFillPieces(st)){const n=Object.assign({},st,{r:rs,id:skNewId(),m:Date.now()});delete n.g;out.push(n);keep.push(n);made++;}}d.strokes=out;SKW.sel=keep;});
   flash('Split into '+made+' separate pieces');}
 /* while other layers are soloed, a layer that isn't one of them is out of sight, so it can't be drawn on (same as a hidden layer) */
+/* the fill bucket only sees what's on screen: with layers soloed, lines on the other layers aren't walls */
+const skSoloSees=(d,st)=>{const S0=skSoloL();return !S0||S0.includes(skLid(d,st));};
 function skSoloOff(L){if(!SKW||!SKW.solo||!L)return false;const S0=skSoloL();return S0?!S0.includes(L.id):false;}/* holding S (pictures only) still draws on the current layer */
 function skSoloMsg(L){return skSoloL()?'“'+L.name+'” isn’t soloed, so it isn’t showing. Solo it too, or pick a soloed layer, to draw.':'Only the pictures are showing. Turn off the picture solo to draw.';}
 function skSelOk(){const L=skCurLayer(SKW.doc);if(L.hidden||L.locked){flash('“'+L.name+'” is '+(L.hidden?'hidden':'locked')+'.');return false;}if(skSoloOff(L)){flash(skSoloMsg(L));return false;}return true;}
