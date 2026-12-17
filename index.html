@@ -3698,7 +3698,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261217071606',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261217100643',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8385,10 +8385,16 @@ function skSameKey(st,k){const fill=skIsFill(st)?st.c:(st.pf||null),line=skIsFil
 function skSelectSame(ref,k){const d=SKW.doc,all=!!S.skSameAll,lids=new Set(ref.map(st=>skLid(d,st)));const want=ref.map(st=>skSameKey(st,k)).flat().filter(v=>v!=null);if(!want.length){flash('Nothing to match on that');return;}
   const W=new Set(want.map(String)),hit=d.strokes.filter(st=>{if(!skSelable(d,st))return false;if(!all&&!lids.has(skLid(d,st)))return false;const v=skSameKey(st,k);return v!=null&&[].concat(v).some(x=>W.has(String(x)));});
   SKW.sel=hit;if(!['ptr','pt','lasso','rect'].includes(skTool()))skSetTool('ptr');render();flash(hit.length+' selected'+(all?' on all layers':' on this layer'));}
+/* shapes that share one Draw Inside/Outside clip and sit next to each other are clipped once, not once each (a clip is the slowest thing to draw) */
+const skClipKey=st=>st.clip&&SKMCTX&&!skIsoUnclip(st)&&SKMCTX.get(st.clip)?st.clip+'|'+!!st.ci:null;
+function skPaint1(c,st,s,iso){if(iso&&!skInIso(st)){c.save();c.globalAlpha*=.28;skPaint(c,st,s);c.restore();}else skPaint(c,st,s);}
+function skPaintList(c,L,s,iso){for(let i=0;i<L.length;){const st=L[i],key=skClipKey(st);let j=i+1;if(key)while(j<L.length&&skClipKey(L[j])===key)j++;
+  if(key&&j-i>1){const m=SKMCTX.get(st.clip),pk=c._skclip;c.save();skMaskPath(c,m,s);if(st.ci){c.rect(-1e6,-1e6,2e6,2e6);c.clip('evenodd');}else c.clip('nonzero');c._skclip=key;
+    try{for(let k=i;k<j;k++)skPaint1(c,L[k],s,iso);}finally{c._skclip=pk;c.restore();}}else skPaint1(c,st,s,iso);i=j;}}
 function skPaintDoc0(ctx,d,s){SKMCTX=skMaskMap(d.strokes);const iso=SKISOPAINT&&SKW&&SKW.iso&&d===SKW.doc,solo=SKISOPAINT&&SKW&&SKW.solo&&d===SKW.doc?SKW.solo:null;for(const g of skByLayer(d)){if(solo&&g.l.id!==solo)continue;SKEDGE=g.l.edge&&g.l.edge.r>0?g.l.edge:null;const op=g.l.op==null?1:g.l.op,bm=g.l.bm&&g.l.bm!=='normal'?g.l.bm:null;if(op<=0)continue;
-  if(op>=.999&&!bm&&!g.strokes.some(st=>st.bm&&st.bm!=='normal')){for(const st of g.strokes){if(iso&&!skInIso(st)){ctx.save();ctx.globalAlpha*=.28;skPaint(ctx,st,s);ctx.restore();}else skPaint(ctx,st,s);}continue;}
+  if(op>=.999&&!bm&&!g.strokes.some(st=>st.bm&&st.bm!=='normal')){skPaintList(ctx,g.strokes,s,iso);continue;}
   const cv=ctx.canvas;if(!SKOFF)SKOFF=document.createElement('canvas');const o=SKOFF;if(o.width!==cv.width||o.height!==cv.height){o.width=cv.width;o.height=cv.height;}
-  const c2=o.getContext('2d');c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,o.width,o.height);c2.setTransform(ctx.getTransform());for(const st of g.strokes){if(iso&&!skInIso(st)){c2.save();c2.globalAlpha*=.28;skPaint(c2,st,s);c2.restore();}else skPaint(c2,st,s);}
+  const c2=o.getContext('2d');c2.setTransform(1,0,0,1,0,0);c2.clearRect(0,0,o.width,o.height);c2.setTransform(ctx.getTransform());skPaintList(c2,g.strokes,s,iso);
   ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=op;if(bm)ctx.globalCompositeOperation=bm;ctx.drawImage(o,0,0);ctx.restore();}}
 /* within a layer, bucket fills sit under the lines (so they tuck under their outlines), except fills you've restacked by hand (ov), which stay where you put them */
 /* bucket fills (they carry the spot you tapped, seed) tuck under the lines; blob shapes, merged shapes and hand-stacked fills keep their place */
@@ -8489,7 +8495,7 @@ function skPaint(ctx,st,s){if(st.isMask&&!st.mv)return;
   if(st.oa!=null&&st.oa<1&&!ctx._skoa){const two=skHasPFill(st)&&!st.ns&&!skIsFill(st),cv0=ctx.canvas;
     if(two&&cv0&&cv0.width&&typeof document!=='undefined'){const cv=document.createElement('canvas');cv.width=cv0.width;cv.height=cv0.height;const c2=cv.getContext('2d');c2.setTransform(ctx.getTransform());c2._skoa=1;c2._skbm=1;
       try{skPaint(c2,st,s);}catch(e){}ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha*=st.oa;if(st.bm&&st.bm!=='normal')ctx.globalCompositeOperation=st.bm;ctx.drawImage(cv,0,0);ctx.restore();return;}
-    ctx.save();ctx.globalAlpha*=st.oa;ctx._skoa=1;try{skPaint(ctx,st,s);}finally{ctx._skoa=0;ctx.restore();}return;}if(st.bm&&st.bm!=='normal'&&!ctx._skbm){ctx.save();ctx.globalCompositeOperation=st.bm;ctx._skbm=1;try{skPaint(ctx,st,s);}finally{ctx._skbm=0;ctx.restore();}return;}if(st.clip&&SKMCTX&&!skIsoUnclip(st)){const m=SKMCTX.get(st.clip);if(m){ctx.save();skMaskPath(ctx,m,s);if(st.ci){ctx.rect(-1e6,-1e6,2e6,2e6);ctx.clip('evenodd');}else ctx.clip('nonzero');try{skPaint0(ctx,st,s);}finally{ctx.restore();}return;}}skPaint0(ctx,st,s);}
+    ctx.save();ctx.globalAlpha*=st.oa;ctx._skoa=1;try{skPaint(ctx,st,s);}finally{ctx._skoa=0;ctx.restore();}return;}if(st.bm&&st.bm!=='normal'&&!ctx._skbm){ctx.save();ctx.globalCompositeOperation=st.bm;ctx._skbm=1;try{skPaint(ctx,st,s);}finally{ctx._skbm=0;ctx.restore();}return;}if(st.clip&&SKMCTX&&!skIsoUnclip(st)&&ctx._skclip!==st.clip+'|'+!!st.ci){const m=SKMCTX.get(st.clip);if(m){ctx.save();skMaskPath(ctx,m,s);if(st.ci){ctx.rect(-1e6,-1e6,2e6,2e6);ctx.clip('evenodd');}else ctx.clip('nonzero');try{skPaint0(ctx,st,s);}finally{ctx.restore();}return;}}skPaint0(ctx,st,s);}
 /* Opacity brush: pen pressure sets how solid the line is instead of how wide. The line keeps one width (st.po);
    each point's width value holds its pressure (width / st.po = opacity). It's drawn once per zoom into a small
    offscreen picture: every bit of the line in gray = its opacity, overlaps keep the lighter (stronger) one,
@@ -8571,15 +8577,24 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
   const turn=(sx,sy,a)=>{if(!a)return [sx,sy];const [cx,cy]=cxy(),dx=sx-cx,dy=sy-cy,c=Math.cos(a),s=Math.sin(a);return [cx+dx*c-dy*s,cy+dx*s+dy*c];};
   const fromS=(sx,sy)=>{const u=turn(sx,sy,-rot());return [u[0]/V.z+V.x,u[1]/V.z+V.y];};
   const norm=a=>{a%=2*Math.PI;if(a>Math.PI)a-=2*Math.PI;if(a<=-Math.PI)a+=2*Math.PI;return a;};let cur=null,raf=0;
-  const paintTo=(cv,list)=>{const ctx=cv.getContext('2d'),dpr=cv._dpr||1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cv.width/dpr,cv.height/dpr);ctx.save();
+  /* smooth pan/zoom/turn: while the view moves, the last full picture slides and scales; the sharp redraw comes once you stop (NAV.m = the view the canvas was last fully drawn at) */
+  const NAV={on:false,snap:false,m:null,cm:null,c:null,t:0};
+  const viewM=()=>{const dpr=base._dpr||1;let m=new DOMMatrix([dpr,0,0,dpr,0,0]);if(rot()){const [cx,cy]=cxy();m=m.translate(cx,cy).rotate(rot()*180/Math.PI).translate(-cx,-cy);}return m.multiply(new DOMMatrix([V.z,0,0,V.z,-V.x*V.z,-V.y*V.z]));};
+  const paintTo=(cv,list)=>{paintTo0(cv,list);if(cv===base){NAV.snap=false;NAV.m=viewM();}};
+  const paintTo0=(cv,list)=>{const ctx=cv.getContext('2d'),dpr=cv._dpr||1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cv.width/dpr,cv.height/dpr);ctx.save();
     ctx.setTransform(dpr,0,0,dpr,0,0);if(rot()){const [cx,cy]=cxy();ctx.translate(cx,cy);ctx.rotate(rot());ctx.translate(-cx,-cy);}ctx.transform(V.z,0,0,V.z,-V.x*V.z,-V.y*V.z);clip(ctx);if(list===doc.strokes){skGuidePaint(ctx);skOnionPaint(ctx);SKISOPAINT=true;try{skPaintDoc(ctx,doc,1);}finally{SKISOPAINT=false;}skSBPaint(ctx,doc);skBoardCropPaint(ctx,doc);}else for(const st of skOrder(list))skPaint(ctx,st,1);ctx.restore();if(list===doc.strokes&&SKW.playing){const c=skPlayRect(doc);if(c){ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);if(rot()){const [cx,cy]=cxy();ctx.translate(cx,cy);ctx.rotate(rot());ctx.translate(-cx,-cy);}ctx.transform(V.z,0,0,V.z,-V.x*V.z,-V.y*V.z);ctx.fillStyle='#ebebed';ctx.beginPath();ctx.rect(c.x-1e5,c.y-1e5,c.w+2e5,c.h+2e5);ctx.rect(c.x,c.y,c.w,c.h);ctx.fill('evenodd');ctx.restore();}}};
   const bgSync=()=>{const [cx,cy]=cxy(),deg=rot()*180/Math.PI;
     if(paper){const st=paper.style;st.width=W*V.z+'px';st.height=H*V.z+'px';st.transform=`translate(${cx}px,${cy}px) rotate(${deg}deg) translate(${-cx+((doc.ox||0)-V.x)*V.z}px,${-cy+((doc.oy||0)-V.y)*V.z}px)`;st.setProperty('--sk',V.z);}
     if(bgd){const D=Math.ceil(Math.hypot(cx*2,cy*2))+4,ox=cx-D/2,oy=cy-D/2,st=bgd.style;st.left=ox+'px';st.top=oy+'px';st.width=st.height=D+'px';st.transform=`rotate(${deg}deg)`;
       st.backgroundSize=`${40*V.z}px ${40*V.z}px`;st.backgroundPosition=`${-V.x*V.z-ox}px ${-V.y*V.z-oy}px`;}
     const nd=document.querySelector('#app .skcomp .needle');if(nd)nd.setAttribute('transform',`rotate(${deg} 20 20)`);const cb=document.querySelector('#app .skcomp');if(cb)cb.title='View turned '+Math.round(((deg%360)+360)%360)+'°. Tap to straighten to the nearest quarter turn, double-tap for 0°';stage.style.setProperty('--sk',V.z);stage.style.setProperty('--bx',(-V.x*V.z)+'px');stage.style.setProperty('--by',(-V.y*V.z)+'px');const zl=document.querySelector('#app .skzl');if(zl)zl.textContent=Math.round(V.z*100)+'%';};
-  const repaint=()=>{raf=0;paintTo(base,doc.strokes);drawLive();bgSync();};
-  const later=()=>{if(!raf)raf=requestAnimationFrame(repaint);};
+  const repaint=()=>{raf=0;if(NAV.on&&NAV.snap&&NAV.c.width===base.width&&NAV.c.height===base.height){NAV.on=false;const ctx=base.getContext('2d');ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,base.width,base.height);
+    ctx.setTransform(viewM().multiply(NAV.cm.inverse()));ctx.drawImage(NAV.c,0,0);ctx.setTransform(1,0,0,1,0,0);drawLive();bgSync();return;}NAV.on=false;paintTo(base,doc.strokes);drawLive();bgSync();};
+  const later=()=>{NAV.on=false;if(!raf)raf=requestAnimationFrame(repaint);};
+  const navLater=()=>{clearTimeout(NAV.t);NAV.t=setTimeout(()=>{NAV.t=0;later();},140);if(raf)return;
+    if(!NAV.snap){if(!NAV.m||!base.width){later();return;}if(!NAV.c)NAV.c=document.createElement('canvas');if(NAV.c.width!==base.width||NAV.c.height!==base.height){NAV.c.width=base.width;NAV.c.height=base.height;}
+      const c=NAV.c.getContext('2d');c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,NAV.c.width,NAV.c.height);c.drawImage(base,0,0);NAV.cm=NAV.m;NAV.snap=true;}
+    NAV.on=true;raf=requestAnimationFrame(repaint);};
   /* gradient on the canvas, in screen pixels: P(o, side) = the point o of the way from a to b, side 1 = on the stop rail beside the line */
   const skGGeo=g=>{const A=toS(g.a[0],g.a[1]),B=toS(g.b[0],g.b[1]),vx=B[0]-A[0],vy=B[1]-A[1],L=Math.hypot(vx,vy)||1,nx=-vy/L*16,ny=vx/L*16;
     return {A,B,L,P:(o,side)=>[A[0]+vx*o+(side?nx:0),A[1]+vy*o+(side?ny:0)],t:(sx,sy)=>((sx-A[0])*vx+(sy-A[1])*vy)/(L*L),off:(sx,sy)=>Math.abs(((sx-A[0])*-vy+(sy-A[1])*vx)/L-16)};};
@@ -8821,7 +8836,7 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
     if(P&&c.vp==='pull'&&!c.moved){skVecCorner(P.v,c.i);skPedApply(P);}
     if(P&&c.b)skPedPush(P,c.b);paintTo(base,doc.strokes);drawLive();};
   /* pan & zoom (infinite canvas only) */
-  const zoomAt=(f,cx,cy)=>{SKW.moved=true;const r=live.getBoundingClientRect(),[sx,sy]=turn(cx-r.left,cy-r.top,-rot()),wx=sx/V.z+V.x,wy=sy/V.z+V.y;V.z=Math.max(.1,Math.min(64,V.z*f));V.x=wx-sx/V.z;V.y=wy-sy/V.z;later();skViewSave();};
+  const zoomAt=(f,cx,cy)=>{SKW.moved=true;const r=live.getBoundingClientRect(),[sx,sy]=turn(cx-r.left,cy-r.top,-rot()),wx=sx/V.z+V.x,wy=sy/V.z+V.y;V.z=Math.max(.1,Math.min(64,V.z*f));V.x=wx-sx/V.z;V.y=wy-sy/V.z;navLater();skViewSave();};
   SKW.zoomBy=f=>{if(!live._dpr)fit();const r=live.getBoundingClientRect();zoomAt(f,r.left+r.width/2,r.top+r.height/2);};
   /* turn the view to an angle (animated), keeping the center of the screen where it is */
   SKW.paintNow=()=>{if(base.isConnected)repaint();};/* the newest editor on screen */
@@ -8962,11 +8977,11 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
       SKW.moved=true;doc.ox=Math.round(board.ox+(dx*c+dy*s)/V.z);doc.oy=Math.round(board.oy+(-dx*s+dy*c)/V.z);later();return;}
     if(gest&&touches.size>=2){const [a,b]=[...touches.values()],d=Math.hypot(a.x-b.x,a.y-b.y)||1,mx=(a.x+b.x)/2,my=(a.y+b.y)/2,r=live.getBoundingClientRect();
       const z=Math.max(.1,Math.min(64,gest.z*d/gest.d));let th=gest.r0+norm(Math.atan2(b.y-a.y,b.x-a.x)-gest.ang);const q=Math.PI/2,n=Math.round(th/q);if(Math.abs(th-n*q)<.07)th=n*q;V.r=norm(th);if(Math.abs(V.r)<1e-6)V.r=0;V.z=z;
-      const u=turn(mx-r.left,my-r.top,-rot());V.x=gest.w0[0]-u[0]/z;V.y=gest.w0[1]-u[1]/z;SKW.moved=true;later();return;}
-    if(pan&&e.pointerId===pan.id){SKW.moved=true;const c=Math.cos(rot()),s=Math.sin(rot()),dx=e.clientX-pan.x,dy=e.clientY-pan.y;V.x=pan.vx-(dx*c+dy*s)/V.z;V.y=pan.vy-(-dx*s+dy*c)/V.z;later();return;}
+      const u=turn(mx-r.left,my-r.top,-rot());V.x=gest.w0[0]-u[0]/z;V.y=gest.w0[1]-u[1]/z;SKW.moved=true;navLater();return;}
+    if(pan&&e.pointerId===pan.id){SKW.moved=true;const c=Math.cos(rot()),s=Math.sin(rot()),dx=e.clientX-pan.x,dy=e.clientY-pan.y;V.x=pan.vx-(dx*c+dy*s)/V.z;V.y=pan.vy-(-dx*s+dy*c)/V.z;navLater();return;}
     if(zoomd&&e.pointerId===zoomd.id){const t=Math.max(.1,Math.min(64,zoomd.z0*Math.exp((e.clientX-zoomd.x0)/160)));zoomAt(t/V.z,zoomd.cx,zoomd.cy);return;}
     if(sizing&&e.pointerId===sizing.id){skSetW(sizing.w0*Math.exp((e.clientX-sizing.x0)/140));skSizeSync();drawSize();return;}
-    if(rotd&&e.pointerId===rotd.id){const lr=live.getBoundingClientRect(),[cx,cy]=cxy();let th=rotd.r0+Math.atan2(e.clientY-lr.top-cy,e.clientX-lr.left-cx)-rotd.a0;if(e.shiftKey){const q=Math.PI/12;th=Math.round(th/q)*q;}V.r=norm(th);if(Math.abs(V.r)<1e-6)V.r=0;SKW.moved=true;later();return;}
+    if(rotd&&e.pointerId===rotd.id){const lr=live.getBoundingClientRect(),[cx,cy]=cxy();let th=rotd.r0+Math.atan2(e.clientY-lr.top-cy,e.clientX-lr.left-cx)-rotd.a0;if(e.shiftKey){const q=Math.PI/12;th=Math.round(th/q)*q;}V.r=norm(th);if(Math.abs(V.r)<1e-6)V.r=0;SKW.moved=true;navLater();return;}
     if(!cur&&skSelTool()&&e.pointerType==='mouse'){const lr=live.getBoundingClientRect(),hd=skSel().length?handleAt(e.clientX-lr.left,e.clientY-lr.top):null;
       const b=hd==null&&skSel().length?skBoxOf(skSel()):null,[x,y]=b?pt(e):[0,0];
       live.style.cursor=hd==='rot'?'grab':hd==='piv'?'crosshair':hd!=null?['nwse-resize','ns-resize','nesw-resize','ew-resize'][hd%4]+'':b&&x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h?'move':'';}
@@ -9031,7 +9046,7 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
   live.addEventListener('touchstart',e=>{e.preventDefault();},{passive:false});
   live.addEventListener('wheel',e=>{e.preventDefault();const pinch=e.ctrlKey&&e.deltaMode===0&&(!Number.isInteger(e.deltaY)||Math.abs(e.deltaY)<40);
     if(e.altKey||pinch||e.ctrlKey){const d=e.deltaMode===1?e.deltaY*33:e.deltaY;zoomAt(Math.exp(-d*(Math.abs(d)>=40?.0015:.01)),e.clientX,e.clientY);if(e.altKey)ALTZ=true;return;}
-    const k=e.deltaMode===1?33:1,dx=(e.shiftKey&&!e.deltaX?e.deltaY:e.deltaX)*k,dy=(e.shiftKey&&!e.deltaX?0:e.deltaY)*k,c=Math.cos(rot()),s=Math.sin(rot());V.x+=(dx*c+dy*s)/V.z;V.y+=(-dx*s+dy*c)/V.z;later();skViewSave();},{passive:false});
+    const k=e.deltaMode===1?33:1,dx=(e.shiftKey&&!e.deltaX?e.deltaY:e.deltaX)*k,dy=(e.shiftKey&&!e.deltaX?0:e.deltaY)*k,c=Math.cos(rot()),s=Math.sin(rot());V.x+=(dx*c+dy*s)/V.z;V.y+=(-dx*s+dy*c)/V.z;navLater();skViewSave();},{passive:false});
   return h('div',{class:'skwrap'},stage);}
 let SKROTA=0,SKVIEW=0;function skViewSave(){if(!SKW||!SKW.doc.inf)return;clearTimeout(SKVIEW);SKVIEW=setTimeout(()=>{if(!SKW)return;SKW.doc.view={x:Math.round(SKW.view.x),y:Math.round(SKW.view.y),z:Math.round(SKW.view.z*1000)/1000};if(SKW.view.r)SKW.doc.view.r=Math.round(SKW.view.r*1000)/1000;skSave();},600);}
 /* the area all strokes cover, with a margin */
