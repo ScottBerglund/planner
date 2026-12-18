@@ -3698,7 +3698,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261217171755',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261218122721',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -13299,6 +13299,8 @@ function skSmoothRing(pts,step){let r=pts.slice();if(r.length>1&&r[0][0]===r[r.l
   for(let pass=0;pass<2;pass++){const nq=new Array(n);for(let i=0;i<n;i++){let x=0,y=0;for(let k=-W;k<=W;k++){const p=q[(i+k+n)%n];x+=p[0];y+=p[1];}nq[i]=[x/(2*W+1),y/(2*W+1)];}q=nq;}
   return skRDPRing(q,step*.18);}
 /* the outlined shapes of a sketch, layer by layer: lines become outlines, touching pieces of one color merge, and the pieces stay stacked in drawing order */
+/* non-zero filling: every outline the same way round, every hole the other way, so overlapping pieces add up instead of cancelling */
+function skOrientNZ(mp){const ar=r=>{let a=0;for(let i=0;i<r.length;i++){const p=r[i],q=r[(i+1)%r.length];a+=p[0]*q[1]-q[0]*p[1];}return a;};return mp.map(poly=>poly.map((r,i)=>((i===0)===(ar(r)>0))?r:r.slice().reverse()));}
 function skOutlineGroups(doc,cut){skEdocSet(doc);const lib=skPolyLib(),groups=[];
   const OMM=skMaskMap(skByLayer(doc).flatMap(x=>x.strokes));
   if(lib){for(const {l,strokes} of skByLayer(doc)){
@@ -13306,7 +13308,7 @@ function skOutlineGroups(doc,cut){skEdocSet(doc);const lib=skPolyLib(),groups=[]
     /* only rings with pixel stair-steps get smoothed; clean curves are left exactly as they are */
     const steppy=q=>{let a=0;for(let i=0;i<q.length;i++){const u=q[i],v=q[(i+1)%q.length];if(Math.abs(u[0]-v[0])<.01||Math.abs(u[1]-v[1])<.01)a++;}return a>q.length*.6;};
     const fillPoly=st=>{const rs=skFillR(st).filter(r=>r.length>=6).map(r=>{let q=pts(r);if(steppy(q))q=skSmoothRing(q);return [q.concat([q[0]])];});if(!rs.length)return [];try{return rs.length>1?lib.xor(...rs):rs;}catch(e){return rs;}};
-    const U=(...g)=>{const a=g.filter(x=>x&&x.length);if(!a.length)return [];try{return lib.union(...a);}catch(e){return [].concat(...a);}};
+    const U=(...g)=>{const a=g.filter(x=>x&&x.length);if(!a.length)return [];try{return lib.union(...a);}catch(e){/* the merge failed on this set: merge piece by piece, and keep any piece that won't merge as it is (marked, so it's filled non-zero instead of even-odd: overlaps stay solid, no checkerboard) */let acc=null;const raw=[];for(const x of a){if(!acc){acc=x;continue;}try{acc=lib.union(acc,x);}catch(e2){raw.push(x);}}const out=[].concat(acc||[],...raw);if(raw.length)out._raw=true;return out;}};
     const runs=[],hls=new Map();
     for(const st of strokes){
       /* Draw Inside/Outside: the shapes are cut to their edge here (a hidden edge shape itself isn't exported) */
@@ -13324,14 +13326,14 @@ function skOutlineGroups(doc,cut){skEdocSet(doc);const lib=skPolyLib(),groups=[]
       let acc=[];const vis=new Map();
       for(let i=runs.length-1;i>=0;i--){const r=runs[i],sh=U(...r.polys);let v=sh;if(acc.length){try{v=lib.difference(sh,acc);}catch(e){}}acc=U(acc,sh);
         if(v.length){if(!vis.has(r.k))vis.set(r.k,{c:r.c,g:r.g,oa:r.oa,polys:[],top:i});vis.get(r.k).polys.push(v);}}
-      for(const g of [...vis.values()].sort((a,b)=>a.top-b.top))groups.push({key:l.id+'|'+g.c+'|'+groups.length,l:l.id,c:g.c,g:g.g||null,oa:g.oa||null,hl:false,shapes:U(...g.polys),merged:true,rule:'evenodd'});}
+      for(const g of [...vis.values()].sort((a,b)=>a.top-b.top))groups.push({key:l.id+'|'+g.c+'|'+groups.length,l:l.id,c:g.c,g:g.g||null,oa:g.oa||null,hl:false,shapes:U(...g.polys),merged:true,rule:'evenodd',_rx:1});}
     else{
     const G=[],hit=(x,y)=>{try{return lib.intersection(x,y).some(p=>p.some(r=>r.length>3));}catch(e){return true;}};
     for(const r of runs){const sh=U(...r.polys);if(!sh.length)continue;let j=-1;for(let i=G.length-1;i>=0;i--)if(G[i].k===r.k){j=i;break;}
       if(j>=0&&!G.slice(j+1).some(o=>hit(o.sh,sh))){G[j].sh=U(G[j].sh,sh);continue;}G.push({k:r.k,c:r.c,g:r.g,oa:r.oa,sh});}
-    for(const g of G)groups.push({key:l.id+'|'+g.c+'|'+groups.length,l:l.id,c:g.c,g:g.g||null,oa:g.oa||null,hl:false,shapes:g.sh,merged:true,rule:'evenodd'});}
-    for(const h of hls.values())groups.push({key:l.id+'|'+h.c+'|hl',l:l.id,c:h.c,hl:true,shapes:U(...h.polys),merged:true,rule:'evenodd'});}
-    return {groups,merged:true};}
+    for(const g of G)groups.push({key:l.id+'|'+g.c+'|'+groups.length,l:l.id,c:g.c,g:g.g||null,oa:g.oa||null,hl:false,shapes:g.sh,merged:true,rule:'evenodd',_rx:1});}
+    for(const h of hls.values())groups.push({key:l.id+'|'+h.c+'|hl',l:l.id,c:h.c,hl:true,shapes:U(...h.polys),merged:true,rule:'evenodd',_rx:1});}
+    for(const g of groups)if(g._rx){if(g.shapes&&g.shapes._raw){g.shapes=skOrientNZ(g.shapes);g.rule='nonzero';}delete g._rx;}return {groups,merged:true};}
   /* without the merging library: one shape per line, grouped by color */
   for(const {l,strokes} of skByLayer(doc))for(const st of strokes){const gg=skIsFill(st)?st.cg:st.t==='hl'?null:st.cg,key=l.id+'|'+st.c+'|'+(st.t==='hl'?'hl':'s')+(gg?JSON.stringify(gg):'');let g=groups.length&&groups[groups.length-1].key===key?groups[groups.length-1]:null;
     if(!g){g={key,l:l.id,c:st.c,g:gg||null,hl:st.t==='hl',polys:[]};groups.push(g);}g.polys.push(skIsFill(st)?[st.r.map(r=>{const o=[];for(let i=0;i<r.length;i+=2)o.push([r[i],r[i+1]]);return o;})]:skOutline(st));}
