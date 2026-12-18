@@ -1445,7 +1445,7 @@ button.skpb:not(.sktool){border:1.5px solid transparent;border-radius:8px;font:i
 .skrz-e,.skrz-w{top:10px;bottom:10px;width:8px}.skrz-e{right:-4px;cursor:ew-resize}.skrz-w{left:-4px;cursor:ew-resize}
 .skrz-ne,.skrz-nw,.skrz-se,.skrz-sw{width:14px;height:14px}.skrz-ne{top:-4px;right:-4px;cursor:nesw-resize}.skrz-sw{bottom:-4px;left:-4px;cursor:nesw-resize}.skrz-nw{top:-4px;left:-4px;cursor:nwse-resize}.skrz-se{bottom:-4px;right:-4px;cursor:nwse-resize}
 /* current layer: a dark bar on its left edge (the gray box marks layers holding the selection) */
-.sklay.skcur{box-shadow:inset 0 0 0 999px rgba(128,128,128,.24)}
+.sklay.skcur{box-shadow:none}.sklay.skcur::before{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--ink);opacity:.2;pointer-events:none}
 .sklay.skcur .sklname{font-weight:700}
 .sklay{cursor:grab;touch-action:none;user-select:none}.sklay .sklb{cursor:pointer}
 .skeldrop{position:fixed;height:2px;background:#1E88E5;border-radius:2px;display:none;pointer-events:none;z-index:100002}
@@ -3700,7 +3700,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261218151107',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261218151241',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
