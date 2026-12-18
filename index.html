@@ -3698,7 +3698,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261218123044',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261218140014',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -10350,6 +10350,7 @@ function skCtxView(){const m=S.skCtx;if(!m||!SKW)return null;const d=SKW.doc,lis
     list.some(skExpandable)?row('outl','Expand\u2026',()=>{S.skExp={x:S.skCtx?S.skCtx.x:200,y:S.skCtx?S.skCtx.y:200,ids:list.map(x=>x.id)};}):null,
     SKW.iso?row('up','Exit isolation  (Esc)',()=>skIsoExit(true)):row('eye','Isolate  (double-click or double-tap)',()=>skIsoEnter(list[list.length-1])),
     list.some(skOutlinable)?row('outl','Create outlines  (Ctrl+Shift+O)',()=>skCreateOutlines(list)):null,
+    row('tint','Recolor with a palette…',()=>skRcStart(list)),
     row('simplify','Simplify…  (fewer points)',()=>{SKW.sel=list;skSimpStart();if(SKW.simp){SKW.simp.fl={x:S.skCtx?S.skCtx.x:200,y:S.skCtx?S.skCtx.y:200};render();}}),
     row('group','Group  (Ctrl+G)',()=>{SKW.sel=list;skGroupSel();}),row('ungroup','Ungroup  (Ctrl+Shift+G)',()=>{SKW.sel=list;skUngroupSel();}),
     row('up','Bring forward  (Ctrl+])',()=>skArrange(1,list)),row('down','Send backward  (Ctrl+[)',()=>skArrange(-1,list)),
@@ -10468,6 +10469,40 @@ function skSimpEnd(apply){const sp=SKW&&SKW.simp;if(!sp)return;if(apply&&sp.rt)s
   else{skSnapSet(SKW.doc,sp.base);if(sp.sel)SKW.sel=sp.items.map(it=>it.st);}
   SKW.repaint&&SKW.repaint();}
 /* Simplify opened from the right-click menu: the same controls, floating where you clicked */
+/* Recolor: map the art's colors onto a palette (by lightness, closest color, or shuffled), previewed live; Keep black leaves near-black colors alone */
+function skRcStart(list){if(!SKW)return;const pals=(S.skPals||[]).filter(p=>p.colors&&p.colors.length);if(!pals.length){flash('Make a palette first (Palettes panel), then recolor with it.');return;}
+  const d=SKW.doc,locked=new Set(d.layers.filter(l=>l.locked).map(l=>l.id)),scope=(list&&list.length?list:d.strokes).filter(st=>!st.isMask&&!locked.has(skLid(d,st)));
+  if(!scope.length){flash('Nothing to recolor here (locked layers are left alone).');return;}
+  const orig=new Map(scope.map(st=>[st.id,st]));/* shapes are never edited in place (undo keeps the originals): the preview swaps in recolored copies */
+  const on=pals.find(p=>p.id===SKW.rcLast)||pals[0];
+  SKW.rc={orig,before:skSnap(),pal:on.id,how:'light',seed:1,kb:true,n:scope.length,fl:{x:S.skCtx?S.skCtx.x:Math.max(20,innerWidth/2-160),y:S.skCtx?S.skCtx.y:110}};skRcPreview();render();}
+const skRcBlack=c=>skOkLCH(c).L<.25;
+function skRcMap(){const rc=SKW.rc,pl=(S.skPals||[]).find(p=>p.id===rc.pal);if(!pl)return new Map();const U=c=>String(c||'').toUpperCase(),cols=new Set();
+  for(const o of rc.orig.values()){for(const c of [o.c,o.pf])if(c&&/^#[0-9A-F]{6}$/i.test(c))cols.add(U(c));if(o.cg&&o.cg.s)for(const s of o.cg.s)if(s[1])cols.add(U(s[1]));}
+  let src=[...cols];if(rc.kb)src=src.filter(c=>!skRcBlack(c));let pal=pl.colors.map(U);if(rc.kb){const nb=pal.filter(c=>!skRcBlack(c));if(nb.length)pal=nb;}
+  const m=new Map();if(!src.length||!pal.length)return m;const L=c=>skOkLCH(c).L,byL=a=>a.slice().sort((x,y)=>L(x)-L(y));
+  if(rc.how==='near'){const ab=c=>{const o=skOkLCH(c),r=o.H*Math.PI/180;return [o.L,o.C*Math.cos(r),o.C*Math.sin(r)];};const P=pal.map(c=>[c,ab(c)]);
+    for(const c of src){const a=ab(c);let best=P[0][0],bd=1e9;for(const [pc,b] of P){const dd=(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;if(dd<bd){bd=dd;best=pc;}}m.set(c,best);}return m;}
+  let tgt=byL(pal);if(rc.how==='shuf'){let s=rc.seed>>>0||1;const rnd=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};tgt=pal.slice();for(let i=tgt.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[tgt[i],tgt[j]]=[tgt[j],tgt[i]];}}
+  const S0=byL(src),n=S0.length,p=tgt.length;S0.forEach((c,i)=>m.set(c,tgt[n<2?Math.floor((p-1)/2):Math.round(i*(p-1)/(n-1))]));return m;}
+function skRcSwap(fn){const d=SKW.doc;d.strokes=d.strokes.map(st=>{const o=SKW.rc&&SKW.rc.orig.get(st.id)||skRcO&&skRcO.get(st.id);return o?fn(o):st;});const ix=new Map(d.strokes.map(s=>[s.id,s]));if(SKW.sel)SKW.sel=SKW.sel.map(s=>ix.get(s.id)||s);SKW.repaint&&SKW.repaint();}
+let skRcO=null;
+function skRcPreview(){const rc=SKW.rc;if(!rc)return;const m=skRcMap(),f=c=>c&&m.get(String(c).toUpperCase())||c;
+  skRcSwap(o=>{const n=Object.assign({},o);n.c=f(o.c);if(o.pf!==undefined)n.pf=f(o.pf);if(o.cg){n.cg=skDeep(o.cg);if(n.cg.s)n.cg.s=n.cg.s.map(s=>[s[0],f(s[1])].concat(s.slice(2)));}return n;});}
+function skRcEnd(apply){const rc=SKW&&SKW.rc;if(!rc)return;SKW.rc=null;
+  if(apply){SKW.rcLast=rc.pal;SKW.undo.push({type:'snap',before:rc.before,after:skSnap()});SKW.redo.length=0;skSave();flash('Recolored '+rc.n+' shape'+(rc.n===1?'':'s'));}
+  else{skRcO=rc.orig;try{skRcSwap(o=>o);}finally{skRcO=null;}}
+  SKW.repaint&&SKW.repaint();render();}
+function skRcFloat(){const rc=SKW&&SKW.rc;if(!rc)return null;const x=Math.max(8,Math.min(innerWidth-330,rc.fl.x)),y=Math.max(8,Math.min(innerHeight-420,rc.fl.y));
+  const set=(k,v)=>{rc[k]=v;skRcPreview();render();},pals=(S.skPals||[]).filter(p=>p.colors&&p.colors.length);
+  const seg=(k,l,t)=>h('button',{type:'button',class:'btn sm'+(rc.how===k?' on':''),'aria-pressed':String(rc.how===k),title:t,style:'padding:3px 9px;border-radius:8px;'+(rc.how===k?'background:var(--ink,#222);color:var(--sheet,#fff)':''),onclick:e=>{e.stopPropagation();if(k==='shuf'&&rc.how==='shuf')rc.seed=(rc.seed*16807+7)%2147483647;set('how',k);}},l);
+  return h('div',{class:'skpop list skexp skrcfl',role:'dialog','aria-label':'Recolor with a palette',style:`left:${x}px;top:${y}px;width:310px`,onpointerdown:e=>e.stopPropagation(),onkeydown:e=>{if(e.key==='Escape'){e.stopPropagation();skRcEnd(false);}}},
+    h('div',{class:'skexph'},'Recolor '+(rc.n===1?'1 shape':rc.n+' shapes')),
+    h('div',{class:'skrcpals',style:'max-height:190px;overflow:auto;display:grid;gap:4px'},pals.map(pl=>h('button',{type:'button',class:'skrow'+(pl.id===rc.pal?' on':''),'aria-pressed':String(pl.id===rc.pal),title:pl.name||'Palette',style:'display:flex;align-items:center;gap:6px;'+(pl.id===rc.pal?'outline:2px solid var(--accent,#2563eb);outline-offset:-2px;':''),onclick:e=>{e.stopPropagation();set('pal',pl.id);}},
+      h('span',{style:'display:flex;flex:1;height:18px;border-radius:4px;overflow:hidden'},pl.colors.slice(0,16).map(c=>h('span',{style:`flex:1;background:${c}`}))),pl.name?h('span',{style:'font-size:.75rem;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},pl.name):null))),
+    h('div',{style:'display:flex;gap:4px;margin:8px 0 6px'},seg('light','By lightness','Darkest to the palette’s darkest, lightest to its lightest (keeps light and shadow)'),seg('near','Closest','Each color goes to the nearest palette color'),seg('shuf',rc.how==='shuf'?'Shuffle again':'Shuffle','Random combinations; tap again for another')),
+    h('label',{style:'display:flex;align-items:center;gap:6px;font-size:.82rem;margin:2px 0 8px'},h('input',{type:'checkbox',checked:rc.kb,onchange:e=>set('kb',e.target.checked)}),'Keep black (black lines and near-black stay as they are)'),
+    h('div',{style:'display:flex;gap:6px;justify-content:flex-end'},h('button',{type:'button',class:'btn sm',onclick:e=>{e.stopPropagation();skRcEnd(false);}},'Cancel'),h('button',{type:'button',class:'btn sm primary',onclick:e=>{e.stopPropagation();skRcEnd(true);}},'Apply')));}
 function skSimpFloat(){const sp=SKW&&SKW.simp;if(!sp||!sp.fl)return null;const x=Math.max(8,Math.min(innerWidth-280,sp.fl.x)),y=Math.max(8,Math.min(innerHeight-220,sp.fl.y));
   return h('div',{class:'skpop list skexp sksimpfl',role:'dialog','aria-label':'Simplify',style:`left:${x}px;top:${y}px;min-width:240px`,onpointerdown:e=>e.stopPropagation()},skSimpView());}
 function skSimpView(){const sp=SKW.simp;return h('div',{class:'sksimp'},
@@ -12638,6 +12673,7 @@ function skToolbar(){try{skSelColorSync();}catch(e){}const fl=!!S.skFloat,t=skTo
         Array.isArray(window.VSK_WHATSNEW)?h('button',{class:'skrow',onclick:()=>{S.skPop=null;render();skWhatsNewMount(skWhatsNewList(true));}},skIcoL('note'),'What’s new'):null,
         SKW&&SKW.id&&skLinked(SKW.id)&&skPlaces(SKW.id).boards.length?h('button',{class:'skrow',title:S.skFromBoard?'This storyboard panel gets its own copy; the drawing stays as it is elsewhere':'The storyboards get their own copy; this drawing stays as it is',onclick:async()=>{S.skPop=null;const id=SKW.id,B=S.skFromBoard&&skBoardGet(S.skFromBoard),i=B?(B.panels||[]).findIndex(p=>p&&p.sk===id):-1;const nid=await skUnlink(id,B&&i>=0?{B,i}:null);if(nid&&B&&i>=0){skSaveNow();skOpen(nid);}}},skIcoL('chainx'),'Unlink'):null,
         window.aeRun?h('button',{class:'skrow',title:'Copy the shape layers selected in the comp into this drawing as new layers (paths at the current frame)',onclick:()=>{S.skPop=null;render();skAEImport();}},skIcoL('import'),'Bring in shape layers from AE'):null,
+        h('button',{class:'skrow',title:'Recolor the whole drawing from one of your palettes',onclick:()=>{S.skPop=null;skRcStart(null);}},skIcoL('tint'),'Recolor with a palette…'),
         h('button',{class:'skrow',title:'Remove stacked duplicates and invisible slivers (one undo step)',onclick:()=>{S.skPop=null;skCleanDrawing();}},skIcoL('reset'),'Clean up drawing'),
         skHasFrames(doc)?null:h('button',{class:'skrow',title:'Turn this sketch into frames for rough animation',onclick:()=>{S.skPop=null;skFramesOn();flash('Frames on: add frames from the strip at the bottom left');}},skIcoL('frames'),'Animation frames'),
         (navigator.maxTouchPoints>0)?h('button',{class:'skrow','aria-pressed':String(S.skTap2!==false),title:'Tap with two fingers to undo, three to redo. Ctrl+Z and the undo button always work.',onclick:()=>{S.skTap2=S.skTap2===false;saveUI();render();}},skIcoL('undo'),'Two-finger tap to undo',h('span',{class:'skswitch'+(S.skTap2!==false?' on':'')})):null,
@@ -12822,7 +12858,7 @@ const SK_INKMARK='M4.1 30.1 L6.3 29.3 L8.5 28.6 L10.7 27.9 L12.9 27.3 L15.0 26.7
 function skInkMark(){const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg'),pa=document.createElementNS(NS,'path');svg.setAttribute('viewBox','0 -4 340 44');svg.setAttribute('aria-hidden','true');svg.setAttribute('class','vskink');pa.setAttribute('d',SK_INKMARK);pa.setAttribute('fill','#F5CE58');svg.appendChild(pa);return svg;}
 function sketchView(){const head=h('div',{class:'monthhead'},h('div',{class:'bigrow'},h('h1',{class:'wkh1 fith'+(window.VSK?' vskmark':''),'aria-label':window.VSK?'Vector Sketch':'Sketch'},window.VSK?['Vector Sketch',skInkMark()]:'SKETCH'),bigClock()));
   if(SKW){const doc=SKW.doc;requestAnimationFrame(skStackBottom);
-    const pl=!!(SKW&&SKW.playing);return [h('div',{class:'skeditor skfs'+(S.skFloat?' floating':'')+(pl?' skplaying'+(skPlayRect(SKW.doc)?' skplayfr':''):'')},S.skFloat?skCorner():null,skToolbar(),skEditor(),skIsoBar(),skInsideBar(),skExpandView(),skSimpFloat(),skShapeDlgView(),skFSBtn(),skUndoView(),skCompass(),skStripView(),skLayersFloatView(),skFramesView(),skTLMenuView(),skTimerView(),skSelBar(),skCtxView(),skKeysView(),skSBNoteView(),skPalFloatView(),skPalSoloViews(),skPFFloatView(),skColFloatView(),skPenFloatView(),skSizeFloatView(),skBoardNav(),skTweenView(),skPasteView(),pl?skPlayVeil():null,skPlayFab(),skGenView(),skBgPickBar(),skGPopView(),skGradFloatView(),skArtMakerView(),skSecFloatViews(),skSwMenuView(),skBrushesView(),skHistView(),skGenFloatViews(),skFamBigView())];}
+    const pl=!!(SKW&&SKW.playing);return [h('div',{class:'skeditor skfs'+(S.skFloat?' floating':'')+(pl?' skplaying'+(skPlayRect(SKW.doc)?' skplayfr':''):'')},S.skFloat?skCorner():null,skToolbar(),skEditor(),skIsoBar(),skInsideBar(),skExpandView(),skSimpFloat(),skRcFloat(),skShapeDlgView(),skFSBtn(),skUndoView(),skCompass(),skStripView(),skLayersFloatView(),skFramesView(),skTLMenuView(),skTimerView(),skSelBar(),skCtxView(),skKeysView(),skSBNoteView(),skPalFloatView(),skPalSoloViews(),skPFFloatView(),skColFloatView(),skPenFloatView(),skSizeFloatView(),skBoardNav(),skTweenView(),skPasteView(),pl?skPlayVeil():null,skPlayFab(),skGenView(),skBgPickBar(),skGPopView(),skGradFloatView(),skArtMakerView(),skSecFloatViews(),skSwMenuView(),skBrushesView(),skHistView(),skGenFloatViews(),skFamBigView())];}
   const all=[...(S.sketches||new Map()).entries()].sort((a,b)=>String(b[1].updated||'').localeCompare(String(a[1].updated||'')));
   skBooksEnsure();const books=skBookList().slice().sort((a,b)=>(b.def?1:0)-(a.def?1:0)),has=new Set(books.map(b=>b.id)),BC=skBookCtx(),inB=(id,d)=>skBooksOf(id,d,BC);
   if(S.skBoardOpen){const v=skBoardEditor();if(v)return [v];}
