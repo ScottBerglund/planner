@@ -1445,7 +1445,8 @@ button.skpb:not(.sktool){border:1.5px solid transparent;border-radius:8px;font:i
 .skrz-e,.skrz-w{top:10px;bottom:10px;width:8px}.skrz-e{right:-4px;cursor:ew-resize}.skrz-w{left:-4px;cursor:ew-resize}
 .skrz-ne,.skrz-nw,.skrz-se,.skrz-sw{width:14px;height:14px}.skrz-ne{top:-4px;right:-4px;cursor:nesw-resize}.skrz-sw{bottom:-4px;left:-4px;cursor:nesw-resize}.skrz-nw{top:-4px;left:-4px;cursor:nwse-resize}.skrz-se{bottom:-4px;right:-4px;cursor:nwse-resize}
 /* current layer: a dark bar on its left edge (the gray box marks layers holding the selection) */
-.sklay.skcur{box-shadow:none}.sklay.skcur::before{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--ink);opacity:.2;pointer-events:none}
+.sklay.skcur{box-shadow:none}.skrcfl button.btn.sm[aria-pressed=false]{opacity:.55}.skrcfl button.btn.sm.on,html:root #app .skrcfl button.btn.sm.on{opacity:1;background:color-mix(in srgb,var(--ink) 12%,transparent)!important;box-shadow:inset 0 -2px 0 var(--ink)!important;border-radius:6px 6px 0 0!important}
+.sklay.skcur::before{content:'';position:absolute;inset:0;border-radius:inherit;background:var(--ink);opacity:.2;pointer-events:none}
 .sklay.skcur .sklname{font-weight:700}
 .sklay{cursor:grab;touch-action:none;user-select:none}.sklay .sklb{cursor:pointer}
 .skeldrop{position:fixed;height:2px;background:#1E88E5;border-radius:2px;display:none;pointer-events:none;z-index:100002}
@@ -3700,7 +3701,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261219084430',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261219090041',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8403,7 +8404,7 @@ function skLookSt(st,m){const f=c=>c&&m[String(c).toUpperCase()]||c;const c=f(st
   if(cg&&cg.s&&cg.s.some(s=>m[String(s[1]).toUpperCase()]))cg=Object.assign({},cg,{s:cg.s.map(s=>[s[0],f(s[1])].concat(s.slice(2)))});
   if(c===st.c&&pf===st.pf&&cg===st.cg)return st;const n=Object.assign({},st,{c});if(pf!==undefined)n.pf=pf;if(cg!==st.cg)n.cg=cg;return n;}
 function skLookDoc(d){const L=skLookOf(d);if(!L||!L.map||!d.strokes)return d;const key=L.id+':'+(L.v||0);if(L.ids&&!L._set)Object.defineProperty(L,'_set',{value:new Set(L.ids),enumerable:false,writable:true});
-  const strokes=d.strokes.map(st=>{if(L._set&&!L._set.has(st.id))return st;const c=SKLC.get(st);if(c&&c.k===key)return c.n;const n=skLookSt(st,L.map);SKLC.set(st,{k:key,n});return n;});
+  const strokes=d.strokes.map(st=>{if(L._set&&!L._set.has(st.id))return st;const c=SKLC.get(st);if(c&&c.k===key)return c.n;const n=skLookSt(st,L.lmap?(L.lmap[skLid(d,st)]||{}):L.map);SKLC.set(st,{k:key,n});return n;});
   return Object.assign({},d,{strokes,_src:d._src||d});}
 /* exports: the active look worked into a copy */
 function skLookBake(d){const x=skLookDoc(d);if(x===d)return d;const o=Object.assign({},x);delete o._src;return o;}
@@ -10512,15 +10513,30 @@ function skRcMap(){const rc=SKW.rc,pl=(S.skPals||[]).find(p=>p.id===rc.pal);if(!
   const m=new Map();if(!src.length||!pal.length)return m;const L=c=>skOkLCH(c).L,byL=a=>a.slice().sort((x,y)=>L(x)-L(y));
   if(rc.how==='near'){const ab=c=>{const o=skOkLCH(c),r=o.H*Math.PI/180;return [o.L,o.C*Math.cos(r),o.C*Math.sin(r)];};const P=pal.map(c=>[c,ab(c)]);
     for(const c of src){const a=ab(c);let best=P[0][0],bd=1e9;for(const [pc,b] of P){const dd=(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;if(dd<bd){bd=dd;best=pc;}}m.set(c,best);}return m;}
+  if(rc.how==='fam'){/* each color family (by hue; greys are a family too) moves to one palette color, keeping its light-to-dark steps in that color's shades */
+    const bases=pl.colors.map(U).filter(c=>!rc.kb||!skRcBlack(c)||pl.colors.every(skRcBlack));const fams=skRcFamilies(src).sort((a,b)=>b.length-a.length);
+    fams.forEach((f,i)=>{const base=bases[i%bases.length];let tones=byL(skShades(base).map(U));if(rc.kb){const nb=tones.filter(c=>!skRcBlack(c));if(nb.length)tones=nb;}const F=byL(f),n=F.length,t=tones.length;F.forEach((c,k)=>m.set(c,n<2?base:tones[Math.round(k*(t-1)/(n-1))]));});return m;}
   let tgt=byL(pal);if(rc.how==='shuf'){let s=rc.seed>>>0||1;const rnd=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};if(rc.nt){/* shuffle the palette's own colors, keeping each one's shades together, dark to light */let bases=pl.colors.map(U).filter(c=>!rc.kb||!skRcBlack(c)||pl.colors.every(skRcBlack));for(let i=bases.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[bases[i],bases[j]]=[bases[j],bases[i]];}tgt=[...new Set(bases.flatMap(b=>byL(skShades(b).map(U)).filter(c=>!rc.kb||!skRcBlack(c))))];if(!tgt.length)tgt=pal.slice();}
     else{tgt=pal.slice();for(let i=tgt.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[tgt[i],tgt[j]]=[tgt[j],tgt[i]];}}}
   const S0=byL(src),n=S0.length,p=tgt.length;S0.forEach((c,i)=>m.set(c,tgt[n<2?Math.floor((p-1)/2):Math.round(i*(p-1)/(n-1))]));return m;}
 function skRcSwap(fn){const d=SKW.doc;d.strokes=d.strokes.map(st=>{const o=SKW.rc&&SKW.rc.orig.get(st.id)||skRcO&&skRcO.get(st.id);return o?fn(o):st;});const ix=new Map(d.strokes.map(s=>[s.id,s]));if(SKW.sel)SKW.sel=SKW.sel.map(s=>ix.get(s.id)||s);SKW.repaint&&SKW.repaint();}
 let skRcO=null;
-function skRcPreview(){const rc=SKW.rc;if(!rc)return;const m=skRcMap();SKW.rcPrev={id:'prev',v:(SKW.rcPrev?SKW.rcPrev.v:0)+1,map:Object.fromEntries(m),ids:rc.scope==='sel'?[...rc.sel]:null};SKW.repaint&&SKW.repaint();}
+/* color families: greys together, colored ones split wherever the hue jumps by more than about 35 degrees */
+function skRcFamilies(cols){const g=[],ch=[];for(const c of cols){const o=skOkLCH(c);(o.C<.04?g:ch).push([c,o.H]);}const out=[];if(g.length)out.push(g.map(x=>x[0]));
+  if(ch.length){ch.sort((a,b)=>a[1]-b[1]);let gaps=ch.map((x,i)=>[(i?x[1]-ch[i-1][1]:x[1]+360-ch[ch.length-1][1]),i]);const big=gaps.filter(([d])=>d>35).map(([,i])=>i);
+    if(!big.length)out.push(ch.map(x=>x[0]));else{for(let k=0;k<big.length;k++){const a=big[k],b=big[(k+1)%big.length];const grp=[];for(let i=a;;i=(i+1)%ch.length){if(i===b&&grp.length)break;grp.push(ch[i][0]);if(grp.length>ch.length)break;}out.push(grp);}}}
+  return out;}
+/* by layer: each layer gets its own palette color and that color's shades; its tones spread over them light to dark */
+function skRcLayerMaps(){const rc=SKW.rc,pl=(S.skPals||[]).find(p=>p.id===rc.pal);if(!pl)return {};const d=SKW.doc,U=c=>String(c||'').toUpperCase(),L=c=>skOkLCH(c).L,byL=a=>a.slice().sort((x,y)=>L(x)-L(y));
+  const bases=pl.colors.map(U).filter(c=>!rc.kb||!skRcBlack(c)||pl.colors.every(skRcBlack)),per=new Map();
+  for(const o of rc.orig.values()){if(rc.scope==='sel'&&!rc.sel.has(o.id))continue;const lid=skLid(d,o);if(!per.has(lid))per.set(lid,new Set());const s=per.get(lid);for(const c of [o.c,o.pf])if(c&&/^#[0-9A-F]{6}$/i.test(c))s.add(U(c));if(o.cg&&o.cg.s)for(const x of o.cg.s)if(x[1])s.add(U(x[1]));}
+  const out={};let i=0;for(const l of skLayerList(d).slice().reverse()){const s=per.get(l.id);if(!s)continue;let src=[...s];if(rc.kb)src=src.filter(c=>!skRcBlack(c));const m={};if(src.length){const base=bases[i++%bases.length];
+    let tones=byL(skShades(base).map(U));if(rc.kb){const nb=tones.filter(c=>!skRcBlack(c));if(nb.length)tones=nb;}const F=byL(src),n=F.length,t=tones.length;F.forEach((c,k)=>m[c]=n<2?base:tones[Math.round(k*(t-1)/(n-1))]);}out[l.id]=m;}
+  return out;}
+function skRcPreview(){const rc=SKW.rc;if(!rc)return;const lm=rc.how==='layer'?skRcLayerMaps():null,m=lm?new Map():skRcMap();SKW.rcPrev={id:'prev',v:(SKW.rcPrev?SKW.rcPrev.v:0)+1,map:Object.fromEntries(m),lmap:lm||undefined,ids:rc.scope==='sel'?[...rc.sel]:null};SKW.repaint&&SKW.repaint();}
 function skRcEnd(apply){const rc=SKW&&SKW.rc;if(!rc)return;SKW.rc=null;const pv=SKW.rcPrev;SKW.rcPrev=null;
   if(apply&&pv){const pl=(S.skPals||[]).find(p=>p.id===rc.pal),d=SKW.doc,base=(pl&&pl.name)||'Look',n=(d.looks||[]).filter(x=>x.name.startsWith(base)).length;
-    const lk={id:'lk'+Date.now().toString(36),name:n?base+' '+(n+1):base,map:pv.map,ids:pv.ids||undefined,v:1};d.looks=(d.looks||[]).concat([lk]);d.look=lk.id;SKW.rcLast=rc.pal;skSave();SKW.repaint&&SKW.repaint();render();
+    const lk={id:'lk'+Date.now().toString(36),name:n?base+' '+(n+1):base,map:pv.map,lmap:pv.lmap||undefined,ids:pv.ids||undefined,v:1};d.looks=(d.looks||[]).concat([lk]);d.look=lk.id;SKW.rcLast=rc.pal;skSave();SKW.repaint&&SKW.repaint();render();
     flash('Saved as the look “'+lk.name+'”. Switch looks, or back to Original, in the Palettes panel.');return;}
   if(apply){SKW.rcLast=rc.pal;rc.n=rc.scope==='sel'?rc.sel.size:rc.n;SKW.undo.push({type:'snap',before:rc.before,after:skSnap()});SKW.redo.length=0;skSave();flash('Recolored '+rc.n+' shape'+(rc.n===1?'':'s'));}
   else{skRcO=rc.orig;try{skRcSwap(o=>o);}finally{skRcO=null;}}
@@ -10529,11 +10545,13 @@ function skRcFloat(){const rc=SKW&&SKW.rc;if(!rc)return null;const x=Math.max(8,
   const set=(k,v)=>{rc[k]=v;skRcPreview();render();},pals=(S.skPals||[]).filter(p=>p.colors&&p.colors.length);
   const seg=(k,l,t)=>h('button',{type:'button',class:'btn sm'+(rc.how===k?' on':''),'aria-pressed':String(rc.how===k),title:t,style:'padding:3px 9px;border-radius:8px;'+(rc.how===k?'background:var(--ink,#222);color:var(--sheet,#fff)':''),onclick:e=>{e.stopPropagation();if(k==='shuf'&&rc.how==='shuf')rc.seed=(rc.seed*16807+7)%2147483647;set('how',k);}},l);
   return h('div',{class:'skpop list skexp skrcfl',role:'dialog','aria-label':'Recolor with a palette',style:`left:${x}px;top:${y}px;width:310px`,onpointerdown:e=>e.stopPropagation(),onkeydown:e=>{if(e.key==='Escape'){e.stopPropagation();skRcEnd(false);}}},
-    h('div',{class:'skexph'},'Recolor with a palette'),
+    h('div',{class:'skexph',title:'Drag to move this window',style:'cursor:move;touch-action:none;user-select:none',onpointerdown:e=>{if(e.button>0)return;e.preventDefault();const box=e.currentTarget.closest('.skrcfl'),r0=box.getBoundingClientRect(),dx=e.clientX-r0.left,dy=e.clientY-r0.top;
+      const mv=ev=>{const x=Math.max(0,Math.min(innerWidth-60,ev.clientX-dx)),y=Math.max(0,Math.min(innerHeight-40,ev.clientY-dy));box.style.left=x+'px';box.style.top=y+'px';rc.fl={x,y};};
+      const up=()=>{removeEventListener('pointermove',mv,true);removeEventListener('pointerup',up,true);removeEventListener('pointercancel',up,true);};addEventListener('pointermove',mv,true);addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);}},'⠿  Recolor with a palette'),
     h('div',{style:'display:flex;gap:4px;margin:0 0 8px'},[['all','Whole drawing'],['sel','Selection'+(rc.sel.size?' ('+rc.sel.size+')':'')]].map(([k,l])=>h('button',{type:'button',class:'btn sm'+(rc.scope===k?' on':''),'aria-pressed':String(rc.scope===k),disabled:k==='sel'&&!rc.sel.size,title:k==='sel'&&!rc.sel.size?'Select some shapes first to recolor just those':'',style:'padding:3px 9px;border-radius:8px;'+(rc.scope===k?'background:var(--ink,#222);color:var(--sheet,#fff)':''),onclick:e=>{e.stopPropagation();set('scope',k);}},l))),
     h('div',{class:'skrcpals',style:'max-height:190px;overflow:auto;display:grid;gap:4px'},pals.map(pl=>h('button',{type:'button',class:'skrow'+(pl.id===rc.pal?' on':''),'aria-pressed':String(pl.id===rc.pal),title:pl.name||'Palette',style:'display:flex;align-items:center;gap:6px;'+(pl.id===rc.pal?'outline:2px solid var(--accent,#2563eb);outline-offset:-2px;':''),onclick:e=>{e.stopPropagation();set('pal',pl.id);}},
       h('span',{style:'display:flex;flex:1;height:18px;border-radius:4px;overflow:hidden'},pl.colors.slice(0,16).map(c=>h('span',{style:`flex:1;background:${c}`}))),pl.name?h('span',{style:'font-size:.75rem;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},pl.name):null))),
-    h('div',{style:'display:flex;gap:4px;margin:8px 0 6px'},seg('light','By lightness','Darkest to the palette’s darkest, lightest to its lightest (keeps light and shadow)'),seg('near','Closest','Each color goes to the nearest palette color'),seg('shuf',rc.how==='shuf'?'Shuffle again':'Shuffle','Random combinations; tap again for another')),
+    h('div',{style:'display:flex;gap:4px;margin:8px 0 6px;flex-wrap:wrap'},seg('light','By lightness','Darkest to the palette’s darkest, lightest to its lightest (keeps light and shadow)'),seg('near','Closest','Each color goes to the nearest palette color'),seg('shuf',rc.how==='shuf'?'Shuffle again':'Shuffle','Random combinations; tap again for another'),seg('layer','By layer','Each layer gets its own palette color, with that color’s lighter and darker shades for its tones (good for black-and-white drawings)'),seg('fam','By color family','Every family of similar colors (the reds, the greens, the greys…) moves to one palette color, keeping its light and dark steps')),
     h('label',{style:'display:flex;align-items:center;gap:6px;font-size:.82rem;margin:2px 0 4px'},h('input',{type:'checkbox',checked:rc.nt,onchange:e=>{SKW.rcNT=e.target.checked;set('nt',e.target.checked);}}),'Use nearby tones (adds each color’s lighter and darker shades, so more of your tones stay separate)'),
     h('label',{style:'display:flex;align-items:center;gap:6px;font-size:.82rem;margin:2px 0 8px'},h('input',{type:'checkbox',checked:rc.kb,onchange:e=>set('kb',e.target.checked)}),'Keep black (black lines and near-black stay as they are)'),
     h('div',{style:'display:flex;gap:6px;justify-content:flex-end'},h('button',{type:'button',class:'btn sm',onclick:e=>{e.stopPropagation();skRcEnd(false);}},'Cancel'),h('button',{type:'button',class:'btn sm primary',title:'Save these colors as a look you can switch on and off (your drawing’s own colors stay as they are)',onclick:e=>{e.stopPropagation();skRcEnd(true);}},'Save look')));}
@@ -12718,6 +12736,7 @@ function skToolbar(){try{skSelColorSync();}catch(e){}const fl=!!S.skFloat,t=skTo
         Array.isArray(window.VSK_WHATSNEW)?h('button',{class:'skrow',onclick:()=>{S.skPop=null;render();skWhatsNewMount(skWhatsNewList(true));}},skIcoL('note'),'What’s new'):null,
         SKW&&SKW.id&&skLinked(SKW.id)&&skPlaces(SKW.id).boards.length?h('button',{class:'skrow',title:S.skFromBoard?'This storyboard panel gets its own copy; the drawing stays as it is elsewhere':'The storyboards get their own copy; this drawing stays as it is',onclick:async()=>{S.skPop=null;const id=SKW.id,B=S.skFromBoard&&skBoardGet(S.skFromBoard),i=B?(B.panels||[]).findIndex(p=>p&&p.sk===id):-1;const nid=await skUnlink(id,B&&i>=0?{B,i}:null);if(nid&&B&&i>=0){skSaveNow();skOpen(nid);}}},skIcoL('chainx'),'Unlink'):null,
         window.aeRun?h('button',{class:'skrow',title:'Copy the shape layers selected in the comp into this drawing as new layers (paths at the current frame)',onclick:()=>{S.skPop=null;render();skAEImport();}},skIcoL('import'),'Bring in shape layers from AE'):null,
+        h('button',{class:'skrow',title:'Recolor with one of your palettes (saved as a look you can switch off)',onclick:()=>{S.skPop=null;skRcStart(null);}},skIcoL('tint'),'Recolor with a palette…'),
         h('button',{class:'skrow',title:'Remove stacked duplicates and invisible slivers (one undo step)',onclick:()=>{S.skPop=null;skCleanDrawing();}},skIcoL('reset'),'Clean up drawing'),
         skHasFrames(doc)?null:h('button',{class:'skrow',title:'Turn this sketch into frames for rough animation',onclick:()=>{S.skPop=null;skFramesOn();flash('Frames on: add frames from the strip at the bottom left');}},skIcoL('frames'),'Animation frames'),
         (navigator.maxTouchPoints>0)?h('button',{class:'skrow','aria-pressed':String(S.skTap2!==false),title:'Tap with two fingers to undo, three to redo. Ctrl+Z and the undo button always work.',onclick:()=>{S.skTap2=S.skTap2===false;saveUI();render();}},skIcoL('undo'),'Two-finger tap to undo',h('span',{class:'skswitch'+(S.skTap2!==false?' on':'')})):null,
