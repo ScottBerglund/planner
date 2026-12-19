@@ -3700,7 +3700,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261218160956',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261219084430',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -10504,15 +10504,16 @@ function skRcStart(palId,pos){if(!SKW)return;const pals=(S.skPals||[]).filter(p=
   if(!scope.length){flash('Nothing to recolor here (locked layers are left alone).');return;}
   const orig=new Map(scope.map(st=>[st.id,st]));/* shapes are never edited in place (undo keeps the originals): the preview swaps in recolored copies */
   const on=pals.find(p=>p.id===palId)||pals.find(p=>p.id===SKW.rcLast)||pals[0];
-  SKW.rc={orig,before:skSnap(),pal:on.id,how:'light',seed:1,kb:true,n:scope.length,sel,scope:'all',fl:pos||{x:Math.max(20,innerWidth/2-160),y:110}};skRcPreview();render();}
+  SKW.rc={orig,before:skSnap(),pal:on.id,how:'light',seed:1,kb:true,nt:!!SKW.rcNT,n:scope.length,sel,scope:'all',fl:pos||{x:Math.max(20,innerWidth/2-160),y:110}};skRcPreview();render();}
 const skRcBlack=c=>skOkLCH(c).L<.25;
 function skRcMap(){const rc=SKW.rc,pl=(S.skPals||[]).find(p=>p.id===rc.pal);if(!pl)return new Map();const U=c=>String(c||'').toUpperCase(),cols=new Set();
   const inS=o=>rc.scope==='all'||rc.sel.has(o.id);for(const o of rc.orig.values()){if(!inS(o))continue;for(const c of [o.c,o.pf])if(c&&/^#[0-9A-F]{6}$/i.test(c))cols.add(U(c));if(o.cg&&o.cg.s)for(const s of o.cg.s)if(s[1])cols.add(U(s[1]));}
-  let src=[...cols];if(rc.kb)src=src.filter(c=>!skRcBlack(c));let pal=pl.colors.map(U);if(rc.kb){const nb=pal.filter(c=>!skRcBlack(c));if(nb.length)pal=nb;}
+  let src=[...cols];if(rc.kb)src=src.filter(c=>!skRcBlack(c));let pal=pl.colors.map(U);if(rc.nt)pal=[...new Set((rc.how==='shuf'?pal:pal).flatMap(c=>skShades(c).map(U)))];if(rc.kb){const nb=pal.filter(c=>!skRcBlack(c));if(nb.length)pal=nb;}
   const m=new Map();if(!src.length||!pal.length)return m;const L=c=>skOkLCH(c).L,byL=a=>a.slice().sort((x,y)=>L(x)-L(y));
   if(rc.how==='near'){const ab=c=>{const o=skOkLCH(c),r=o.H*Math.PI/180;return [o.L,o.C*Math.cos(r),o.C*Math.sin(r)];};const P=pal.map(c=>[c,ab(c)]);
     for(const c of src){const a=ab(c);let best=P[0][0],bd=1e9;for(const [pc,b] of P){const dd=(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;if(dd<bd){bd=dd;best=pc;}}m.set(c,best);}return m;}
-  let tgt=byL(pal);if(rc.how==='shuf'){let s=rc.seed>>>0||1;const rnd=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};tgt=pal.slice();for(let i=tgt.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[tgt[i],tgt[j]]=[tgt[j],tgt[i]];}}
+  let tgt=byL(pal);if(rc.how==='shuf'){let s=rc.seed>>>0||1;const rnd=()=>{s=(s+0x6D2B79F5)>>>0;let t=s;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296;};if(rc.nt){/* shuffle the palette's own colors, keeping each one's shades together, dark to light */let bases=pl.colors.map(U).filter(c=>!rc.kb||!skRcBlack(c)||pl.colors.every(skRcBlack));for(let i=bases.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[bases[i],bases[j]]=[bases[j],bases[i]];}tgt=[...new Set(bases.flatMap(b=>byL(skShades(b).map(U)).filter(c=>!rc.kb||!skRcBlack(c))))];if(!tgt.length)tgt=pal.slice();}
+    else{tgt=pal.slice();for(let i=tgt.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[tgt[i],tgt[j]]=[tgt[j],tgt[i]];}}}
   const S0=byL(src),n=S0.length,p=tgt.length;S0.forEach((c,i)=>m.set(c,tgt[n<2?Math.floor((p-1)/2):Math.round(i*(p-1)/(n-1))]));return m;}
 function skRcSwap(fn){const d=SKW.doc;d.strokes=d.strokes.map(st=>{const o=SKW.rc&&SKW.rc.orig.get(st.id)||skRcO&&skRcO.get(st.id);return o?fn(o):st;});const ix=new Map(d.strokes.map(s=>[s.id,s]));if(SKW.sel)SKW.sel=SKW.sel.map(s=>ix.get(s.id)||s);SKW.repaint&&SKW.repaint();}
 let skRcO=null;
@@ -10533,6 +10534,7 @@ function skRcFloat(){const rc=SKW&&SKW.rc;if(!rc)return null;const x=Math.max(8,
     h('div',{class:'skrcpals',style:'max-height:190px;overflow:auto;display:grid;gap:4px'},pals.map(pl=>h('button',{type:'button',class:'skrow'+(pl.id===rc.pal?' on':''),'aria-pressed':String(pl.id===rc.pal),title:pl.name||'Palette',style:'display:flex;align-items:center;gap:6px;'+(pl.id===rc.pal?'outline:2px solid var(--accent,#2563eb);outline-offset:-2px;':''),onclick:e=>{e.stopPropagation();set('pal',pl.id);}},
       h('span',{style:'display:flex;flex:1;height:18px;border-radius:4px;overflow:hidden'},pl.colors.slice(0,16).map(c=>h('span',{style:`flex:1;background:${c}`}))),pl.name?h('span',{style:'font-size:.75rem;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'},pl.name):null))),
     h('div',{style:'display:flex;gap:4px;margin:8px 0 6px'},seg('light','By lightness','Darkest to the palette’s darkest, lightest to its lightest (keeps light and shadow)'),seg('near','Closest','Each color goes to the nearest palette color'),seg('shuf',rc.how==='shuf'?'Shuffle again':'Shuffle','Random combinations; tap again for another')),
+    h('label',{style:'display:flex;align-items:center;gap:6px;font-size:.82rem;margin:2px 0 4px'},h('input',{type:'checkbox',checked:rc.nt,onchange:e=>{SKW.rcNT=e.target.checked;set('nt',e.target.checked);}}),'Use nearby tones (adds each color’s lighter and darker shades, so more of your tones stay separate)'),
     h('label',{style:'display:flex;align-items:center;gap:6px;font-size:.82rem;margin:2px 0 8px'},h('input',{type:'checkbox',checked:rc.kb,onchange:e=>set('kb',e.target.checked)}),'Keep black (black lines and near-black stay as they are)'),
     h('div',{style:'display:flex;gap:6px;justify-content:flex-end'},h('button',{type:'button',class:'btn sm',onclick:e=>{e.stopPropagation();skRcEnd(false);}},'Cancel'),h('button',{type:'button',class:'btn sm primary',title:'Save these colors as a look you can switch on and off (your drawing’s own colors stay as they are)',onclick:e=>{e.stopPropagation();skRcEnd(true);}},'Save look')));}
 function skSimpFloat(){const sp=SKW&&SKW.simp;if(!sp||!sp.fl)return null;const x=Math.max(8,Math.min(innerWidth-280,sp.fl.x)),y=Math.max(8,Math.min(innerHeight-220,sp.fl.y));
