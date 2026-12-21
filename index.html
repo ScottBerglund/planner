@@ -1370,7 +1370,7 @@ button.skpb:not(.sktool){border:1.5px solid transparent;border-radius:8px;font:i
 /* layer twirl-down: the items on a layer, Illustrator style */
 .sktw svg{transition:transform .15s}.sktw.open svg{transform:rotate(90deg)}
 .sklay .sktw{width:22px;min-width:22px}
-.skels{display:flex;flex-direction:column;max-height:42vh;overflow:auto;overscroll-behavior:contain;padding-left:14px;border-left:1px solid var(--rule);margin:0 0 4px 18px}
+.skels{display:flex;flex-direction:column;flex:none;max-height:var(--sk42h,42vh);overflow:auto;overscroll-behavior:contain;padding-left:14px;border-left:1px solid var(--rule);margin:0 0 4px 18px}
 .skel{min-height:30px}.skel .sklb{width:26px;height:26px}.skel .sklb svg{width:16px;height:16px}
 .skel.sub{padding-left:16px}
 .sktwsp{width:22px;flex:none}
@@ -3701,7 +3701,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261221110011',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261221110721',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -12921,8 +12921,10 @@ const SKVS={},skVKey=t=>t.matches('.skels')?'els:'+t.dataset.lid:t.matches('.skp
 addEventListener('scroll',e=>{const t=e.target;if(!t||!t.matches)return;const k=skVKey(t);if(!k)return;if(t._vskSet){t._vskSet=0;return;}SKVS[k]=t.scrollTop;},true);
 /* a layer's item list that comes out with no height (seen in the After Effects panel): show it plainly, and if it's still empty-looking, say what the panel sees */
 let SKELSDIAG=0;
+/* the After Effects panel's browser can get 'vh' wrong (a layer's item list came out one row tall): size it from the window instead */
+{const f=()=>{const h=window.innerHeight||document.documentElement.clientHeight||0;if(h>100)document.documentElement.style.setProperty('--sk42h',Math.round(h*.42)+'px');};f();addEventListener('resize',f);}
 function skElsCheck(el){if(!el.childElementCount||el._elck)return;el._elck=1;requestAnimationFrame(()=>{if(!el.isConnected)return;const h0=el.getBoundingClientRect().height;if(h0>=4)return;
-  el.style.display='block';el.style.height='auto';el.style.minHeight='40px';for(const r of el.children){r.style.contentVisibility='visible';r.style.containIntrinsicSize='none';}
+  el.style.display='block';el.style.height='auto';el.style.minHeight=Math.min(el.scrollHeight,240)+'px';for(const r of el.children){r.style.contentVisibility='visible';r.style.containIntrinsicSize='none';}
   requestAnimationFrame(()=>{if(!el.isConnected)return;const h1=el.getBoundingClientRect().height;if(h1>=4||SKELSDIAG)return;SKELSDIAG=1;const cs=getComputedStyle(el),f=el.firstElementChild,fs=f&&getComputedStyle(f),par=el.parentElement,ps=par&&getComputedStyle(par);
     flash('Layer items hidden: h='+Math.round(h0)+'→'+Math.round(h1)+' disp='+cs.display+' vis='+cs.visibility+' ov='+cs.overflow+' maxh='+cs.maxHeight+' kids='+el.childElementCount+' first='+(f?f.className+' h'+Math.round(f.getBoundingClientRect().height)+' '+fs.display:'-')+' parent='+(par?par.className+' '+ps.display+' h'+Math.round(par.getBoundingClientRect().height):'-')+' ua='+(navigator.userAgent.match(/Chrome\/\d+/)||['?'])[0]+'. Please send Claude a screenshot of this.');});});}
 function skVScrollKeep(){const app=document.getElementById('app');if(!app)return;for(const el of app.querySelectorAll('.skels,.skpop.layers,.skhlist,[data-skp]')){if(el.classList.contains('skels'))skElsCheck(el);/* a list put back on screen (even the same one) starts at the top: put it back where it was */const k=skVKey(el),v=k&&SKVS[k];if(v&&Math.abs(el.scrollTop-v)>1){el._vskSet=1;el.scrollTop=v;}}}
