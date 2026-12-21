@@ -3701,7 +3701,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261219092101',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261221103604',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -11858,8 +11858,9 @@ function skRevealAuto(){const d=SKW&&SKW.doc;if(!d)return;const sel=skSel(),k=se
 const SKELC=new Map();
 function skElRows(l){const d=SKW.doc,list=skOrder(d.strokes.filter(st=>skLid(d,st)===l.id)).slice().reverse(),sel=new Set(skSel()),lc=(SK_LBL[skLabelOf(d,l)]||[])[1]||'var(--ink)';
   const ck=SKW.id+'|'+lc+'|'+(S.skGrpOpen||[]).join(',')+'|'+S.confirm+'|'+list.map(st=>(st.id||'')+(st.m||0)+(st.hid?'h':'')+(st.lk?'k':'')+(sel.has(st)?'s':'')+(skTopG(st)||'')+(st.c||'')).join(';'),cc=SKELC.get(l.id);
-  if(cc&&cc.k===ck&&cc.list.length===list.length&&cc.list.every((x,i)=>x===list[i]))return cc.el;
-  const el=skElRows0(l,d,list,sel,lc);SKELC.set(l.id,{k:ck,el,list});return el;}
+  /* the same rows can't sit in two places at once (docked and floating Layers panels): a second use in one redraw builds its own copy */
+  if(cc&&cc.k===ck&&!cc.busy&&cc.list.length===list.length&&cc.list.every((x,i)=>x===list[i])){cc.busy=true;queueMicrotask(()=>{cc.busy=false;});return cc.el;}
+  const el=skElRows0(l,d,list,sel,lc);if(cc&&cc.busy)return el;const ne={k:ck,el,list,busy:true};SKELC.set(l.id,ne);queueMicrotask(()=>{ne.busy=false;});return el;}
 function skElRows0(l,d,list,sel,lc){
   const ents=[],seen=new Map();for(const st of list){const g=skTopG(st);if(g){let e=seen.get(g);if(!e){e={g,items:[]};seen.set(g,e);ents.push(e);}e.items.push(st);}else ents.push({st,items:[st]});}
   const all=(items,k)=>items.every(x=>x[k]);
@@ -13603,7 +13604,7 @@ var NU=0,NA=0,SEEN={};
 function findL(tag,nm){var i,c,byName=null;for(i=1;i<=comp.numLayers;i++){c=comp.layer(i);if(c.comment===tag)return c;if(!byName&&c.name===nm&&!(c.comment&&c.comment.indexOf("vsk:")===0)&&c.property("ADBE Root Vectors Group"))byName=c;}return byName;}
 var LY={},TMW=0;
 function addLayer(ly,sp){var nm=sp==null?ly.n:ly.n+" · f"+sp.f+(sp.n>1?" (hold "+sp.n+")":""),tag="vsk:"+D.did+":"+ly.id+(sp==null?"":":f"+sp.f);
-  if(D.upd){var X=findL(tag,nm);if(X){var lk=X.locked;X.locked=false;X.comment=tag;SEEN[tag]=1;var rt=X.property("ADBE Root Vectors Group");for(var q=rt.numProperties;q>=1;q--)rt.property(q).remove();fillL(X,ly,rt);X.locked=lk;NU++;LY[ly.id]=X;return;}}
+  if(D.upd){var X=findL(tag,nm);if(X){var lk=X.locked;X.locked=false;X.comment=tag;SEEN[tag]=1;var rt=X.property("ADBE Root Vectors Group");for(var q=rt.numProperties;q>=1;q--)rt.property(q).remove();fillL(X,ly,rt);try{/* the layer lands exactly where it is in the sketch: anchor at the middle of the new art, position to match (left alone if Position is animated) */var tX=X.property("ADBE Transform Group"),pX=tX.property("ADBE Position"),cX=ctr(ly);if(!pX.dimensionsSeparated&&pX.numKeys===0&&tX.property("ADBE Anchor Point").numKeys===0&&!X.parent){tX.property("ADBE Anchor Point").setValue(cX);pX.setValue([off[0]+cX[0],off[1]+cX[1]]);}}catch(ePos){}X.locked=lk;NU++;LY[ly.id]=X;return;}}
   var L=comp.layers.addShape();L.name=nm;L.comment=tag;SEEN[tag]=1;NA++;
   if(sp!=null){L.startTime=0;L.inPoint=t0+sp.s*FD;L.outPoint=t0+(sp.s+sp.n)*FD;}
   var tr=L.property("ADBE Transform Group");var cc=ctr(ly);try{L.label=ly.lb!=null?ly.lb:lab(ly.n);}catch(eL){}tr.property("ADBE Anchor Point").setValue(cc);tr.property("ADBE Position").setValue([off[0]+cc[0],off[1]+cc[1]]);tr.property("ADBE Opacity").setValue(ly.op);try{var BMM={"multiply":BlendingMode.MULTIPLY,"screen":BlendingMode.SCREEN,"overlay":BlendingMode.OVERLAY,"darken":BlendingMode.DARKEN,"lighten":BlendingMode.LIGHTEN,"color-dodge":BlendingMode.COLOR_DODGE,"color-burn":BlendingMode.COLOR_BURN,"soft-light":BlendingMode.SOFT_LIGHT,"hard-light":BlendingMode.HARD_LIGHT,"difference":BlendingMode.DIFFERENCE,"exclusion":BlendingMode.EXCLUSION,"hue":BlendingMode.HUE,"saturation":BlendingMode.SATURATION,"color":BlendingMode.COLOR,"luminosity":BlendingMode.LUMINOSITY};if(ly.bm&&BMM[ly.bm])L.blendingMode=BMM[ly.bm];}catch(eBM){}
