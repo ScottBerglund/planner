@@ -2842,6 +2842,25 @@ html:root:not(.warm):root:root #app :is(.tlb.rt,.wb.k-rt,.hsb.rt,.tlb.br.sug,.wb
 #app .mealgrid.mshut>.mh:nth-child(2){border-radius:calc(var(--r-lg,16px) - 2px)!important}
 @media (max-width:600px){#app .gswrow{gap:.4rem;flex-wrap:wrap}#app .gsw{font-size:4.2vw;font-size:5.2cqw}#app .gswrow{container-type:inline-size}}
 #app .glists,#app .mealsplit{max-width:100%;min-width:0}
+.pnlgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--s5,20px);row-gap:12px;margin-top:var(--s4)}
+.pnl{min-width:0;min-height:0;display:flex;flex-direction:column;position:relative;margin:0!important}
+.pnlbody{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto}
+.pnlbody>*{min-width:0}
+.pnl-dinner .pnlbody>div{flex:1;min-height:0;display:flex;flex-direction:column}
+.pnl-dinner .mealgrid{flex:1;min-height:0;grid-auto-rows:minmax(min-content,1fr)}
+.pnl-recipes .recside{flex:1;min-height:0;display:flex;flex-direction:column;margin:0}
+.pnl-recipes .recside>*:last-child{min-height:0}
+.pnl-recipes .rlist{flex:1;min-height:0;max-height:none!important}
+.pnl-groceries .glists{margin-top:0}
+.pnlgrid.editing .pnl{outline:2px dashed color-mix(in srgb,var(--ink) 45%,transparent);outline-offset:4px;border-radius:var(--r-lg,16px)}
+.pnlgrid.editing .pnlbody{pointer-events:none;opacity:.55;filter:saturate(.6)}
+.pnlbar{display:flex;align-items:center;gap:8px;padding:6px 10px;margin-bottom:6px;border-radius:10px;background:var(--ink);color:var(--paper,#fff);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.8rem;cursor:grab;touch-action:none;user-select:none;flex:none}
+.pnlbar:active{cursor:grabbing}.pnlgrip{opacity:.7}
+.pnlrz{position:absolute;right:-6px;bottom:-6px;width:26px;height:26px;cursor:nwse-resize;touch-action:none;border-radius:0 0 8px 0;background:linear-gradient(135deg,transparent 50%,var(--ink) 50%);z-index:3}
+.pnl.pnlmoving{z-index:5;outline-style:solid!important}
+.pnlgrid.pnldragging{user-select:none}
+.pnleditbtns{display:inline-flex;gap:var(--s2);align-items:center}
+
 
 #app .kgroups{display:flex;flex-direction:column;gap:var(--s3);margin-top:var(--s2)}
 #app .kghead{display:flex;align-items:baseline;gap:.5rem;width:100%;background:none;border:0;border-bottom:1.5px solid var(--ink);padding:.3rem 0;font:inherit;font-size:.82rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);cursor:pointer;text-align:left}
@@ -3701,7 +3720,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261221164536',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261221164924',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -4770,6 +4789,49 @@ async function sendMealsToCal(){if(!C.mcp){flash('Google Calendar isn’t connec
   S.mealCalBusy=false;render();
   if(!fail)flash(made+upd+del?`Meal Planning calendar updated: ${made} added, ${upd} updated${del?`, ${del} removed`:''}.`:'Nothing planned this week to send.');
   else flash(`Sent with ${fail} problem${fail>1?'s':''} (${S.mealCalErr}). Try again in a moment.`);}
+/* ===== movable, resizable panels (planner pages) =====
+   Each page lays its panels on a 12-column grid that snaps. "Edit layout" lets you drag a panel by its bar
+   and resize it from the corner; others make room and float up. Kept per page, on this device. */
+const PNL_COLS=12,PNL_ROW=20,PNL_RGAP=12;
+let PNLL=null;
+function pnlStore(){if(!PNLL){try{PNLL=JSON.parse(localStorage.getItem('dp-layout')||'{}')||{};}catch(e){PNLL={};}}return PNLL;}
+function pnlSave(){try{localStorage.setItem('dp-layout',JSON.stringify(PNLL||{}));}catch(e){}}
+function pnlOn(){return (window.innerWidth||1200)>=760;}
+function pnlGet(page,defs){const st=pnlStore()[page]||{};return defs.map(d=>{const v=Object.assign({id:d.id},d.def,st[d.id]||{});v.w=Math.max(1,Math.min(PNL_COLS,v.w));v.x=Math.max(0,Math.min(PNL_COLS-v.w,v.x));return v;});}
+function pnlHit(a,b){return a.x<b.x+b.w&&b.x<a.x+a.w&&a.y<b.y+b.h&&b.y<a.y+a.h;}
+function pnlResolve(L,fid){const f=L.find(p=>p.id===fid);let again=true,n=0;
+  while(again&&n++<400){again=false;for(const p of L){if(p===f)continue;for(const q of L){if(q===p)continue;if(pnlHit(p,q)&&(q===f||q.y<p.y||(q.y===p.y&&L.indexOf(q)<L.indexOf(p)))){p.y=q.y+q.h;again=true;}}}}
+  for(const p of L.slice().sort((a,b)=>a.y-b.y||a.x-b.x)){if(p===f)continue;while(p.y>0){p.y--;if(L.some(q=>q!==p&&pnlHit(p,q))){p.y++;break;}}}
+  return L;}
+function pnlEditBtns(page){if(!pnlOn())return null;const ed=S.pnlEdit===page;
+  if(!ed)return h('button',{class:'tlink pnledit',title:'Move and resize the panels on this page',onclick:()=>{S.pnlEdit=page;render();}},'Edit layout');
+  return h('span',{class:'pnleditbtns'},
+    h('button',{class:'tlink',title:'Put the panels back where they started',onclick:()=>{const st=pnlStore();delete st[page];pnlSave();render();}},'Reset'),
+    h('button',{class:'btn sm solid',onclick:()=>{S.pnlEdit=null;render();}},'Done'));}
+function pnlPage(page,defs){const L=pnlGet(page,defs),ed=S.pnlEdit===page,rows=Math.max(1,...L.map(p=>p.y+p.h));
+  return h('div',{class:'pnlgrid'+(ed?' editing':''),'data-page':page,style:`grid-template-rows:repeat(${rows},${PNL_ROW}px)`},
+    L.map(p=>{const d=defs.find(x=>x.id===p.id);
+      return h('section',{class:'pnl pnl-'+p.id,'data-pnl':p.id,'aria-label':d.title,style:`grid-column:${p.x+1}/span ${p.w};grid-row:${p.y+1}/span ${p.h}`},
+        ed?h('div',{class:'pnlbar',title:'Drag to move',onpointerdown:e=>pnlDrag(e,page,defs,p.id,'move')},h('span',{class:'pnlgrip','aria-hidden':'true'},'⠿'),d.title):null,
+        h('div',{class:'pnlbody'},d.el),
+        ed?h('div',{class:'pnlrz',title:'Drag to resize','aria-label':'Resize '+d.title,onpointerdown:e=>pnlDrag(e,page,defs,p.id,'size')}):null);}));}
+function pnlDrag(e,page,defs,id,mode){if(e.button>0)return;e.preventDefault();e.stopPropagation();
+  const grid=e.currentTarget.closest('.pnlgrid');if(!grid)return;const gr=grid.getBoundingClientRect(),cg=parseFloat(getComputedStyle(grid).columnGap)||20;
+  const cstep=(gr.width+cg)/PNL_COLS,rstep=PNL_ROW+PNL_RGAP,d0=defs.find(x=>x.id===id),mw=(d0.min&&d0.min.w)||2,mh=(d0.min&&d0.min.h)||4;
+  const orig=pnlGet(page,defs),me0=orig.find(p=>p.id===id),sx=e.clientX,sy=e.clientY;let cur=orig;
+  const els=new Map([...grid.children].map(el=>[el.dataset.pnl,el]));const meEl=els.get(id);meEl.classList.add('pnlmoving');grid.classList.add('pnldragging');
+  const apply=L=>{for(const p of L){const el=els.get(p.id);if(el){el.style.gridColumn=`${p.x+1}/span ${p.w}`;el.style.gridRow=`${p.y+1}/span ${p.h}`;}}grid.style.gridTemplateRows=`repeat(${Math.max(...L.map(p=>p.y+p.h))+(mode==='move'?8:4)},${PNL_ROW}px)`;};
+  const mv=ev=>{const dx=Math.round((ev.clientX-sx)/cstep),dy=Math.round((ev.clientY-sy)/rstep),L=orig.map(p=>Object.assign({},p)),me=L.find(p=>p.id===id);
+    if(mode==='move'){me.x=Math.max(0,Math.min(PNL_COLS-me.w,me0.x+dx));me.y=Math.max(0,me0.y+dy);
+      /* a panel you drop onto trades places with yours when it fits in the spot you left; otherwise it moves down */
+      for(const q of L){if(q===me||!pnlHit(q,me))continue;const t=Object.assign({},q,{x:Math.max(0,Math.min(PNL_COLS-q.w,me0.x)),y:me0.y});if(!L.some(o=>o!==q&&pnlHit(t,o))){q.x=t.x;q.y=t.y;}}}
+    else{me.w=Math.max(mw,Math.min(PNL_COLS-me.x,me0.w+dx));me.h=Math.max(mh,me0.h+dy);}
+    pnlResolve(L,id);cur=L;apply(L);};
+  const up=()=>{removeEventListener('pointermove',mv,true);removeEventListener('pointerup',up,true);removeEventListener('pointercancel',up,true);meEl.classList.remove('pnlmoving');grid.classList.remove('pnldragging');
+    pnlResolve(cur,null);const st=pnlStore();st[page]=Object.fromEntries(cur.map(p=>[p.id,{x:p.x,y:p.y,w:p.w,h:p.h}]));pnlSave();render();};
+  addEventListener('pointermove',mv,true);addEventListener('pointerup',up,true);addEventListener('pointercancel',up,true);}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&S.pnlEdit){S.pnlEdit=null;render();}});
+let PNLW=window.innerWidth;addEventListener('resize',()=>{const w=window.innerWidth;if((w>=760)!==(PNLW>=760)){PNLW=w;render();}else PNLW=w;});
 function mealsView(){if(S.state==='ready')setTimeout(()=>{if(tidyMeals())render();},0);
   const wk=S.mealWeek,days=[...Array(7)].map((_,i)=>addDays(wk,i)),sug=S.mealSug&&S.mealSug.week===wk?S.mealSug:null;
   const a=parseKey(days[0]),b=parseKey(days[6]);
@@ -4779,7 +4841,7 @@ function mealsView(){if(S.state==='ready')setTimeout(()=>{if(tidyMeals())render(
     h('button',{class:'btn','aria-label':'Previous week',onclick:()=>{S.mealWeek=addDays(wk,-7);render();}},tri('l')),
     h('button',{class:'btn',onclick:()=>{S.mealWeek=mondayOf(S.today);render();}},'This week'),
     h('button',{class:'btn','aria-label':'Next week',onclick:()=>{S.mealWeek=addDays(wk,7);render();}},tri('r')),
-    h('span',{class:'wkrange'},range),h('span',{class:'mur'},urBtns()),
+    h('span',{class:'wkrange'},range),h('span',{class:'mur'},urBtns()),pnlEditBtns('meals'),
     C.mcp?h('button',{class:'tlink mcalbtn',disabled:!!S.mealCalBusy,title:'Add this week’s dinners to the Meal Planning calendar',onclick:sendMealsToCal},S.mealCalBusy?'Sending…':'Send week to calendar'):null,
     S.sample?h('button',{class:'btn solid',disabled:!!S.mealBusy,onclick:suggestDinners},S.mealBusy==='plan'?'Planning…':'Suggest dinners'):null);
   const grid=h('div',{class:'mealgrid'+(S.mshut?' mshut':''),role:'table','aria-label':'Meal plan for the week'},
@@ -4832,6 +4894,10 @@ function mealsView(){if(S.state==='ready')setTimeout(()=>{if(tidyMeals())render(
     recipeDetail(rec(S.recipeOpen)))];}
   const rshut=!!S.recShut&&!S.mealSlot;
   const side=rshut?h('aside',{class:'recside shut'},h('button',{class:'recpill','aria-expanded':'false',title:'Show recipes',onclick:()=>{S.recShut=false;saveUI();render();}},'RECIPES',S.recipes.length?h('span',{class:'recpn'},String(S.recipes.length)):null)):h('aside',{class:'recside'+(S.mealSlot?'':' open')},recipeBrowser());
+  if(pnlOn())return [head,nav,err,pnlPage('meals',[
+    {id:'dinner',title:'Dinner',el:h('div',{style:'min-width:0'},grid,sugBar),def:{x:0,y:0,w:7,h:24},min:{w:3,h:8}},
+    {id:'recipes',title:'Recipes',el:side,def:{x:7,y:0,w:5,h:24},min:{w:3,h:6}},
+    {id:'groceries',title:'Groceries',el:groc,def:{x:0,y:24,w:12,h:14},min:{w:3,h:4}}])];
   return [head,nav,err,h('div',{class:'mealsplit'+(rshut?' rshut':'')},h('div',{style:'min-width:0'},grid,sugBar),side),groc];
 }
 /* add your own recipes */
@@ -6394,7 +6460,7 @@ function lpCell(e,k){if(e.button>0)return;const sx=e.clientX,sy=e.clientY,pid=e.
     S.monthSel=k;mAddNew(k,C.mcp?'gc':'task');},550);
   addEventListener('pointermove',mv);addEventListener('pointerup',off);addEventListener('pointercancel',off);}
 /* recipe list ends level with the bottom of the dinner grid (side-by-side layout only) */
-function fitRecSide(){const g=document.querySelector('#app .mealgrid'),l=document.querySelector('#app .mealsplit:not(.rshut) .recside .rlist');if(!l)return;
+function fitRecSide(){const g=document.querySelector('#app .mealgrid'),l=document.querySelector('#app .mealsplit:not(.rshut) .recside .rlist');if(!l)return;/* panel layout sizes it */if(l.closest('.pnl'))return;
   if(!g||g.classList.contains('mshut')||l.getBoundingClientRect().left<g.getBoundingClientRect().right){l.style.maxHeight='';return;}
   /* the Recipes box's own bottom edge (padding and border below the list) lines up with the Dinner box's */
   const box=l.closest('.recside')||l.parentElement,gap=box?Math.max(0,box.getBoundingClientRect().bottom-l.getBoundingClientRect().bottom):0;
