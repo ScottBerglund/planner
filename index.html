@@ -3701,7 +3701,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261221105257',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261221110011',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -12918,8 +12918,14 @@ addEventListener('scroll',e=>{const t=e.target;if(!t||!t.matches)return;for(cons
 /* lists that scroll up and down (a layer's items, the layers menu, floating panels, History) keep their place when the screen redraws,
    so locking or hiding something far down the list doesn't jump back to the top */
 const SKVS={},skVKey=t=>t.matches('.skels')?'els:'+t.dataset.lid:t.matches('.skpop.layers')?'layers':t.matches('.skhlist')?'hist':t.matches('[data-skp]')?'p:'+t.dataset.skp:null;
-addEventListener('scroll',e=>{const t=e.target;if(!t||!t.matches)return;const k=skVKey(t);if(k)SKVS[k]=t.scrollTop;},true);
-function skVScrollKeep(){const app=document.getElementById('app');if(!app)return;for(const el of app.querySelectorAll('.skels,.skpop.layers,.skhlist,[data-skp]')){if(el._vsk)continue;el._vsk=1;const k=skVKey(el),v=k&&SKVS[k];if(v&&Math.abs(el.scrollTop-v)>1)el.scrollTop=v;}}
+addEventListener('scroll',e=>{const t=e.target;if(!t||!t.matches)return;const k=skVKey(t);if(!k)return;if(t._vskSet){t._vskSet=0;return;}SKVS[k]=t.scrollTop;},true);
+/* a layer's item list that comes out with no height (seen in the After Effects panel): show it plainly, and if it's still empty-looking, say what the panel sees */
+let SKELSDIAG=0;
+function skElsCheck(el){if(!el.childElementCount||el._elck)return;el._elck=1;requestAnimationFrame(()=>{if(!el.isConnected)return;const h0=el.getBoundingClientRect().height;if(h0>=4)return;
+  el.style.display='block';el.style.height='auto';el.style.minHeight='40px';for(const r of el.children){r.style.contentVisibility='visible';r.style.containIntrinsicSize='none';}
+  requestAnimationFrame(()=>{if(!el.isConnected)return;const h1=el.getBoundingClientRect().height;if(h1>=4||SKELSDIAG)return;SKELSDIAG=1;const cs=getComputedStyle(el),f=el.firstElementChild,fs=f&&getComputedStyle(f),par=el.parentElement,ps=par&&getComputedStyle(par);
+    flash('Layer items hidden: h='+Math.round(h0)+'→'+Math.round(h1)+' disp='+cs.display+' vis='+cs.visibility+' ov='+cs.overflow+' maxh='+cs.maxHeight+' kids='+el.childElementCount+' first='+(f?f.className+' h'+Math.round(f.getBoundingClientRect().height)+' '+fs.display:'-')+' parent='+(par?par.className+' '+ps.display+' h'+Math.round(par.getBoundingClientRect().height):'-')+' ua='+(navigator.userAgent.match(/Chrome\/\d+/)||['?'])[0]+'. Please send Claude a screenshot of this.');});});}
+function skVScrollKeep(){const app=document.getElementById('app');if(!app)return;for(const el of app.querySelectorAll('.skels,.skpop.layers,.skhlist,[data-skp]')){if(el.classList.contains('skels'))skElsCheck(el);/* a list put back on screen (even the same one) starts at the top: put it back where it was */const k=skVKey(el),v=k&&SKVS[k];if(v&&Math.abs(el.scrollTop-v)>1){el._vskSet=1;el.scrollTop=v;}}}
 {let q=0;const mo=new MutationObserver(()=>{if(q)return;q=1;queueMicrotask(()=>{q=0;skVScrollKeep();});});const go=()=>{const a=document.getElementById('app');if(a)mo.observe(a,{childList:true,subtree:true});else setTimeout(go,200);};go();}
 function skScrollKeep(){for(const q of SKSCRSEL){const el=document.querySelector(q);if(el&&SKSCR[q]&&Math.abs(el.scrollLeft-SKSCR[q])>1)el.scrollLeft=SKSCR[q];}}
 function skStackBottom(){skScrollKeep();const els=['.skframes:not(.infloat)','.skfstrip:not(.infloat)','.skfsnd','.skbdnav','.skpastebar'].map(q=>document.querySelector('#app '+q)).filter(Boolean),placed=[];
