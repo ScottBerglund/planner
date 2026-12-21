@@ -3701,7 +3701,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261221104338',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261221105257',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8610,7 +8610,7 @@ const skMaskMap=list=>{const m=new Map();for(const st of list||[])if(st.isMask&&
     else if(typeof c==='string'&&c.startsWith('S:')&&!m.has(c)){const ids=c.slice(2).split(',');m.set(c,{id:c,set:ids,isMask:true,mv:true,mem:(list||[]).filter(x=>x.id&&ids.includes(x.id)&&!x.hid&&skMaskFilled(x))});}}return m;};
 const SKMPG=new Map();
 /* the mask's outline as polygons (lines count as their outline), cached until it changes */
-function skMaskPoly(m){if(m&&m.mem){const k=m.mem.map(x=>(x.id||'')+':'+(x.m||0)+':'+(x.p?x.p.length+','+x.p[0]+','+x.p[1]:'')+':'+(x.r?x.r.length:'')).join('|');const c=SKMPG.get(m.id);if(c&&c.k===k)return c.mp;let mp=[];const lib=skPolyLib();try{const ps=m.mem.map(x=>skPFShape(x)).filter(x=>x&&x.length);mp=ps.length>1&&lib?lib.union(...ps):(ps[0]||[]);}catch(e){}SKMPG.set(m.id,{k,mp});return mp;}const k=JSON.stringify([m.p&&m.p.length,m.p&&m.p[0],m.p&&m.p[1],m.r&&m.r.length,m.m||0,m.v&&m.v.k]);const c=SKMP.get(m);if(c&&c.k===k)return c.mp;let mp=[];try{mp=skPFShape(m)||[];}catch(e){}SKMP.set(m,{k,mp});return mp;}
+function skMaskPoly(m){if(m&&m.mem){const k=m.mem.map(x=>(x.id||'')+':'+(x.m||0)+':'+(x.p?x.p.length+','+x.p[0]+','+x.p[1]:'')+':'+(x.r?x.r.length+','+(x.r[0]?x.r[0][0]+','+x.r[0][1]:''):'')).join('|');const c=SKMPG.get(m.id);if(c&&c.k===k)return c.mp;let mp=[];const lib=skPolyLib();try{const ps=m.mem.map(x=>skPFShape(x)).filter(x=>x&&x.length);mp=ps.length>1&&lib?lib.union(...ps):(ps[0]||[]);}catch(e){}SKMPG.set(m.id,{k,mp});return mp;}const k=JSON.stringify([m.p&&m.p.length,m.p&&m.p[0],m.p&&m.p[1],m.r&&m.r.length,m.m||0,m.v&&m.v.k]);const c=SKMP.get(m);if(c&&c.k===k)return c.mp;let mp=[];try{mp=skPFShape(m)||[];}catch(e){}SKMP.set(m,{k,mp});return mp;}
 function skMaskPath(ctx,m,s){const mp=skMaskPoly(m);ctx.beginPath();for(const poly of mp)for(const r of poly){if(r.length<3)continue;ctx.moveTo(r[0][0]*s,r[0][1]*s);for(let i=1;i<r.length;i++)ctx.lineTo(r[i][0]*s,r[i][1]*s);ctx.closePath();}}
 const skMaskD=m=>{let d='';for(const poly of skMaskPoly(m))for(const r of poly){if(r.length<3)continue;d+='M'+r.map(q=>(Math.round(q[0]*100)/100)+' '+(Math.round(q[1]*100)/100)).join('L')+'Z';}return d;};
 function skPaint(ctx,st,s){if(st.isMask&&!st.mv)return;
@@ -9185,7 +9185,10 @@ function skFitView(cw,ch){const V=SKW.view,d=SKW.doc,a=V.r||0,c=Math.abs(Math.co
   V.z=Math.max(.1,Math.min(2,cw/ew,ch/eh));V.x=b.x+b.w/2-cw/2/V.z;V.y=b.y+b.h/2-ch/2/V.z;}
 /* an infinite canvas exports (and shows in the gallery) as the area you drew on */
 function skFlat(doc){const b=doc.inf?skBBox(doc,40):(doc.ox||doc.oy)?{x:doc.ox||0,y:doc.oy||0,w:doc.w,h:doc.h}:null;if(!doc.inf&&!b)return doc;if(!b)return Object.assign({},doc,{w:1400,h:1000});
-  return Object.assign({},doc,{ox:0,oy:0,w:Math.ceil(b.w),h:Math.ceil(b.h),strokes:doc.strokes.map(st=>{const p=st.p.slice();for(let i=0;i<p.length;i+=3){p[i]=Math.round((p[i]-b.x)*10)/10;p[i+1]=Math.round((p[i+1]-b.y)*10)/10;}const o=Object.assign({},st,{p});if(st.r)o.r=st.r.map(r=>r.map((v,i)=>Math.round((v-(i%2?b.y:b.x))*10)/10));return o;})});}
+  return Object.assign({},doc,{ox:0,oy:0,w:Math.ceil(b.w),h:Math.ceil(b.h),strokes:doc.strokes.map(st=>{const p=st.p.slice();for(let i=0;i<p.length;i+=3){p[i]=Math.round((p[i]-b.x)*10)/10;p[i+1]=Math.round((p[i+1]-b.y)*10)/10;}const o=Object.assign({},st,{p});if(st.r)o.r=st.r.map(r=>r.map((v,i)=>Math.round((v-(i%2?b.y:b.x))*10)/10));
+    /* everything else that holds a position moves with it: path points, gradients, the bucket-fill spot */
+    const M=[1,0,0,1,-b.x,-b.y];if(st.cg&&st.cg.a)o.cg=skGXf(st.cg,M);if(st.pg&&st.pg.a)o.pg=skGXf(st.pg,M);if(Array.isArray(st.seed))o.seed=[st.seed[0]-b.x,st.seed[1]-b.y];
+    if(st.v&&st.v.a){try{const a=st.v.a.map(q=>q.map((x,i)=>i<6?x-(i%2?b.y:b.x):x));o.v=Object.assign({},st.v,{a,k:skPSig(p)});}catch(e){}}return o;})});}
 /* let go of a held tool key: go back to the tool you had (a quick tap just switches) */
 function skSoloHoldEnd(){const h0=S.skSoloHold;if(!h0)return;S.skSoloHold=null;if(SKW){SKW.solo=h0.prev;SKW.repaint&&SKW.repaint();}render();}
 addEventListener('keyup',e=>{if(e.code==='KeyS')skSoloHoldEnd();},true);addEventListener('blur',skSoloHoldEnd);
