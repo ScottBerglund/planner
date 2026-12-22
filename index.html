@@ -3733,7 +3733,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261222143527',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261222144534',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -6256,7 +6256,7 @@ function header(){
     S.sample?h('button',{class:'cmdbtn','aria-label':'Tell the planner what to do','aria-expanded':String(!!CMD.open),title:'Add or plan something',onclick:()=>{CMD.open=!CMD.open;render();if(CMD.open)setTimeout(()=>{const el=document.getElementById('cmd-in');if(el)el.focus();},0);}},cmdIcon()):null,
     h('button',{class:'wake dispbtn','aria-expanded':String(isOpen('disp')),'aria-label':'Display options',onclick:()=>{S.fold.disp=!S.fold.disp;render();},title:'Display options'},S.rams?halfIcon():'Display'),
     isOpen('disp')?h('div',{class:'dispmenu'},
-      window.PLANNER_BUILD?h('div',{class:'calnote',style:'order:99;width:100%;font-size:.75rem;opacity:.6'},(()=>{const b=String(window.PLANNER_BUILD),d=new Date(+b.slice(0,4),+b.slice(4,6)-1,+b.slice(6,8),+b.slice(8,10),+b.slice(10,12));const v=(window.PLANNERVER="0.9.310");return 'Version '+(v?v+' · ':'')+d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});})()):null,
+      window.PLANNER_BUILD?h('div',{class:'calnote',style:'order:99;width:100%;font-size:.75rem;opacity:.6'},(()=>{const b=String(window.PLANNER_BUILD),d=new Date(+b.slice(0,4),+b.slice(4,6)-1,+b.slice(6,8),+b.slice(8,10),+b.slice(10,12));const v=(window.PLANNERVER="0.9.311");return 'Version '+(v?v+' · ':'')+d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});})()):null,
       S.rams?null:h('button',{class:'wake','aria-pressed':String(S.grid&&!S.dots),onclick:toggleGrid},'Grid'),
       h('button',{class:'wake','aria-pressed':String(!!S.dots),onclick:toggleDots},'Dots'),
       h('button',{class:'wake','aria-pressed':String(S.inv),onclick:toggleInv},'Invert'),
@@ -9667,7 +9667,10 @@ function skSpkAt(c,q,pr){if(c.made.length>=3000)return;const P=skSpkP(),s=skSpkS
   st.g=[c.gid];if(P.ov>0){const o=Math.round((1-P.ov*R())*100)/100;if(o<.995)st.oa=o;}c.made.push(st);}
 function skSpkMove(c,q,pr){const P=skSpkP(),s=skSpkSize(c,pr),D=Math.max(.4,s*Math.max(.05,P.sp)),a=c.last,dx=q[0]-a[0],dy=q[1]-a[1],len=Math.hypot(dx,dy);if(len<1e-6)return;
   let pos=D-c.acc,n=0;while(pos<=len&&n<400){const t=pos/len;skSpkAt(c,[a[0]+dx*t,a[1]+dy*t],pr);pos+=D;n++;}c.acc=len-(pos-D);c.last=q;}
-function skSpkEnd(c){if(!c.made.length||!SKW)return;const d=SKW.doc,before=skSnap();if(c.made.length===1)delete c.made[0].g;for(const st of c.made)d.strokes.push(st);
+function skSpkEnd(c){if(!c.made.length||!SKW)return;const d=SKW.doc,before=skSnap();if(c.made.length===1)delete c.made[0].g;
+  /* Draw Inside / Behind: specks are trimmed to the shape like any brush line, and go right above it */
+  for(const st of c.made){const gg=st.g;skInsideTag(st);if(gg&&st.g!==gg)st.g=[...new Set((st.g||[]).concat(gg))];}
+  const cm=c.made[0].clip;if(cm)d.strokes.splice(skInsideAt(d,cm),0,...c.made);else for(const st of c.made)d.strokes.push(st);
   SKW.undo.push({type:'snap',before,after:skSnap()});SKW.redo.length=0;skSave();SKW.repaint&&SKW.repaint();}
 /* "Your shape": the selected shape, as an outline centered on its middle */
 function skSpkTakeCustom(P){const sel=skSel();if(!sel.length){if(P.cust&&P.cust.length>2)return true;flash('Select a shape first (Selection tool), then pick Your shape.');return false;}
