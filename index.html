@@ -3724,7 +3724,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261222131254',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261222131501',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -6247,7 +6247,7 @@ function header(){
     S.sample?h('button',{class:'cmdbtn','aria-label':'Tell the planner what to do','aria-expanded':String(!!CMD.open),title:'Add or plan something',onclick:()=>{CMD.open=!CMD.open;render();if(CMD.open)setTimeout(()=>{const el=document.getElementById('cmd-in');if(el)el.focus();},0);}},cmdIcon()):null,
     h('button',{class:'wake dispbtn','aria-expanded':String(isOpen('disp')),'aria-label':'Display options',onclick:()=>{S.fold.disp=!S.fold.disp;render();},title:'Display options'},S.rams?halfIcon():'Display'),
     isOpen('disp')?h('div',{class:'dispmenu'},
-      window.PLANNER_BUILD?h('div',{class:'calnote',style:'order:99;width:100%;font-size:.75rem;opacity:.6'},(()=>{const b=String(window.PLANNER_BUILD),d=new Date(+b.slice(0,4),+b.slice(4,6)-1,+b.slice(6,8),+b.slice(8,10),+b.slice(10,12));const v=(window.PLANNERVER="0.9.304");return 'Version '+(v?v+' · ':'')+d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});})()):null,
+      window.PLANNER_BUILD?h('div',{class:'calnote',style:'order:99;width:100%;font-size:.75rem;opacity:.6'},(()=>{const b=String(window.PLANNER_BUILD),d=new Date(+b.slice(0,4),+b.slice(4,6)-1,+b.slice(6,8),+b.slice(8,10),+b.slice(10,12));const v=(window.PLANNERVER="0.9.305");return 'Version '+(v?v+' · ':'')+d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});})()):null,
       S.rams?null:h('button',{class:'wake','aria-pressed':String(S.grid&&!S.dots),onclick:toggleGrid},'Grid'),
       h('button',{class:'wake','aria-pressed':String(!!S.dots),onclick:toggleDots},'Dots'),
       h('button',{class:'wake','aria-pressed':String(S.inv),onclick:toggleInv},'Invert'),
@@ -10068,7 +10068,7 @@ function skCreateOutlines(list){if(!SKW)return;const d=SKW.doc,L=(list||skSel())
     const m=skBlobCommit(Object.assign({},st,{ab:st.ab?Object.assign({},st.ab):null}),{noSym:true,noUndo:true,keepT:true,at:i,out});if(m)n++;else d.strokes.splice(i,0,st);}
   if(!n){flash('Couldn\u2019t outline that line');return;}
   SKW.sel=out.filter(x=>d.strokes.includes(x));SKW.lastStroke=null;SKW.undo.push({type:'snap',before,after:skSnap()});SKW.redo.length=0;skSave();render();flash(n===1?'Outline created':n+' outlines created');}
-function skAddWithSym(st){try{skBrNote();}catch(e){}const d=SKW.doc;skInsideTag(st);const cs=skSymCopies(st);cs.forEach(skInsideTag);if(st.clip)d.strokes.splice(skInsideAt(d,st.clip),0,st,...cs);else d.strokes.push(st,...cs);SKW.lastStroke=st;SKW.undo.push(cs.length?{type:'adds',sts:[st,...cs]}:{type:'add',st});SKW.redo.length=0;skSave();}
+function skAddWithSym(st){try{skBrNote();}catch(e){}try{skGSticky(st);}catch(e){}const d=SKW.doc;skInsideTag(st);const cs=skSymCopies(st);cs.forEach(skInsideTag);if(st.clip)d.strokes.splice(skInsideAt(d,st.clip),0,st,...cs);else d.strokes.push(st,...cs);SKW.lastStroke=st;SKW.undo.push(cs.length?{type:'adds',sts:[st,...cs]}:{type:'add',st});SKW.redo.length=0;skSave();}
 /* ---------- Shape tool (U): rectangle, ellipse, line, polygon, star, made as Pen paths ---------- */
 /* a rectangle exactly the size of the canvas (the Shape tool's colors and stroke), added on top and selected */
 function skCanvasRect(){if(!SKW)return;const d=SKW.doc,x0=d.ox||0,y0=d.oy||0,cs=skPenCols(),fo=!!S.skPenFillOn;
@@ -10229,15 +10229,20 @@ function skGSel(){const L=skGItems();for(const st of L){const g=st[skGKey(st)];i
 function skGEdit(fn){const L=skGItems(),g0=skGSel();if(!L.length||!g0)return;skEditSel(L,st=>{const k=skGKey(st),g=skDeep(st[k]||Object.assign(skGNew(st,g0.k,'#000','#fff'),{s:g0.s}));fn(g,st);g.s=g.s.map(x=>x.slice());
     const o={[k]:g};if(k==='pg')o.pf=skGStops(g)[0][1];else o.c=skGStops(g)[0][1];return o;});}
 /* Solid / Linear / Radial for the selection */
+/* the gradient you last set up stays on: your next lines and shapes are drawn with it, until you pick Solid or a different color */
+function skGRem(g){if(g&&g.s){const prev=S.skGCur;S.skGCur={k:g.k,s:skDeep(g.s),col:skColor()};if(!prev||prev.k!==g.k)saveUI();}return g;}
+function skGSticky(st){const G=S.skGCur;if(!G||!st||skIsFill(st)||st.isMask)return;if(G.col!==skColor()){S.skGCur=null;return;}
+  const k=skGKey(st);let kind=G.k;if(kind==='p'&&k!=='cg')kind='l';
+  const g=skGNew(st,kind==='p'||kind==='s'?'r':kind,'#000','#fff');g.k=kind;g.s=skDeep(G.s);if(k==='pg'){st.pg=g;st.pf=skGStops(g)[0][1];}else{st.cg=g;st.c=skGStops(g)[0][1];}}
 function skGKind(kind){const L=skGItems();if(!L.length)return;const g0=skGSel();
-  if(kind==='solid'){skEditSel(L,st=>{const k=skGKey(st);if(!st[k])return {};return k==='pg'?{pg:null,pf:skGStops(st.pg)[0][1]}:{cg:null,c:skGStops(st.cg)[0][1]};});S.skGStop=null;return;}
+  if(kind==='solid'){S.skGCur=null;skEditSel(L,st=>{const k=skGKey(st);if(!st[k])return {};return k==='pg'?{pg:null,pf:skGStops(st.pg)[0][1]}:{cg:null,c:skGStops(st.cg)[0][1]};});S.skGStop=null;return;}
   skEditSel(L,st=>{const k=skGKey(st),cur=st[k];if(kind==='p'&&(k!=='cg'||skIsFill(st)))return {};if(kind==='s'&&!(skIsFill(st)||k==='pg'||k==='cg'))return {};let g;if(cur){g=skDeep(cur);if(g.k!==kind){const n=skGNew(st,kind,'#000','#fff');g.k=kind;g.a=n.a;g.b=n.b;}}
       else{const base=k==='pg'?(st.pf||skColor()):(st.c||skColor());g=g0?Object.assign(skGNew(st,kind,'#000','#fff'),{s:skDeep(g0.s)}):skGNew(st,kind,base,'#FFFFFF');}
       g.k=kind;return k==='pg'?{pg:g,pf:skGStops(g)[0][1]}:{cg:g,c:skGStops(g)[0][1]};});
   if(S.skGStop==null)S.skGStop=0;}
 /* the gradient editor in the color menu: kind, the stops bar (tap a stop to pick it, drag to move, tap the bar to add, drag off to remove) */
 function skGradEditor(){const L=skGItems();if(!L.length)return h('div',{class:'skgrad skgrow'},h('div',{class:'skszhint'},'Select a line or shape to give it a gradient.'));
-  const g=skGSel(),kind=g?g.k:'solid',seg=(k,lab)=>h('button',{class:'skgseg'+(kind===k?' on':''),'aria-pressed':String(kind===k),title:lab+(k==='solid'?' color':' gradient'),onclick:()=>{skGKind(k==='l'||k==='r'||k==='p'||k==='s'?k:'solid');}},lab);
+  const g=skGRem(skGSel()),kind=g?g.k:'solid',seg=(k,lab)=>h('button',{class:'skgseg'+(kind===k?' on':''),'aria-pressed':String(kind===k),title:lab+(k==='solid'?' color':' gradient'),onclick:()=>{skGKind(k==='l'||k==='r'||k==='p'||k==='s'?k:'solid');}},lab);
   const lineSel=L.some(st=>skGKey(st)==='cg'&&!skIsFill(st)),top=h('div',{class:'skgsel'},seg('solid','Solid'),seg('l','Linear'),seg('r','Radial'),L.length?h('button',{class:'skgseg'+(kind==='s'?' on':''),'aria-pressed':String(kind==='s'),title:'Shape gradient: the color runs from the edges in to the shape\u2019s middle, like a tube (0% is the middle, 100% the edge)',onclick:()=>skGKind('s')},'Shape'):null,lineSel?seg('p','Along'):null);if(!g)return h('div',{class:'skgrad skgrow'},top);
   const st=skGStops(g),css=`linear-gradient(90deg,${st.map(([o,c])=>c+' '+(o*100).toFixed(1)+'%').join(',')})`;if(S.skGStop!=null&&S.skGStop>=g.s.length)S.skGStop=0;
   const bar=h('div',{class:'skgbar',style:`background:${css}`,title:'Tap the bar to add a stop'});
