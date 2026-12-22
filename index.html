@@ -3733,7 +3733,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261222142946',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261222143527',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -6256,7 +6256,7 @@ function header(){
     S.sample?h('button',{class:'cmdbtn','aria-label':'Tell the planner what to do','aria-expanded':String(!!CMD.open),title:'Add or plan something',onclick:()=>{CMD.open=!CMD.open;render();if(CMD.open)setTimeout(()=>{const el=document.getElementById('cmd-in');if(el)el.focus();},0);}},cmdIcon()):null,
     h('button',{class:'wake dispbtn','aria-expanded':String(isOpen('disp')),'aria-label':'Display options',onclick:()=>{S.fold.disp=!S.fold.disp;render();},title:'Display options'},S.rams?halfIcon():'Display'),
     isOpen('disp')?h('div',{class:'dispmenu'},
-      window.PLANNER_BUILD?h('div',{class:'calnote',style:'order:99;width:100%;font-size:.75rem;opacity:.6'},(()=>{const b=String(window.PLANNER_BUILD),d=new Date(+b.slice(0,4),+b.slice(4,6)-1,+b.slice(6,8),+b.slice(8,10),+b.slice(10,12));const v=(window.PLANNERVER="0.9.309");return 'Version '+(v?v+' · ':'')+d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});})()):null,
+      window.PLANNER_BUILD?h('div',{class:'calnote',style:'order:99;width:100%;font-size:.75rem;opacity:.6'},(()=>{const b=String(window.PLANNER_BUILD),d=new Date(+b.slice(0,4),+b.slice(4,6)-1,+b.slice(6,8),+b.slice(8,10),+b.slice(10,12));const v=(window.PLANNERVER="0.9.310");return 'Version '+(v?v+' · ':'')+d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});})()):null,
       S.rams?null:h('button',{class:'wake','aria-pressed':String(S.grid&&!S.dots),onclick:toggleGrid},'Grid'),
       h('button',{class:'wake','aria-pressed':String(!!S.dots),onclick:toggleDots},'Dots'),
       h('button',{class:'wake','aria-pressed':String(S.inv),onclick:toggleInv},'Invert'),
@@ -8498,7 +8498,7 @@ function skBrSettingsBody(){if(!SKW)return null;
     h('div',{class:'skmh'},'Shape'),sl('tin','Taper start',0,1,.05),sl('tout','Taper end',0,1,.05),sl('blob','Ink blob',0,1,.05),sl('wob','Wobble',0,1,.05),
     h('div',{class:'skmh'},'Edge'),sl('dry','Dry brush',0,1,.05),sl('rough','Rough edge',0,1,.05),sl('rsz','Bite size',1,30,1,v=>Math.round(v)+' px')];
   const body=[
-    ...sec('size','Size and smoothing',sizeK),...sec('press','Pressure',pressK),...sec('tilt','Tilt',tiltK),...sec('art','Art brush',artK,on?null:h('span',{class:'skbrsm'},' off')),
+    ...(t==='speck'?sec('spk','Speckle',skSpkItems().slice(1)):[]),...sec('size','Size and smoothing',sizeK),...sec('press','Pressure',pressK),...sec('tilt','Tilt',tiltK),...(t==='speck'?[]:sec('art','Art brush',artK,on?null:h('span',{class:'skbrsm'},' off'))),
     h('div',{class:'skartb'},
       cb?h('button',{class:'btn sm'+(chg?' solid':''),disabled:!chg,title:chg?'Keep these changes in '+(cb.n||'this brush')+' in your Brushes list':'No changes to save',onclick:()=>{const L=skBrSaved(),nb=Object.assign({},cb,skBrNow(),{id:cb.id,n:cb.n,t:cb.t});skBrSave(L.map(x=>x.id===cb.id?nb:x));render();flash('Saved changes to '+(cb.n||'the brush'));}},'Save changes'):null,
       h('button',{class:'btn sm',title:'Save as a new brush in your Brushes list (the original stays as it was)',onclick:()=>{const L=skBrSaved(),pn=on?(SK_ART_PRESETS.find(([n,o])=>JSON.stringify(Object.assign({},SK_ART_DEF,o))===JSON.stringify(A))||[])[0]:null;const b=Object.assign(skBrNow(),{ab:on?Object.assign({},A):null,id:'b'+skNewId(),n:pn||('Brush '+(L.length+1))});skBrSave(L.concat([b]));S.skBrCur=b.id;S.skBrRen=b.id;S.skBrOpen=true;render();flash('Saved to Brushes');}},'Save as new brush'))];
@@ -10149,7 +10149,7 @@ function skTweenView(){const tw=S.skTween;if(!SKW||!tw||!skHasFrames(SKW.doc))re
       h('p',{class:'sktwp'},'Blends '+pl.pairs+(pl.pairs===1?' path':' paths')+' from frame '+(pl.from+1)+' into frame '+(pl.from+2)+'.'+(pl.uneven?' Some paths have different numbers of points, so points were added to match; check the dotted preview.':'')+(pl.extraA||pl.extraB?' Paths without a partner are left out.':'')+' Brush lines aren’t blended.'),
       h('div',{class:'sktwb'},h('button',{class:'skpb skpri',onclick:skTweenMake},'Add '+n+(n===1?' frame':' frames')))]);}
 /* ---------- brushes: saved setups of a drawing tool (tool, size, pressure, tilt, smoothing, StreamLine). Color only when a brush asks to remember it ---------- */
-const SK_BRT=['pen','marker','hl','blob'];
+const SK_BRT=['pen','marker','hl','blob','speck'];
 const SK_BR_START=[{id:'b_fine',n:'Fine liner',t:'pen',w:2,sm:4,lag:0,pr:false},{id:'b_ink',n:'Ink brush',t:'pen',w:9,sm:5,lag:10,pr:true},{id:'b_sketch',n:'Sketch',t:'pen',w:1.6,sm:1,lag:0,pr:true},
   {id:'b_marker',n:'Marker',t:'marker',w:16,sm:3,lag:0,pr:false},{id:'b_hl',n:'Highlighter',t:'hl',w:24,sm:3,lag:0,pr:false},{id:'b_blob',n:'Chunky blob',t:'blob',w:28,sm:4,lag:40,pr:true}];
 const SK_BR_OPAC={id:'b_opac',n:'Opacity brush',t:'pen',w:12,sm:4,lag:0,pr:true,po:true};
@@ -10157,13 +10157,13 @@ const skBrSaved=()=>{if(!Array.isArray(S.skBrushes))S.skBrushes=SK_BR_START.map(
   if(!S.skArtAdded){S.skArtAdded=true;const W={Sumi:14,'Ink pen':4,'Dry brush':16,'Cut paper':18,Marker:14};for(const [n,o] of SK_ART_PRESETS){const id='b_art_'+n.toLowerCase().replace(/\s+/g,'');if(!S.skBrushes.some(b=>b.id===id))S.skBrushes.push({id,n,t:n==='Marker'?'marker':'pen',w:W[n]||10,sm:4,lag:0,pr:n!=='Marker'&&n!=='Cut paper',ab:Object.assign({},SK_ART_DEF,o)});}}
   return S.skBrushes;};
 function skBrNow(){const t=SK_BRT.includes(skTool())?skTool():SK_BRT.includes(S.skBrLastT)?S.skBrLastT:'pen';
-  return {t,w:Math.round(skBaseW(t)*100)/100,sm:S.skSmooth==null?4:S.skSmooth,lag:skLagOf(t),pr:S.skPress!==false,po:S.skPressOp||false,pa:S.skPressAmt==null?null:S.skPressAmt,ti:S.skTilt!==false,ta:S.skTiltAmt==null?null:S.skTiltAmt,ab:S.skArt?Object.assign({},S.skArt):null};}
-const skBrKey=b=>JSON.stringify([b.t,Math.round(b.w*100)/100,b.sm,b.lag,b.pr!==false,b.pa==null?null:b.pa,b.ti!==false,b.ta==null?null:b.ta,b.po||false,b.ab||null]);
+  return {t,w:Math.round(skBaseW(t)*100)/100,sm:S.skSmooth==null?4:S.skSmooth,lag:skLagOf(t),pr:S.skPress!==false,po:S.skPressOp||false,pa:S.skPressAmt==null?null:S.skPressAmt,ti:S.skTilt!==false,ta:S.skTiltAmt==null?null:S.skTiltAmt,ab:S.skArt?Object.assign({},S.skArt):null,spk:t==='speck'?Object.assign({},skSpkP()):null};}
+const skBrKey=b=>JSON.stringify([b.t,Math.round(b.w*100)/100,b.sm,b.lag,b.pr!==false,b.pa==null?null:b.pa,b.ti!==false,b.ta==null?null:b.ta,b.po||false,b.ab||null,b.t==='speck'?(b.spk||null):null]);
 /* which saved brush you're on (the last one picked), and whether you've changed it since */
 const skBrCurB=()=>S.skBrCur&&skBrSaved().find(x=>x.id===S.skBrCur)||null;
 const skBrKeyNT=b=>JSON.stringify(JSON.parse(skBrKey(b)).slice(1));
 const skBrChanged=()=>{const b=skBrCurB();return !!b&&skBrKeyNT(b)!==skBrKeyNT(skBrNow());};
-function skBrApply(b){S.skBrCur=b.id||null;/* on the blob brush, a preset keeps you there and brings its size, pressure, tilt, smoothing, streamline and edge shape */const tt=skTool()==='blob'&&b.t!=='hl'?'blob':b.t;S.skSmooth=b.sm;S.skArt=b.ab?Object.assign({},b.ab):null;skPressSet(b.t==='hl'?'hl':b.t,b.pr!==false);S.skPressOp=b.po||false;if(b.pa!==undefined)S.skPressAmt=b.pa;if(b.ti!==undefined)S.skTilt=b.ti!==false;if(b.ta!==undefined)S.skTiltAmt=b.ta;
+function skBrApply(b){S.skBrCur=b.id||null;/* on the blob brush, a preset keeps you there and brings its size, pressure, tilt, smoothing, streamline and edge shape */const tt=skTool()==='blob'&&b.t!=='hl'?'blob':b.t;S.skSmooth=b.sm;S.skArt=b.ab?Object.assign({},b.ab):null;if(b.spk)S.skSpk=Object.assign({},b.spk);skPressSet(b.t==='hl'?'hl':b.t,b.pr!==false);S.skPressOp=b.po||false;if(b.pa!==undefined)S.skPressAmt=b.pa;if(b.ti!==undefined)S.skTilt=b.ti!==false;if(b.ta!==undefined)S.skTiltAmt=b.ta;
   S.skLag=Object.assign({},S.skLag||{},{[skShT(b.t)]:b.lag||0});if(b.rc&&b.c){S.skColor=b.c;S._skColCur=b.c;}S.skBrLastT=b.t;if(S.skPop==='grp:brush'&&!S.skArtOpen)S.skPop=null;skSetTool(tt);skSetW(b.w,tt);saveUI();render();flash((b.n?'Brush: '+b.n:'Brush picked')+(tt==='blob'&&b.t!=='blob'?(b.ab&&b.ab.dry>0?' (blob brush, shape only)':' (blob brush)'):''));}
 /* ---------- saved brushes: kept on this device in IndexedDB (lots of room, unlike the few MB of browser settings) and in your account,
    so they come back after a reload and follow you between the website, the planner and the panels. Newest copy wins. ---------- */
@@ -10181,6 +10181,10 @@ function skBrNote(){if(!SK_BRT.includes(skTool()))return;const b=skBrNow(),k=skB
 /* a sample stroke drawn with the brush's own settings */
 function skBrPreview(b,W,H){const dpr=Math.min(2,devicePixelRatio||1),cv=h('canvas',{width:String(W*dpr),height:String(H*dpr),class:'skbrcv'});cv.style.width=W+'px';cv.style.height=H+'px';
   requestAnimationFrame(()=>{try{const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);const mw=Math.min(b.w,H*.55),p=[],N=36;
+    /* a speckle brush previews as specks sprayed along the sample line, with its own settings */
+    if(b.t==='speck'){const keep=S.skSpk;try{if(b.spk)S.skSpk=b.spk;const bw=Math.max(.5,skBaseW('speck')),k=Math.min(1,(H*.22)/bw),c={made:[],l:'pv',gid:'pv',pen:false,acc:0,last:[8/k,H/2/k]};
+      for(let i=1;i<=N;i++){const t=i/N;skSpkMove(c,[(8+t*(W-16))/k,(H/2+Math.sin(t*Math.PI*2)*(H/2-6)*.55)/k],1);}
+      const ink=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#222';ctx.save();ctx.scale(k,k);for(const st of c.made.slice(0,600)){st.c=ink;if(st.pf)st.pf=ink;skPaint(ctx,st,1);}ctx.restore();}finally{S.skSpk=keep;}return;}
     for(let i=0;i<=N;i++){const t=i/N,x=8+t*(W-16),y=H/2+Math.sin(t*Math.PI*2)*(H/2-mw/2-3)*.7,pw=b.po==='both'?mw*(.15+.85*Math.pow(Math.sin(Math.PI*t),1.3)):b.po?mw*(.06+.94*Math.sin(Math.PI*t)):b.pr!==false?mw*(.25+.75*Math.sin(Math.PI*t)):mw;p.push(x,y,Math.max(b.po?.04:.6,pw));}
     const ink=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#222';
     skPaint(ctx,Object.assign({t:b.t==='blob'?'pen':b.t,c:b.rc&&b.c?b.c:ink,p,sm:0,l:'x',id:'pv'},b.ab?{ab:Object.assign({seed:5},b.ab)}:{},b.po==='both'?{pb:[mw/1.0,.15,1]}:b.po?{po:mw}:{}),1);}catch(e){}});return cv;}
@@ -12863,7 +12867,7 @@ function skSizeItems(){const raw=skSizeItems0(),pad=raw[0],fl=raw[1],flat=raw.sl
   const k=flat.findIndex(e=>isC(e,'skszrow')),tpr=k>0?flat.slice(0,k):[],rest=k>=0?flat.slice(k):flat,pi=rest.findIndex(e=>isC(e,'skmh')),sizeP=pi<0?rest:rest.slice(0,pi),penP=pi<0?[]:rest.slice(pi);
   for(const e of tpr.concat(penP))if(isC(e,'skmh')){e.classList.remove('skmh');e.classList.add('skgh');}
   /* the size pad lives in one place: once it floats in its own panel it leaves the pen settings, and comes back when that panel is closed */
-  return [S.skSizeFloat?null:pad,fl].concat(skTool()==='speck'?skSpkItems():[],skSecs('pen',[h('div',{class:'skgh'},'Size & smoothing'),...sizeP,...tpr,...penP]));}
+  return [S.skSizeFloat?null:pad,fl].concat(skSecs('pen',[h('div',{class:'skgh'},'Size & smoothing'),...sizeP,...tpr,...penP]));}
 function skSizeItems0(){const t=skTool(),dt=skDrawTool(),doc=SKW.doc;return [skSizePad(),skBmRow(),skOaRow(),h('div',{class:'skszfl'},S.skPenFloat?null:h('button',{class:'sksecfl skpopfl',title:'Float the pen settings in their own panel','aria-label':'Float the pen settings',onclick:()=>{S.skPop=null;S.skPenFloat={x:Math.max(8,innerWidth-640),y:90};S.skPenHide=false;saveUI();render();}},skIcoL('float')),
     h('button',{class:'tlink',title:'Keep just the size pad on screen in its own small panel','aria-pressed':String(!!S.skSizeFloat),onclick:()=>{S.skPop=null;S.skSizeFloat=S.skSizeFloat?null:{x:Math.max(8,innerWidth-260),y:Math.max(90,innerHeight-260)};saveUI();render();}},skIcoL('popout'),S.skSizeFloat?'Close size panel':'Size panel'))].concat((()=>{const w=skBaseW(dt);
         const tpr=skPenCtx()?(()=>{const L=skPenSel(),st=L[0],a=st?((st.tp&&st.tp[0])||0):(+S.skTaperS||0),b=st?((st.tp&&st.tp[1])||0):(+S.skTaperE||0),ink=st?!!st.ink:!!S.skInk;
