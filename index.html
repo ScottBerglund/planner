@@ -1821,6 +1821,7 @@ html.skdark .skeditor .skstage.pg,html.skdark .skeditor .skstage.pg.notint{backg
 /* brushes */
 .skgbr{flex-direction:column!important;align-items:stretch!important;min-width:250px}.skgtools{display:flex;gap:2px}
 .skbrlist{display:flex;flex-direction:column;gap:2px;min-width:230px}
+.skartfloat .skrow{font-size:.82rem;padding:4px 6px;min-height:0;gap:8px}.skartfloat .skrow svg{width:16px;height:16px}.skartfloat .skexpseg{margin:2px 0 6px}
 .skbrcur{font-size:.72rem;font-weight:700;color:var(--acc,#1E88E5);margin-right:6px;white-space:nowrap}
 .skbrrow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;border-radius:9px;padding:1px 2px}.skbrrow.on{background:color-mix(in srgb,var(--ink) 9%,transparent)}
 .skbri{position:relative;border:0;background:none;padding:2px;cursor:pointer;border-radius:8px;display:block}.skbri:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
@@ -3724,7 +3725,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261222131501',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261222132055',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -6247,7 +6248,7 @@ function header(){
     S.sample?h('button',{class:'cmdbtn','aria-label':'Tell the planner what to do','aria-expanded':String(!!CMD.open),title:'Add or plan something',onclick:()=>{CMD.open=!CMD.open;render();if(CMD.open)setTimeout(()=>{const el=document.getElementById('cmd-in');if(el)el.focus();},0);}},cmdIcon()):null,
     h('button',{class:'wake dispbtn','aria-expanded':String(isOpen('disp')),'aria-label':'Display options',onclick:()=>{S.fold.disp=!S.fold.disp;render();},title:'Display options'},S.rams?halfIcon():'Display'),
     isOpen('disp')?h('div',{class:'dispmenu'},
-      window.PLANNER_BUILD?h('div',{class:'calnote',style:'order:99;width:100%;font-size:.75rem;opacity:.6'},(()=>{const b=String(window.PLANNER_BUILD),d=new Date(+b.slice(0,4),+b.slice(4,6)-1,+b.slice(6,8),+b.slice(8,10),+b.slice(10,12));const v=(window.PLANNERVER="0.9.305");return 'Version '+(v?v+' · ':'')+d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});})()):null,
+      window.PLANNER_BUILD?h('div',{class:'calnote',style:'order:99;width:100%;font-size:.75rem;opacity:.6'},(()=>{const b=String(window.PLANNER_BUILD),d=new Date(+b.slice(0,4),+b.slice(4,6)-1,+b.slice(6,8),+b.slice(8,10),+b.slice(10,12));const v=(window.PLANNERVER="0.9.306");return 'Version '+(v?v+' · ':'')+d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});})()):null,
       S.rams?null:h('button',{class:'wake','aria-pressed':String(S.grid&&!S.dots),onclick:toggleGrid},'Grid'),
       h('button',{class:'wake','aria-pressed':String(!!S.dots),onclick:toggleDots},'Dots'),
       h('button',{class:'wake','aria-pressed':String(S.inv),onclick:toggleInv},'Invert'),
@@ -8462,20 +8463,36 @@ function skArtMakerView(){if(!S.skArtOpen||!SKW)return null;if(!S.skArtPos)S.skA
   const A=Object.assign({},SK_ART_DEF,S.skArt||S.skArtEd||SK_ART_PRESETS[0][1]),set=o=>{S.skArtEd=Object.assign({},A,o);if(S.skArt)S.skArt=Object.assign({},S.skArtEd);saveUI();render();};
   const cb=skBrCurB(),chg=skBrChanged();
   const sl=(k,label,min,max,step,fmt)=>h('label',{class:'skarts'},h('span',null,label),h('input',{type:'range',min:String(min),max:String(max),step:String(step),value:String(A[k]),'aria-label':label,
-      oninput:e=>{A[k]=+e.target.value;const pv=document.querySelector('.skartpv');if(pv){const nc=skArtPreview(A,300,86,18);pv.replaceWith(nc);nc.classList.add('skartpv');}const v=e.target.parentElement.querySelector('b');if(v)v.textContent=fmt?fmt(A[k]):Math.round(A[k]*100)+'%';},
+      oninput:e=>{A[k]=+e.target.value;const pv=document.querySelector('.skartpv');if(pv){const nc=skBrPreview(Object.assign(skBrNow(),{ab:Object.assign({},A)}),300,80);pv.replaceWith(nc);nc.classList.add('skartpv');}const v=e.target.parentElement.querySelector('b');if(v)v.textContent=fmt?fmt(A[k]):Math.round(A[k]*100)+'%';},
       onchange:()=>set({[k]:A[k]})}),h('b',null,fmt?fmt(A[k]):Math.round(A[k]*100)+'%'));
-  const pv=skArtPreview(A,300,86,18);pv.classList.add('skartpv');
+  /* one window for the whole brush: size, smoothing, pressure, tilt, then the art-brush shape; sections fold up (remembered) */
   const presets=h('div',{class:'skartp'},SK_ART_PRESETS.map(([n,o])=>h('button',{class:'skchip'+(JSON.stringify(Object.assign({},SK_ART_DEF,o))===JSON.stringify(A)?' on':''),onclick:()=>set(Object.assign({},SK_ART_DEF,o))},n)));
-  const on=!!S.skArt;
-  const body=[presets,h('div',{class:'skartpvw'},pv),
-    h('div',{class:'skgh'},'Tip'),sl('flat','Round → flat',0,1,.05),sl('ang','Nib angle',0,180,5,v=>Math.round(v)+'°'),
-    h('div',{class:'skgh'},'Shape'),sl('tin','Taper start',0,1,.05),sl('tout','Taper end',0,1,.05),sl('blob','Ink blob',0,1,.05),sl('wob','Wobble',0,1,.05),
-    h('div',{class:'skgh'},'Edge'),sl('dry','Dry brush',0,1,.05),sl('rough','Rough edge',0,1,.05),sl('rsz','Bite size',1,30,1,v=>Math.round(v)+' px'),
+  const on=!!S.skArt,dt=skDrawTool(),t=skTool(),FD=S.skArtFold||{};
+  const pvB=()=>Object.assign(skBrNow(),{ab:on?Object.assign({},A):null});
+  const pv=skBrPreview(pvB(),300,80);pv.classList.add('skartpv');
+  const sec=(key,title,kids,extra)=>[h('button',{class:'skgh skghf skartsec','aria-expanded':String(!FD[key]),onclick:e=>{e.stopPropagation();S.skArtFold=Object.assign({},FD,{[key]:!FD[key]});saveUI();render();}},h('span',{class:'skcar2','aria-hidden':'true'},FD[key]?'▸':'▾'),title,extra||null),FD[key]?null:kids];
+  const rng=(label,val,min,max,step,show,onIn,onCh,title)=>{const out=h('b',null,show(val));return h('label',{class:'skarts',title:title||''},h('span',null,label),h('input',{type:'range',min:String(min),max:String(max),step:String(step),value:String(val),'aria-label':label,oninput:e=>{onIn(+e.target.value);out.textContent=show(+e.target.value);},onchange:e=>{(onCh||(()=>{}))(+e.target.value);saveUI();render();}}),out);};
+  const tog=(label,onv,flip,ico)=>h('button',{class:'skrow','aria-pressed':String(onv),onclick:()=>{flip();saveUI();render();}},ico?skIcoL(ico):null,label+' '+(onv?'on':'off'));
+  const w=skBaseW(dt);
+  const sizeK=[rng('Size',Math.round(skW2t(w,dt)*1000),0,1000,1,v=>{const x=skT2w(v/1000,dt);return (x<10?x.toFixed(1):Math.round(x))+' px';},v=>{skSetW(skT2w(v/1000,dt),dt);skSizeSync();}),
+    rng('Smoothing',skSmoothLv(),0,10,1,v=>String(v),v=>{S.skSmooth=v;},null,'How much your lines are smoothed: 0 = exactly as drawn, 10 = very smooth'),
+    SK_SIZES[t]?rng('StreamLine',skLagOf(t),0,100,5,v=>String(v),v=>{S.skLag=Object.assign({},S.skLag||{},{[skShT(t)]:v});},null,'The line trails your pen on a short string, smoothing wobbles as you draw (0 = off)'):null];
+  const prOn=S.skPress!==false;
+  const pressK=[tog('Pressure',prOn,()=>{S.skPress=!prOn;},'pressure'),
+    prOn?h('div',{class:'skexpseg',title:'What pen pressure changes'},[[false,'Size'],[true,'Opacity'],['both','Both']].map(([v,l])=>h('button',{class:(S.skPressOp||false)===v?'on':'',onclick:e=>{e.stopPropagation();S.skPressOp=v;saveUI();render();}},l))):null,
+    prOn&&S.skPressOp!==true?rng('Range',Math.round(skPressAmt()*100),0,100,5,v=>v+'%',v=>{S.skPressAmt=v/100;},null,'How much pen pressure changes the line width'):null];
+  const tiOn=S.skTilt!==false;
+  const tiltK=[tog('Tilt shading',tiOn,()=>{S.skTilt=!tiOn;},'tilt'),tiOn?rng('Strength',Math.round(skTiltAmt()*100),0,100,5,v=>v+'%',v=>{S.skTiltAmt=v/100;},null,'How much leaning the pen widens the line'):null];
+  const artK=[h('button',{class:'skrow','aria-pressed':String(on),title:on?'Draw plain lines again':'Draw with this art brush shape (Pen and Marker)',onclick:()=>{if(on){S.skArt=null;flash('Plain lines');}else{S.skArt=Object.assign({},A);if(!['pen','marker'].includes(skTool()))skSetTool('pen');flash('Drawing with the art brush');}saveUI();render();}},skIcoL('brushmk'),'Art brush '+(on?'on':'off')),
+    presets,h('div',{class:'skmh'},'Tip'),sl('flat','Round → flat',0,1,.05),sl('ang','Nib angle',0,180,5,v=>Math.round(v)+'°'),
+    h('div',{class:'skmh'},'Shape'),sl('tin','Taper start',0,1,.05),sl('tout','Taper end',0,1,.05),sl('blob','Ink blob',0,1,.05),sl('wob','Wobble',0,1,.05),
+    h('div',{class:'skmh'},'Edge'),sl('dry','Dry brush',0,1,.05),sl('rough','Rough edge',0,1,.05),sl('rsz','Bite size',1,30,1,v=>Math.round(v)+' px')];
+  const body=[h('div',{class:'skartpvw'},pv),
+    ...sec('size','Size and smoothing',sizeK),...sec('press','Pressure',pressK),...sec('tilt','Tilt',tiltK),...sec('art','Art brush',artK,on?null:h('span',{class:'skbrsm'},' off')),
     h('div',{class:'skartb'},
-      h('button',{class:'btn sm'+(on?' on':''),title:on?'Draw plain lines again':'Draw with this brush (Pen and Marker)',onclick:()=>{if(on){S.skArt=null;flash('Plain lines');}else{S.skArt=Object.assign({},A);if(!['pen','marker'].includes(skTool()))skSetTool('pen');flash('Drawing with the art brush');}saveUI();render();}},on?'Stop using':'Use'),
       cb?h('button',{class:'btn sm'+(chg?' solid':''),disabled:!chg,title:chg?'Keep these changes in '+(cb.n||'this brush')+' in your Brushes list':'No changes to save',onclick:()=>{const L=skBrSaved(),nb=Object.assign({},cb,skBrNow(),{id:cb.id,n:cb.n,t:cb.t});skBrSave(L.map(x=>x.id===cb.id?nb:x));render();flash('Saved changes to '+(cb.n||'the brush'));}},'Save changes'):null,
-      h('button',{class:'btn sm',title:'Save as a new brush in your Brushes list (the original stays as it was)',onclick:()=>{const L=skBrSaved(),pn=(SK_ART_PRESETS.find(([n,o])=>JSON.stringify(Object.assign({},SK_ART_DEF,o))===JSON.stringify(A))||[])[0];const b=Object.assign(skBrNow(),{t:'pen',ab:Object.assign({},A),id:'b'+skNewId(),n:pn||('Art brush '+(L.length+1))});skBrSave(L.concat([b]));S.skBrCur=b.id;S.skBrRen=b.id;S.skBrOpen=true;render();flash('Saved to Brushes');}},'Save as new brush'))];
-  return skFloatPanel('skartfloat','Brush maker'+(cb?' · '+(cb.n||'Brush')+(chg?' (changed)':''):''),S.skArtPos,'artmk',body,[h('button',{class:'sklb',title:'Close the brush maker','aria-label':'Close the brush maker',onclick:()=>{S.skArtOpen=false;saveUI();render();}},skIcoL('x'))]);}
+      h('button',{class:'btn sm',title:'Save as a new brush in your Brushes list (the original stays as it was)',onclick:()=>{const L=skBrSaved(),pn=on?(SK_ART_PRESETS.find(([n,o])=>JSON.stringify(Object.assign({},SK_ART_DEF,o))===JSON.stringify(A))||[])[0]:null;const b=Object.assign(skBrNow(),{ab:on?Object.assign({},A):null,id:'b'+skNewId(),n:pn||('Brush '+(L.length+1))});skBrSave(L.concat([b]));S.skBrCur=b.id;S.skBrRen=b.id;S.skBrOpen=true;render();flash('Saved to Brushes');}},'Save as new brush'))];
+  return skFloatPanel('skartfloat','Brush settings'+(cb?' · '+(cb.n||'Brush')+(chg?' (changed)':''):''),S.skArtPos,'artmk',body,[h('button',{class:'sklb',title:'Close brush settings','aria-label':'Close brush settings',onclick:()=>{S.skArtOpen=false;S.skArtPeek=false;saveUI();render();}},skIcoL('x'))]);}
 /* drawing with a pen: no cursor at the tip (Windows draws its pen dot inverted), just the line. A mouse gets a small plain dot. */
 let SKPENIN=false;
 addEventListener('pointermove',e=>{const pen=e.pointerType==='pen'||e.pointerType==='touch';if(pen!==SKPENIN){SKPENIN=pen;document.querySelectorAll('#app .skstage').forEach(el=>el.classList.toggle('skpenin',pen));}},{capture:true,passive:true});
@@ -10162,7 +10179,7 @@ function skBrItem(b,saved){const mine=saved&&S.skBrCur===b.id,chg=mine&&skBrChan
   return h('div',{class:'skbrrow'+(cur?' on':'')},
     h('button',{class:'skbri','aria-pressed':String(cur),title:(b.n||'Brush')+' · smoothing '+smv+(saved&&i<9?' · key '+(i+1):''),onclick:()=>skBrApply(b)},skBrPreview(b,128,30),saved&&i<9?h('span',{class:'skbrkey'},String(i+1)):null),
     h('span',{class:'skbrnm'},mine?h('span',{class:'skbrcur',title:chg?'You\u2019re drawing with this brush, changed since you picked it (Brush maker › Save changes keeps the changes)':'You\u2019re drawing with this brush'},'✓'+(chg?' changed':'')):null,name,h('span',{class:'skbrsm',title:'Smoothing '+smv+' (picking this brush sets smoothing to '+smv+')'},'Smoothing '+smv),skTool()==='blob'&&b.ab&&b.ab.dry>0?h('span',{class:'skbrsm',title:'On the blob brush this uses the brush\u2019s shape; its dry-brush texture can\u2019t become one solid shape'},'Shape only'):null),
-    saved?h('button',{class:'sklb skbredit',title:'Edit '+(b.n||'this brush')+' (opens its settings in the Brush maker)','aria-label':'Edit '+(b.n||'this brush'),onclick:e=>{e.stopPropagation();skBrApply(b);S.skArtEd=b.ab?Object.assign({},b.ab):null;S.skArtOpen=true;S.skArtPeek=true;render();}},skIcoL('rename')):null,
+    saved?h('button',{class:'sklb skbredit',title:'Edit '+(b.n||'this brush')+' (opens its brush settings)','aria-label':'Edit '+(b.n||'this brush'),onclick:e=>{e.stopPropagation();skBrApply(b);S.skArtEd=b.ab?Object.assign({},b.ab):null;S.skArtOpen=true;S.skArtPeek=true;render();}},skIcoL('rename')):null,
     saved?h('button',{class:'sklb skbrmore'+(menu?' on':''),'aria-label':'More for '+(b.n||'this brush'),onclick:e=>{e.stopPropagation();S.skBrMenu=menu?null:b.id;S.confirm=null;render();}},skIcoL('more'))
       :h('button',{class:'sklb',title:'Save this as a brush','aria-label':'Save as a brush',onclick:()=>{skBrSave(L.concat([Object.assign({},b,{id:'b'+skNewId(),n:'Brush '+(L.length+1)})]));render();flash('Saved as a brush');}},skIcoL('plus')),
     menu?h('div',{class:'skbrmenu'},
@@ -10177,7 +10194,7 @@ function skBrList(compact){const L=skBrSaved(),R=(S.skBrRecent||[]).filter(r=>!L
   const H=S.skBrFold||{},hd=(k,n)=>h('button',{class:'skgh skghf','aria-expanded':String(!H[k]),title:H[k]?'Show '+n.toLowerCase():'Hide '+n.toLowerCase(),onclick:e=>{e.stopPropagation();S.skBrFold=Object.assign({},H,{[k]:!H[k]});saveUI();render();}},h('span',{class:'skcar2','aria-hidden':'true'},H[k]?'▸':'▾'),n);
   return h('div',{class:'skbrlist'},R.length?[hd('r','Recent'),H.r?null:R.map(b=>skBrItem(b,false))]:null,hd('b','Brushes'),H.b?null:L.map(b=>skBrItem(b,true)),
     h('div',{class:'skbrbtns'},h('button',{class:'skrow',onclick:()=>{const b=Object.assign(skBrNow(),{id:'b'+skNewId(),n:'Brush '+(L.length+1)});skBrSave(L.concat([b]));S.skBrRen=b.id;render();}},skIcoL('plus'),'Save current brush'),
-      h('button',{class:'skrow',title:'Make your own brush: sumi, ink, dry brush, rough edges…',onclick:()=>{S.skPop=null;S.skArtOpen=true;S.skArtPeek=false;S.skArtEd=S.skArt?Object.assign({},S.skArt):null;saveUI();render();}},skIcoL('brushmk'),'Brush maker…'),
+      h('button',{class:'skrow',title:'Make your own brush: sumi, ink, dry brush, rough edges…',onclick:()=>{S.skPop=null;S.skArtOpen=true;S.skArtPeek=false;S.skArtEd=S.skArt?Object.assign({},S.skArt):null;saveUI();render();}},skIcoL('brushmk'),'Brush settings…'),
       compact?h('button',{class:'skrow',onclick:()=>{S.skPop=null;S.skBrOpen=true;saveUI();render();}},skIcoL('float'),'Float as a panel'):null));}
 function skBrushesView(){if(!S.skBrOpen||!SKW)return null;if(!S.skBrPos)S.skBrPos={x:Math.max(8,innerWidth-300),y:90};
   return skFloatPanel('skbrfloat','Brushes',S.skBrPos,'brushes',[skBrList(false)],[h('button',{class:'sklb',title:'Close the Brushes panel','aria-label':'Close the Brushes panel',onclick:()=>{S.skBrOpen=false;saveUI();render();}},skIcoL('x'))]);}
@@ -12833,6 +12850,7 @@ function skSizeItems0(){const t=skTool(),dt=skDrawTool(),doc=SKW.doc;return [skS
             h('input',{type:'range',min:'0',max:'10',step:'1',value:String(v),'aria-label':'Smoothing',oninput:e=>{S.skSmooth=+e.target.value;lab.textContent=e.target.value;},onchange:()=>saveUI()}),lab);})(),
           SK_SIZES[t]?(()=>{const v=skLagOf(t),lab=h('span',null,String(v));return h('label',{class:'sklop sksmooth',title:'StreamLine: the line trails your pen on a short string, smoothing wobbles as you draw (0 = off). Each brush keeps its own amount'},'StreamLine',
             h('input',{type:'range',min:'0',max:'100',step:'5',value:String(v),'aria-label':'StreamLine',oninput:e=>{S.skLag=Object.assign({},S.skLag||{},{[skShT(t)]:+e.target.value});lab.textContent=e.target.value;},onchange:()=>saveUI()}),lab);})():null,
+          h('button',{class:'skrow',title:'Everything about this brush in one window: size, smoothing, pressure, tilt and art-brush shape',onclick:()=>{S.skPop=null;S.skArtOpen=true;S.skArtPeek=false;saveUI();render();}},skIcoL('brushmk'),'Brush settings…'),
           h('div',{class:'skmh'},'Pen'+(t==='pen'?'':' (pen tool only)')),
           h('button',{class:'skrow'+(t==='pen'||t==='blob'?'':' skoff'),'aria-pressed':String(S.skPress!==false),onclick:()=>{S.skPress=S.skPress===false;saveUI();render();}},skIcoL('pressure'),'Pressure '+(S.skPress!==false?'on':'off')),
           S.skPress!==false?h('div',{class:'skexpseg',title:'What pen pressure changes'},[[false,'Size'],[true,'Opacity'],['both','Both']].map(([v,l])=>h('button',{class:(S.skPressOp||false)===v?'on':'',onclick:e=>{e.stopPropagation();S.skPressOp=v;saveUI();render();}},l))):null,
