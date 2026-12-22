@@ -3733,7 +3733,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261222145803',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261222151037',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -6256,7 +6256,7 @@ function header(){
     S.sample?h('button',{class:'cmdbtn','aria-label':'Tell the planner what to do','aria-expanded':String(!!CMD.open),title:'Add or plan something',onclick:()=>{CMD.open=!CMD.open;render();if(CMD.open)setTimeout(()=>{const el=document.getElementById('cmd-in');if(el)el.focus();},0);}},cmdIcon()):null,
     h('button',{class:'wake dispbtn','aria-expanded':String(isOpen('disp')),'aria-label':'Display options',onclick:()=>{S.fold.disp=!S.fold.disp;render();},title:'Display options'},S.rams?halfIcon():'Display'),
     isOpen('disp')?h('div',{class:'dispmenu'},
-      window.PLANNER_BUILD?h('div',{class:'calnote',style:'order:99;width:100%;font-size:.75rem;opacity:.6'},(()=>{const b=String(window.PLANNER_BUILD),d=new Date(+b.slice(0,4),+b.slice(4,6)-1,+b.slice(6,8),+b.slice(8,10),+b.slice(10,12));const v=(window.PLANNERVER="0.9.312");return 'Version '+(v?v+' · ':'')+d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});})()):null,
+      window.PLANNER_BUILD?h('div',{class:'calnote',style:'order:99;width:100%;font-size:.75rem;opacity:.6'},(()=>{const b=String(window.PLANNER_BUILD),d=new Date(+b.slice(0,4),+b.slice(4,6)-1,+b.slice(6,8),+b.slice(8,10),+b.slice(10,12));const v=(window.PLANNERVER="0.9.313");return 'Version '+(v?v+' · ':'')+d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});})()):null,
       S.rams?null:h('button',{class:'wake','aria-pressed':String(S.grid&&!S.dots),onclick:toggleGrid},'Grid'),
       h('button',{class:'wake','aria-pressed':String(!!S.dots),onclick:toggleDots},'Dots'),
       h('button',{class:'wake','aria-pressed':String(S.inv),onclick:toggleInv},'Invert'),
@@ -8993,7 +8993,7 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
     if(!st){flash('Drop the gradient onto a line or shape.');return;}const f=(colAt(st,x,y).fill&&!skIsFill(st))||skFillOnly(st),k=f?'pg':'cg',g=Object.assign(skGNew(st,g0.k,'#000','#fff'),{s:skDeep(g0.s)});
     skEditSel([st],()=>k==='pg'?{pg:g,pf:skGStops(g)[0][1]}:{cg:g,c:skGStops(g)[0][1]});flash('Gradient applied');};
   /* partial eraser: cuts lines (and fills) only where the eraser passes, leaving the rest as separate pieces */
-  const erasePart=(a,b,fillsOnly,path)=>{const R=Math.max(1.5,skBaseW('eraser')/2),bx0=Math.min(a[0],b[0])-R,bx1=Math.max(a[0],b[0])+R,by0=Math.min(a[1],b[1])-R,by1=Math.max(a[1],b[1])+R;let changed=false;
+  const erasePart=(a,b,fillsOnly,path,rf)=>{const R=Math.max(1.5,skBaseW('eraser')/2)*(rf||1),bx0=Math.min(a[0],b[0])-R,bx1=Math.max(a[0],b[0])+R,by0=Math.min(a[1],b[1])-R,by1=Math.max(a[1],b[1])+R;let changed=false;
     const near=(x,y)=>segD(x,y,a[0],a[1],b[0],b[1])<R;const lib=skPolyLib();
     for(let i=doc.strokes.length-1;i>=0;i--){const st=doc.strokes[i];if(skLid(doc,st)!==doc.cur||!skInIso(st))continue;
       /* blob shapes (and any fill-only vector shape) are solid areas: the eraser cuts a hole in them, like a fill, instead of chopping their edge into lines */
@@ -9017,11 +9017,12 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
       if(pieces.length===1&&pieces[0].length===q.length)continue;
       doc.strokes.splice(i,1,...pieces.filter(x=>x.length>=6).map(x=>Object.assign({},st,{p:x,id:skNewId(),m:Date.now()})));changed=true;}
     if(changed)paintTo(base,doc.strokes);};
-  const eraseAt=e=>{if(cur.part){const q=pt(e),last=cur.last||q;erasePart(last,q);cur.last=q;(cur.trail=cur.trail||[]).push(q);drawErase(e,cur.trail);return;}const [x,y]=pt(e),hs=hits(x,y,st=>skLid(doc,st)===doc.cur&&!st.lk&&!st.hid&&skInIso(st));if(!hs.length)return;for(const i of hs.reverse()){cur.removed.push({i,st:doc.strokes[i]});doc.strokes.splice(i,1);}paintTo(base,doc.strokes);};
+  const eraseAt=e=>{if(cur.part){const q=pt(e),f=skErPF(e),last=cur.last||q;erasePart(last,q,false,null,Math.max(f,cur.lf||f));cur.last=q;cur.lf=f;(cur.trail=cur.trail||[]).push([q[0],q[1],f]);drawErase(e,cur.trail);return;}const [x,y]=pt(e),hs=hits(x,y,st=>skLid(doc,st)===doc.cur&&!st.lk&&!st.hid&&skInIso(st));if(!hs.length)return;for(const i of hs.reverse()){cur.removed.push({i,st:doc.strokes[i]});doc.strokes.splice(i,1);}paintTo(base,doc.strokes);};
   const drawErase=(e,trail)=>{const ctx=live.getContext('2d'),dpr=live._dpr||1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,live.width/dpr,live.height/dpr);if(!e)return;
     if(trail&&trail.length){const rr=Math.max(1.5,skBaseW('eraser')/2);ctx.save();ctx.setTransform(dpr,0,0,dpr,0,0);const [cx,cy]=cxy();if(rot()){ctx.translate(cx,cy);ctx.rotate(rot());ctx.translate(-cx,-cy);}ctx.transform(V.z,0,0,V.z,-V.x*V.z,-V.y*V.z);
-      ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=rr*2;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();trail.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));if(trail.length===1)ctx.lineTo(trail[0][0]+.01,trail[0][1]);ctx.stroke();ctx.restore();}
-    const r=live.getBoundingClientRect(),rad=Math.max(1.5,skBaseW('eraser')/2)*V.z;ctx.save();ctx.lineWidth=1.5;ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(e.clientX-r.left,e.clientY-r.top,rad+1,0,7);ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineCap='round';ctx.lineJoin='round';if(trail.length===1){ctx.lineWidth=rr*2*(trail[0][2]||1);ctx.beginPath();ctx.moveTo(trail[0][0],trail[0][1]);ctx.lineTo(trail[0][0]+.01,trail[0][1]);ctx.stroke();}
+      else for(let i=1;i<trail.length;i++){const a=trail[i-1],b=trail[i];ctx.lineWidth=rr*((a[2]||1)+(b[2]||1));ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();}ctx.restore();}
+    const r=live.getBoundingClientRect(),rad=Math.max(1.5,skBaseW('eraser')/2)*V.z*(skErasePart()?skErPF(e):1);ctx.save();ctx.lineWidth=1.5;ctx.strokeStyle='#fff';ctx.beginPath();ctx.arc(e.clientX-r.left,e.clientY-r.top,rad+1,0,7);ctx.stroke();
     ctx.lineWidth=1;ctx.strokeStyle='#111';ctx.beginPath();ctx.arc(e.clientX-r.left,e.clientY-r.top,rad,0,7);ctx.stroke();ctx.restore();};
   live.addEventListener('pointerleave',()=>{if(skTool()==='eraser'&&skErasePart()&&!cur)drawLive();});
   const drawLive=()=>{if(cur&&cur.st){SKLIVE.add(cur.st);const lo=skCurLayer(doc).op,lbm=skCurLayer(doc).bm;live.style.opacity=lo==null||lo>=.999?'':lo;live.style.mixBlendMode=lbm&&lbm!=='normal'?lbm:'';paintTo(live,[cur.st].concat(skSymCopies(cur.st,true)));{const ctx=live.getContext('2d'),dpr=live._dpr||1;ctx.setTransform(dpr,0,0,dpr,0,0);symOverlay(ctx);
@@ -9329,7 +9330,7 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
     else if(c.spk){S.inking=false;skSpkEnd(c);drawLive();}
     else if(c.sb){S.inking=false;skSBEnd(c);drawLive();}
     else if(c.vp)vecEnd(c);else if(c.sel)selEnd(c);else if(c.xf)xfEnd(c);else if(c.erase&&c.part){const lib=skPolyLib(),T=c.trail||[];if(lib&&T.length){const R=Math.max(1.5,skBaseW('eraser')/2),caps=[];
-      for(let j=0;j<T.length;j++){const a=T[Math.max(0,j-1)],b=T[j],r=skHull([a[0],a[1],R*2],[b[0],b[1]+(a[0]===b[0]&&a[1]===b[1]?.01:0),R*2]);r.push(r[0]);caps.push([[r]]);}
+      for(let j=0;j<T.length;j++){const a=T[Math.max(0,j-1)],b=T[j],r=skHull([a[0],a[1],R*2*(a[2]||1)],[b[0],b[1]+(a[0]===b[0]&&a[1]===b[1]?.01:0),R*2*(b[2]||1)]);r.push(r[0]);caps.push([[r]]);}
       let path=caps[0];try{path=lib.union(...caps);}catch(e){}
       let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of T){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1]);}
       erasePart([x0,y0],[x1,y1],true,path);}drawLive();if(c.before&&(c.before.strokes.length!==doc.strokes.length||c.before.strokes.some((st,i)=>st!==doc.strokes[i]))){SKW.undo.push({type:'snap',before:c.before,after:skSnap()});SKW.redo.length=0;skSave();}}
@@ -9662,6 +9663,9 @@ function skSpkShape(kind,x,y,r,rot,col,l,cust,rg){const id=skNewId(),m=Date.now(
   if(kind==='circle'&&!(rg>0)){const st={t:'pen',vp:1,c:col,pf:col,ns:true,l,sm:0,p:[],id,m};return skVecSet(st,skShapeV('ellipse',x-r,y-r,x+r,y+r,false,false,1));}
   let R=kind==='custom'&&cust&&cust.length>2?cust:SK_SPK_RING[kind]||SK_SPK_RING.square;if(rg>0)R=skSpkRough(kind,R,rg);const co=Math.cos(rot),si=Math.sin(rot);
   const fr=[];for(const [u,v] of R)fr.push(Math.round((x+(u*co-v*si)*r)*100)/100,Math.round((y+(u*si+v*co)*r)*100)/100);return {t:'fill',c:col,p:[],r:[fr],l,id,m};}
+/* the rub eraser's width follows pen pressure (a pen only; a mouse or finger erases at full size) */
+const skErPAmt=()=>S.skErPressAmt==null?.75:S.skErPressAmt;
+function skErPF(e){if(S.skErPress===false||!e||e.pointerType!=='pen'||!(e.pressure>0))return 1;const a=skErPAmt();return Math.max(.08,(1-a)+a*Math.min(1,e.pressure*1.25));}
 function skSpkSize(c,pr){let s=skBaseW('speck');const P=skSpkP();if(c.pen&&P.pr!==false&&pr>0)s*=.35+.65*Math.min(1,pr*1.25);return s;}
 function skSpkAt(c,q,pr){if(c.made.length>=3000)return;const P=skSpkP(),s=skSpkSize(c,pr),R=Math.random;
   const sz=Math.max(.3,s*Math.max(.08,1+P.sv*(R()*2-1))),ang=R()*2*Math.PI,dist=P.sc*s*Math.sqrt(R()),x=q[0]+Math.cos(ang)*dist,y=q[1]+Math.sin(ang)*dist;
@@ -12925,6 +12929,8 @@ function skToolbar(){try{skSelColorSync();}catch(e){}const fl=!!S.skFloat,t=skTo
       t==='eraser'?skSizeDragOn(skPopBtn('size','Eraser: '+(skErasePart()?'part of a line, '+skBaseW('eraser')+' px':'whole lines'),dot(skErasePart()?skBaseW('eraser')/3:6,'marker'),{popCls:'list skszpop',fl:{key:'eraser',title:'Eraser'},items:()=>{const w=skBaseW('eraser');
         return [h('button',{class:'skrow','aria-pressed':String(!skErasePart()),onclick:skPick(()=>{S.skEraseMode='line';})},skIcoL('eraser'),'Erase whole lines'),
           h('button',{class:'skrow','aria-pressed':String(skErasePart()),onclick:skPick(()=>{S.skEraseMode='part';})},skIcoL('eraserpart'),'Erase just where you rub'),
+          skErasePart()?h('button',{class:'skrow','aria-pressed':String(S.skErPress!==false),title:'Press harder to erase a wider path (the size above is full pressure)',onclick:()=>{S.skErPress=S.skErPress===false;saveUI();render();}},skIcoL('pressure'),'Pressure '+(S.skErPress!==false?'on':'off')):null,
+          skErasePart()&&S.skErPress!==false?(()=>{const v=Math.round(skErPAmt()*100),lab=h('span',null,v+'%');return h('label',{class:'sklop skpress',title:'How much pen pressure changes the eraser width'},'Range',h('input',{type:'range',min:'0',max:'100',step:'5',value:String(v),'aria-label':'Eraser pressure range',oninput:e=>{S.skErPressAmt=+e.target.value/100;lab.textContent=e.target.value+'%';},onchange:()=>saveUI()}),lab);})():null,
           skErasePart()?h('div',{class:'skszrow'},h('input',{type:'range',class:'skszr',min:'0',max:'1000',step:'1',value:String(Math.round(skW2t(w,'eraser')*1000)),'aria-label':'Eraser size',
             oninput:e=>{skSetW(skT2w(+e.target.value/1000,'eraser'),'eraser');const v=document.querySelector('#app .skszv');if(v)v.textContent=Math.round(skBaseW('eraser'))+' px';},onchange:()=>saveUI()}),h('span',{class:'skszv'},Math.round(w)+' px')):null,
           h('div',{class:'skszhint'},'Shift+E switches modes · [ and ] change the eraser size')];}}),'eraser'):
