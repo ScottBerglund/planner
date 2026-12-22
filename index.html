@@ -3733,7 +3733,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261222144534',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261222145803',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -6256,7 +6256,7 @@ function header(){
     S.sample?h('button',{class:'cmdbtn','aria-label':'Tell the planner what to do','aria-expanded':String(!!CMD.open),title:'Add or plan something',onclick:()=>{CMD.open=!CMD.open;render();if(CMD.open)setTimeout(()=>{const el=document.getElementById('cmd-in');if(el)el.focus();},0);}},cmdIcon()):null,
     h('button',{class:'wake dispbtn','aria-expanded':String(isOpen('disp')),'aria-label':'Display options',onclick:()=>{S.fold.disp=!S.fold.disp;render();},title:'Display options'},S.rams?halfIcon():'Display'),
     isOpen('disp')?h('div',{class:'dispmenu'},
-      window.PLANNER_BUILD?h('div',{class:'calnote',style:'order:99;width:100%;font-size:.75rem;opacity:.6'},(()=>{const b=String(window.PLANNER_BUILD),d=new Date(+b.slice(0,4),+b.slice(4,6)-1,+b.slice(6,8),+b.slice(8,10),+b.slice(10,12));const v=(window.PLANNERVER="0.9.311");return 'Version '+(v?v+' · ':'')+d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});})()):null,
+      window.PLANNER_BUILD?h('div',{class:'calnote',style:'order:99;width:100%;font-size:.75rem;opacity:.6'},(()=>{const b=String(window.PLANNER_BUILD),d=new Date(+b.slice(0,4),+b.slice(4,6)-1,+b.slice(6,8),+b.slice(8,10),+b.slice(10,12));const v=(window.PLANNERVER="0.9.312");return 'Version '+(v?v+' · ':'')+d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});})()):null,
       S.rams?null:h('button',{class:'wake','aria-pressed':String(S.grid&&!S.dots),onclick:toggleGrid},'Grid'),
       h('button',{class:'wake','aria-pressed':String(!!S.dots),onclick:toggleDots},'Dots'),
       h('button',{class:'wake','aria-pressed':String(S.inv),onclick:toggleInv},'Invert'),
@@ -8738,14 +8738,14 @@ const skPOOn=()=>S.skPressOp&&S.skPress!==false&&skTool()==='pen'?S.skPressOp:fa
 /* Both: the width follows pressure as usual and the opacity is read back from it: st.pb = [set size, low, high] of the pressure curve */
 const skPBNow=()=>{const a=skPressAmt();return [skBaseW(),Math.round((.6-.55*a)*1000)/1000,Math.round((1.4+1.6*a)*1000)/1000];};
 const SKOPC=new WeakMap();
-function skPaintOp(ctx,st,s){const p=skShown(st);if(!p.length)return;const T=ctx.getTransform(),PB=st.pb,W=(PB?PB[0]*(PB[2]||1):st.po)*s,col=skCol(ctx,st,s);
+function skPaintOp(ctx,st,s,wm){wm=wm||1;const p=skShown(st);if(!p.length)return;const T=ctx.getTransform(),PB=st.pb,W=(PB?PB[0]*(PB[2]||1):st.po)*s*wm,col=skCol(ctx,st,s);
   const key=[T.a,T.b,T.c,T.d,s,st.c,W,p.length,p[0],p[p.length-2]].join(',');let c=SKOPC.get(st);
   if(!c||c.key!==key||c.p!==p){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<p.length;i+=3){const x=p[i]*s,y=p[i+1]*s,X=T.a*x+T.c*y,Y=T.b*x+T.d*y;if(X<x0)x0=X;if(X>x1)x1=X;if(Y<y0)y0=Y;if(Y>y1)y1=Y;}
     const sc=Math.hypot(T.a,T.b),pad=Math.ceil(W*sc/2+2),bx=Math.floor(x0-pad),by=Math.floor(y0-pad),bw=Math.min(4096,Math.ceil(x1+pad)-bx),bh=Math.min(4096,Math.ceil(y1+pad)-by);if(bw<1||bh<1)return;
     const oc=document.createElement('canvas');oc.width=bw;oc.height=bh;const o=oc.getContext('2d',{willReadFrequently:true});o.fillStyle='#000';o.fillRect(0,0,bw,bh);
     o.setTransform(T.a,T.b,T.c,T.d,-bx,-by);o.globalCompositeOperation='lighten';o.lineCap='round';o.lineJoin='round';o.lineWidth=W;
     const al=PB?(i=>{const q=Math.max(0,Math.min(1,(p[i+2]/PB[0]-PB[1])/((PB[2]-PB[1])||1)));return Math.max(.03,Math.pow(Math.pow(q,1/1.3),1.2));}):(i=>Math.max(.03,Math.min(1,p[i+2]/st.po)));
-    const lw=PB?(i=>Math.max(.3,(p[i+2]+p[i+5])/2)*s):null;
+    const lw=PB?(i=>Math.max(.3,(p[i+2]+p[i+5])/2)*s*wm):null;
     if(p.length<6){const g=Math.round(al(0)*255);o.fillStyle=`rgb(${g},${g},${g})`;o.beginPath();o.arc(p[0]*s,p[1]*s,(PB?p[2]*s:W)/2,0,Math.PI*2);o.fill();}
     for(let i=0;i+5<p.length;i+=3){const g=Math.round((al(i)+al(i+3))/2*255);o.strokeStyle=`rgb(${g},${g},${g})`;if(lw)o.lineWidth=lw(i);o.beginPath();o.moveTo(p[i]*s,p[i+1]*s);o.lineTo(p[i+3]*s,p[i+4]*s);o.stroke();}
     const id=o.getImageData(0,0,bw,bh),d=id.data;let rgb=[0,0,0];{const t=document.createElement('canvas').getContext('2d');t.fillStyle=typeof col==='string'?col:st.c||'#000';t.fillRect(0,0,1,1);rgb=t.getImageData(0,0,1,1).data;}
@@ -8821,7 +8821,10 @@ function skSGExpand(d){if(!d||!d.strokes||!d.strokes.some(skGShapeOn))return d;c
       out.push(Object.assign({},base,{id:(st.id||'s')+'~sg'+i,t:'fill',c:skGAt(g,1-(i+.5)/N).toUpperCase(),r:rings}));}
     if(!isF&&!st.ns)out.push(Object.assign({},st,{pf:null,pg:null}));}
   return Object.assign({},d,{strokes:out});}
-function skPaint0(ctx,st,s){if(skGAlong(st)){skPaintAlong(ctx,st,s);return;}if(skGLineShape(st)){ctx.save();if(st.t==='hl')ctx.globalAlpha*=SK_HL_ALPHA;skSGDraw(ctx,st,s,st.cg,'nonzero');ctx.restore();return;}if(skIsArt(st)){const R=skArtRings(st);ctx.save();ctx.fillStyle=skCol(ctx,st,s);ctx.globalAlpha*=st.t==='hl'?SK_HL_ALPHA:1;ctx.beginPath();for(const ring of R){if(ring.length<3)continue;ctx.moveTo(ring[0][0]*s,ring[0][1]*s);for(let i=1;i<ring.length;i++)ctx.lineTo(ring[i][0]*s,ring[i][1]*s);ctx.closePath();}ctx.fill('nonzero');ctx.restore();return;}
+function skPaint0(ctx,st,s){if(skGAlong(st)){skPaintAlong(ctx,st,s);return;}if(skGLineShape(st)){ctx.save();if(st.t==='hl')ctx.globalAlpha*=SK_HL_ALPHA;skSGDraw(ctx,st,s,st.cg,'nonzero');ctx.restore();return;}if(skIsArt(st)){const R=skArtRings(st);ctx.save();ctx.fillStyle=skCol(ctx,st,s);ctx.globalAlpha*=st.t==='hl'?SK_HL_ALPHA:1;ctx.beginPath();for(const ring of R){if(ring.length<3)continue;ctx.moveTo(ring[0][0]*s,ring[0][1]*s);for(let i=1;i<ring.length;i++)ctx.lineTo(ring[i][0]*s,ring[i][1]*s);ctx.closePath();}
+    /* pressure sets opacity (Opacity or Both): the art shape is the edge, and inside it the line fades with pressure like the plain opacity brush */
+    if((st.po||st.pb)&&st.p&&st.p.length>=3){ctx.clip('nonzero');skPaintOp(ctx,st,s,2.6);ctx.restore();return;}
+    ctx.fill('nonzero');ctx.restore();return;}
   if((st.po||st.pb)&&st.t==='pen'&&!st.vp&&st.p&&st.p.length>=3&&!skIsFill(st)){skPaintOp(ctx,st,s);return;}if(st.t==='sfill'){const p=st.p;if(!p||p.length<6)return;ctx.save();ctx.fillStyle=skCol(ctx,st,s);ctx.globalAlpha*=.85;ctx.beginPath();ctx.moveTo(p[0]*s,p[1]*s);for(let i=3;i<p.length;i+=3)ctx.lineTo(p[i]*s,p[i+1]*s);ctx.closePath();ctx.fill();ctx.restore();return;}
   /* a closed pen path's own fill, under its stroke; with the stroke off only the fill shows */
   if(st.pf&&st.vp&&!st.r&&skPClosed(st)&&skGShapeOn(st)){ctx.save();skSGDraw(ctx,st,s,st.pg,'nonzero');ctx.restore();if(st.ns)return;}
