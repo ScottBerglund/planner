@@ -2860,6 +2860,9 @@ html:root:not(.warm):root:root #app :is(.tlb.rt,.wb.k-rt,.hsb.rt,.tlb.br.sug,.wb
 .pnl.pnlmoving{z-index:5;outline-style:solid!important}
 .pnlgrid.pnldragging{user-select:none}
 .pnleditbtns{display:inline-flex;gap:var(--s2);align-items:center}
+.pnltopbar{display:flex;justify-content:flex-end;align-items:center;gap:var(--s2);height:30px;margin:-30px 0 0;position:relative;z-index:2}
+.pnltopbar+.pnlgrid{margin-top:var(--s3)}
+.pnlgrid .hcard,.pnlgrid .h3cal{margin:0!important}
 
 
 #app .kgroups{display:flex;flex-direction:column;gap:var(--s3);margin-top:var(--s2)}
@@ -3720,7 +3723,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261222101829',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261222110206',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -7250,6 +7253,14 @@ function homeView(){
   const top=ps[0]||sortedProjects()[0];
   const projBody=top?[line(top.name,top.deadline?'Due '+shortDate(top.deadline):'Top priority'),
       ps[1]?line(ps[1].name,'Due '+shortDate(ps[1].deadline)):null]:h('div',{class:'hmain dim'},'No projects yet');
+  if(pnlOn()){const land=isLand(),pk=land?'home':'home-port';
+    const P=[{id:'cal',title:'Calendar',el:h('div',{class:'h3cal'},homeCal(k)),def:land?{x:0,y:0,w:4,h:11}:{x:0,y:0,w:6,h:11},min:{w:2,h:6}},
+      {id:'now',title:'Now',el:h('section',{class:'hcard'},h('button',{class:'hhead',onclick:go('day')},h('span',null,'Now')),nowBody),def:land?{x:4,y:0,w:4,h:11}:{x:6,y:0,w:6,h:11},min:{w:2,h:6}},
+      {id:'intent',title:'Intentions',el:h('section',{class:'hcard h3int'},intentCard(k)),def:land?{x:8,y:0,w:4,h:10}:{x:0,y:11,w:6,h:10},min:{w:2,h:4}},
+      {id:'todo',title:'To-do',el:card('To-do','todo',todoBody,null,'todo'),def:land?{x:8,y:10,w:4,h:6}:{x:6,y:11,w:6,h:10},min:{w:2,h:3}},
+      {id:'din',title:'Dinner tonight',el:card('Dinner tonight','meals',dinBody,'hdin2','din'),def:land?{x:8,y:16,w:4,h:5}:{x:0,y:21,w:12,h:6},min:{w:2,h:3}}];
+    return [pageHead(DAYS[d.getDay()],DAYS[d.getDay()].slice(0,3),`${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`,true),reviewCard(),
+      h('div',{class:'pnltopbar'},pnlEditBtns(pk)),pnlPage(pk,P)];}
   return [pageHead(DAYS[d.getDay()],DAYS[d.getDay()].slice(0,3),`${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`,true),
     reviewCard(),
     isLand()?h('div',{class:'h3col'},
