@@ -1821,6 +1821,7 @@ html.skdark .skeditor .skstage.pg,html.skdark .skeditor .skstage.pg.notint{backg
 /* brushes */
 .skgbr{flex-direction:column!important;align-items:stretch!important;min-width:250px}.skgtools{display:flex;gap:2px}
 .skbrlist{display:flex;flex-direction:column;gap:2px;min-width:230px}
+.skbrcur{font-size:.72rem;font-weight:700;color:var(--acc,#1E88E5);margin-right:6px;white-space:nowrap}
 .skbrrow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;border-radius:9px;padding:1px 2px}.skbrrow.on{background:color-mix(in srgb,var(--ink) 9%,transparent)}
 .skbri{position:relative;border:0;background:none;padding:2px;cursor:pointer;border-radius:8px;display:block}.skbri:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .skbrcv{display:block}.skbrkey{position:absolute;left:2px;top:1px;font:700 .6rem/1 system-ui,sans-serif;opacity:.45}
@@ -3723,7 +3724,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261222123659',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261222125054',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -8455,7 +8456,9 @@ function skArtPreview(A,W,H,w){const dpr=Math.min(2,devicePixelRatio||1),cv=h('c
     for(let i=0;i<=N;i++){const t=i/N,x=10+t*(W-20),y=H/2+Math.sin(t*Math.PI*1.6+.3)*(H/2-mw-4)*.8;p.push(x,y,mw*(.55+.45*Math.sin(Math.PI*t)));}
     const ink=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#222';skPaint(ctx,{t:'pen',c:ink,p,sm:0,l:'x',id:'prev',ab:Object.assign({seed:7},A||{})},1);}catch(e){}});return cv;}
 function skArtMakerView(){if(!S.skArtOpen||!SKW)return null;if(!S.skArtPos)S.skArtPos={x:Math.max(8,innerWidth-680),y:90};
-  const A=Object.assign({},SK_ART_DEF,S.skArtEd||S.skArt||SK_ART_PRESETS[0][1]),set=o=>{S.skArtEd=Object.assign({},A,o);if(S.skArt)S.skArt=Object.assign({},S.skArtEd);saveUI();render();};
+  /* it always shows the brush you're drawing with; with no art brush in use, it shows the one you were last making */
+  const A=Object.assign({},SK_ART_DEF,S.skArt||S.skArtEd||SK_ART_PRESETS[0][1]),set=o=>{S.skArtEd=Object.assign({},A,o);if(S.skArt)S.skArt=Object.assign({},S.skArtEd);saveUI();render();};
+  const cb=skBrCurB(),chg=skBrChanged();
   const sl=(k,label,min,max,step,fmt)=>h('label',{class:'skarts'},h('span',null,label),h('input',{type:'range',min:String(min),max:String(max),step:String(step),value:String(A[k]),'aria-label':label,
       oninput:e=>{A[k]=+e.target.value;const pv=document.querySelector('.skartpv');if(pv){const nc=skArtPreview(A,300,86,18);pv.replaceWith(nc);nc.classList.add('skartpv');}const v=e.target.parentElement.querySelector('b');if(v)v.textContent=fmt?fmt(A[k]):Math.round(A[k]*100)+'%';},
       onchange:()=>set({[k]:A[k]})}),h('b',null,fmt?fmt(A[k]):Math.round(A[k]*100)+'%'));
@@ -8468,8 +8471,9 @@ function skArtMakerView(){if(!S.skArtOpen||!SKW)return null;if(!S.skArtPos)S.skA
     h('div',{class:'skgh'},'Edge'),sl('dry','Dry brush',0,1,.05),sl('rough','Rough edge',0,1,.05),sl('rsz','Bite size',1,30,1,v=>Math.round(v)+' px'),
     h('div',{class:'skartb'},
       h('button',{class:'btn sm'+(on?' on':''),title:on?'Draw plain lines again':'Draw with this brush (Pen and Marker)',onclick:()=>{if(on){S.skArt=null;flash('Plain lines');}else{S.skArt=Object.assign({},A);if(!['pen','marker'].includes(skTool()))skSetTool('pen');flash('Drawing with the art brush');}saveUI();render();}},on?'Stop using':'Use'),
-      h('button',{class:'btn sm',title:'Save as a brush in your Brushes list',onclick:()=>{const L=skBrSaved(),pn=(SK_ART_PRESETS.find(([n,o])=>JSON.stringify(Object.assign({},SK_ART_DEF,o))===JSON.stringify(A))||[])[0];const b=Object.assign(skBrNow(),{t:'pen',ab:Object.assign({},A),id:'b'+skNewId(),n:pn||('Art brush '+(L.length+1))});skBrSave(L.concat([b]));S.skBrRen=b.id;S.skBrOpen=true;render();flash('Saved to Brushes');}},'Save as brush'))];
-  return skFloatPanel('skartfloat','Brush maker',S.skArtPos,'artmk',body,[h('button',{class:'sklb',title:'Close the brush maker','aria-label':'Close the brush maker',onclick:()=>{S.skArtOpen=false;saveUI();render();}},skIcoL('x'))]);}
+      cb?h('button',{class:'btn sm'+(chg?' solid':''),disabled:!chg,title:chg?'Keep these changes in '+(cb.n||'this brush')+' in your Brushes list':'No changes to save',onclick:()=>{const L=skBrSaved(),nb=Object.assign({},cb,skBrNow(),{id:cb.id,n:cb.n,t:cb.t});skBrSave(L.map(x=>x.id===cb.id?nb:x));render();flash('Saved changes to '+(cb.n||'the brush'));}},'Save changes'):null,
+      h('button',{class:'btn sm',title:'Save as a new brush in your Brushes list (the original stays as it was)',onclick:()=>{const L=skBrSaved(),pn=(SK_ART_PRESETS.find(([n,o])=>JSON.stringify(Object.assign({},SK_ART_DEF,o))===JSON.stringify(A))||[])[0];const b=Object.assign(skBrNow(),{t:'pen',ab:Object.assign({},A),id:'b'+skNewId(),n:pn||('Art brush '+(L.length+1))});skBrSave(L.concat([b]));S.skBrCur=b.id;S.skBrRen=b.id;S.skBrOpen=true;render();flash('Saved to Brushes');}},'Save as new brush'))];
+  return skFloatPanel('skartfloat','Brush maker'+(cb?' · '+(cb.n||'Brush')+(chg?' (changed)':''):''),S.skArtPos,'artmk',body,[h('button',{class:'sklb',title:'Close the brush maker','aria-label':'Close the brush maker',onclick:()=>{S.skArtOpen=false;saveUI();render();}},skIcoL('x'))]);}
 /* drawing with a pen: no cursor at the tip (Windows draws its pen dot inverted), just the line. A mouse gets a small plain dot. */
 let SKPENIN=false;
 addEventListener('pointermove',e=>{const pen=e.pointerType==='pen'||e.pointerType==='touch';if(pen!==SKPENIN){SKPENIN=pen;document.querySelectorAll('#app .skstage').forEach(el=>el.classList.toggle('skpenin',pen));}},{capture:true,passive:true});
@@ -10077,15 +10081,19 @@ const skBrSaved=()=>{if(!Array.isArray(S.skBrushes))S.skBrushes=SK_BR_START.map(
 function skBrNow(){const t=SK_BRT.includes(skTool())?skTool():SK_BRT.includes(S.skBrLastT)?S.skBrLastT:'pen';
   return {t,w:Math.round(skBaseW(t)*100)/100,sm:S.skSmooth==null?4:S.skSmooth,lag:skLagOf(t),pr:S.skPress!==false,po:S.skPressOp||false,pa:S.skPressAmt==null?null:S.skPressAmt,ti:S.skTilt!==false,ta:S.skTiltAmt==null?null:S.skTiltAmt,ab:S.skArt?Object.assign({},S.skArt):null};}
 const skBrKey=b=>JSON.stringify([b.t,Math.round(b.w*100)/100,b.sm,b.lag,b.pr!==false,b.pa==null?null:b.pa,b.ti!==false,b.ta==null?null:b.ta,b.po||false,b.ab||null]);
-function skBrApply(b){/* on the blob brush, a preset keeps you there and brings its size, pressure, tilt, smoothing, streamline and edge shape */const tt=skTool()==='blob'&&b.t!=='hl'?'blob':b.t;S.skSmooth=b.sm;S.skArt=b.ab?Object.assign({},b.ab):null;skPressSet(b.t==='hl'?'hl':b.t,b.pr!==false);S.skPressOp=b.po||false;if(b.pa!==undefined)S.skPressAmt=b.pa;if(b.ti!==undefined)S.skTilt=b.ti!==false;if(b.ta!==undefined)S.skTiltAmt=b.ta;
+/* which saved brush you're on (the last one picked), and whether you've changed it since */
+const skBrCurB=()=>S.skBrCur&&skBrSaved().find(x=>x.id===S.skBrCur)||null;
+const skBrKeyNT=b=>JSON.stringify(JSON.parse(skBrKey(b)).slice(1));
+const skBrChanged=()=>{const b=skBrCurB();return !!b&&skBrKeyNT(b)!==skBrKeyNT(skBrNow());};
+function skBrApply(b){S.skBrCur=b.id||null;/* on the blob brush, a preset keeps you there and brings its size, pressure, tilt, smoothing, streamline and edge shape */const tt=skTool()==='blob'&&b.t!=='hl'?'blob':b.t;S.skSmooth=b.sm;S.skArt=b.ab?Object.assign({},b.ab):null;skPressSet(b.t==='hl'?'hl':b.t,b.pr!==false);S.skPressOp=b.po||false;if(b.pa!==undefined)S.skPressAmt=b.pa;if(b.ti!==undefined)S.skTilt=b.ti!==false;if(b.ta!==undefined)S.skTiltAmt=b.ta;
   S.skLag=Object.assign({},S.skLag||{},{[skShT(b.t)]:b.lag||0});if(b.rc&&b.c){S.skColor=b.c;S._skColCur=b.c;}S.skBrLastT=b.t;if(S.skPop==='grp:brush')S.skPop=null;skSetTool(tt);skSetW(b.w,tt);saveUI();render();flash((b.n?'Brush: '+b.n:'Brush picked')+(tt==='blob'&&b.t!=='blob'?(b.ab&&b.ab.dry>0?' (blob brush, shape only)':' (blob brush)'):''));}
 /* ---------- saved brushes: kept on this device in IndexedDB (lots of room, unlike the few MB of browser settings) and in your account,
    so they come back after a reload and follow you between the website, the planner and the panels. Newest copy wins. ---------- */
 const SKBR={t:0};
 function skKV(op,k,v){return new Promise(res=>{try{const r=indexedDB.open('vsk-prefs',1);r.onupgradeneeded=()=>{try{r.result.createObjectStore('kv');}catch(e){}};r.onerror=()=>res(null);
   r.onsuccess=()=>{try{const db=r.result,tx=db.transaction('kv',op==='get'?'readonly':'readwrite'),st=tx.objectStore('kv'),q=op==='get'?st.get(k):st.put(v,k);q.onsuccess=()=>res(op==='get'?(q.result||null):true);q.onerror=()=>res(null);}catch(e){res(null);}};}catch(e){res(null);}});}
-function skBrApply(list,t){if(!Array.isArray(list)||!(t>SKBR.t))return false;SKBR.t=t;S.skBrushes=list;try{renderSoon();}catch(e){try{render();}catch(_){}}return true;}
-function skBrBoot(){skKV('get','brushes').then(r=>{if(r&&Array.isArray(r.list)){skBrApply(r.list,+r.t||1);}else if(Array.isArray(S.skBrushes)&&!SKBR.t){skKV('put','brushes',{t:1,list:JSON.parse(JSON.stringify(S.skBrushes))});SKBR.t=1;}});}
+function skBrSyncApply(list,t){if(!Array.isArray(list)||!(t>SKBR.t))return false;SKBR.t=t;S.skBrushes=list;try{renderSoon();}catch(e){try{render();}catch(_){}}return true;}
+function skBrBoot(){skKV('get','brushes').then(r=>{if(r&&Array.isArray(r.list)){skBrSyncApply(r.list,+r.t||1);}else if(Array.isArray(S.skBrushes)&&!SKBR.t){skKV('put','brushes',{t:1,list:JSON.parse(JSON.stringify(S.skBrushes))});SKBR.t=1;}});}
 function skBrKeep(){const list=Array.isArray(S.skBrushes)?JSON.parse(JSON.stringify(S.skBrushes)):null;if(!list)return;const t=Date.now();SKBR.t=t;
   skKV('put','brushes',{t,list}).then(ok=>{if(!ok&&!SKBR.warned){SKBR.warned=1;flash('Couldn’t save your brushes on this device. They’re still saved to your account if you’re signed in.');}});
   clearTimeout(SKBR.cto);SKBR.cto=setTimeout(()=>{try{write(()=>col('settings').doc('skbrushes').set({json:JSON.stringify(list),t,updated:new Date().toISOString()}));}catch(e){}},800);}
@@ -10098,14 +10106,14 @@ function skBrPreview(b,W,H){const dpr=Math.min(2,devicePixelRatio||1),cv=h('canv
     for(let i=0;i<=N;i++){const t=i/N,x=8+t*(W-16),y=H/2+Math.sin(t*Math.PI*2)*(H/2-mw/2-3)*.7,pw=b.po==='both'?mw*(.15+.85*Math.pow(Math.sin(Math.PI*t),1.3)):b.po?mw*(.06+.94*Math.sin(Math.PI*t)):b.pr!==false?mw*(.25+.75*Math.sin(Math.PI*t)):mw;p.push(x,y,Math.max(b.po?.04:.6,pw));}
     const ink=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#222';
     skPaint(ctx,Object.assign({t:b.t==='blob'?'pen':b.t,c:b.rc&&b.c?b.c:ink,p,sm:0,l:'x',id:'pv'},b.ab?{ab:Object.assign({seed:5},b.ab)}:{},b.po==='both'?{pb:[mw/1.0,.15,1]}:b.po?{po:mw}:{}),1);}catch(e){}});return cv;}
-function skBrItem(b,saved){const cur=skBrKey(b)===skBrKey(skBrNow())&&SK_BRT.includes(skTool()),menu=saved&&S.skBrMenu===b.id,ren=saved&&S.skBrRen===b.id,L=skBrSaved();
+function skBrItem(b,saved){const mine=saved&&S.skBrCur===b.id,chg=mine&&skBrChanged(),cur=mine||(!S.skBrCur&&skBrKey(b)===skBrKey(skBrNow())&&SK_BRT.includes(skTool())),menu=saved&&S.skBrMenu===b.id,ren=saved&&S.skBrRen===b.id,L=skBrSaved();
   const set=o=>{skBrSave(L.map(x=>x===b?Object.assign({},x,o):x));render();};
   const name=ren?skRenInput(b.n||'','skbrname',v=>set({n:v}),()=>{S.skBrRen=null;}):b.n?skDblTap(h('span',{class:'skbrname'},b.n),()=>{S.skBrRen=b.id;render();}):null;
   const i=L.indexOf(b);
   const smv=b.sm==null?4:b.sm;
   return h('div',{class:'skbrrow'+(cur?' on':'')},
     h('button',{class:'skbri','aria-pressed':String(cur),title:(b.n||'Brush')+' · smoothing '+smv+(saved&&i<9?' · key '+(i+1):''),onclick:()=>skBrApply(b)},skBrPreview(b,128,30),saved&&i<9?h('span',{class:'skbrkey'},String(i+1)):null),
-    h('span',{class:'skbrnm'},name,h('span',{class:'skbrsm',title:'Smoothing '+smv+' (picking this brush sets smoothing to '+smv+')'},'Smoothing '+smv),skTool()==='blob'&&b.ab&&b.ab.dry>0?h('span',{class:'skbrsm',title:'On the blob brush this uses the brush\u2019s shape; its dry-brush texture can\u2019t become one solid shape'},'Shape only'):null),
+    h('span',{class:'skbrnm'},mine?h('span',{class:'skbrcur',title:chg?'You\u2019re drawing with this brush, changed since you picked it (Brush maker › Save changes keeps the changes)':'You\u2019re drawing with this brush'},'✓'+(chg?' changed':'')):null,name,h('span',{class:'skbrsm',title:'Smoothing '+smv+' (picking this brush sets smoothing to '+smv+')'},'Smoothing '+smv),skTool()==='blob'&&b.ab&&b.ab.dry>0?h('span',{class:'skbrsm',title:'On the blob brush this uses the brush\u2019s shape; its dry-brush texture can\u2019t become one solid shape'},'Shape only'):null),
     saved?h('button',{class:'sklb skbrmore'+(menu?' on':''),'aria-label':'More for '+(b.n||'this brush'),onclick:e=>{e.stopPropagation();S.skBrMenu=menu?null:b.id;S.confirm=null;render();}},skIcoL('more'))
       :h('button',{class:'sklb',title:'Save this as a brush','aria-label':'Save as a brush',onclick:()=>{skBrSave(L.concat([Object.assign({},b,{id:'b'+skNewId(),n:'Brush '+(L.length+1)})]));render();flash('Saved as a brush');}},skIcoL('plus')),
     menu?h('div',{class:'skbrmenu'},
@@ -13827,7 +13835,7 @@ function skListen(db){
   try{const lf=JSON.parse(localStorage.getItem('skPalFavs')||'null');if(Array.isArray(lf)&&!S.skPalFavs)S.skPalFavs=lf;}catch(e){}
   try{db.doc('settings/skpalfavs').onSnapshot(s=>{if(!s.exists)return;const b=skDeep(s.data().favs);if(Array.isArray(b)&&JSON.stringify(b)!==JSON.stringify(skGenFavs())){S.skPalFavs=b;try{localStorage.setItem('skPalFavs',JSON.stringify(b));}catch(e){}if(S.skGenOpen)renderSoon();}},()=>{});}catch(e){}
   try{db.doc('settings/'+skBarDocId()).onSnapshot(s=>{const first=!SKBARD.got;SKBARD.got=true;if(!s.exists){if(!first)return;if(+S.skBarT>0)try{write(()=>col('settings').doc(skBarDocId()).set({json:skBarSnap(),t:+S.skBarT}));}catch(e){}return;}skBarFromCloud(s.data());SKBARD.last=skBarSnap();},()=>{SKBARD.got=true;});}catch(e){}
-  try{db.doc('settings/skbrushes').onSnapshot(s=>{if(!s.exists){if(SKBR.t>1)skBrKeep();return;}const d=s.data();let L=null;try{L=JSON.parse(d.json||'null');}catch(e){}if(Array.isArray(L)&&skBrApply(L,+d.t||0))skKV('put','brushes',{t:+d.t,list:L});},()=>{});}catch(e){}
+  try{db.doc('settings/skbrushes').onSnapshot(s=>{if(!s.exists){if(SKBR.t>1)skBrKeep();return;}const d=s.data();let L=null;try{L=JSON.parse(d.json||'null');}catch(e){}if(Array.isArray(L)&&skBrSyncApply(L,+d.t||0))skKV('put','brushes',{t:+d.t,list:L});},()=>{});}catch(e){}
   try{db.doc('settings/skgrads').onSnapshot(s=>{if(!s.exists)return;const b=skDeep(s.data().grads);if(Array.isArray(b)&&JSON.stringify(b)!==JSON.stringify(skGrads())){S.skGrads=b;saveUI();if(S.tab==='sketch')renderSoon();}},()=>{});}catch(e){}
   try{db.doc('settings/skpalettes').onSnapshot(s=>{if(!s.exists)return;const b=skDeep(s.data().pals);if(Array.isArray(b)&&JSON.stringify(b)!==JSON.stringify(skPals())){S.skPals=b;saveUI();if(S.tab==='sketch')renderSoon();}},()=>{});}catch(e){}
   try{db.doc('settings/skbooks').onSnapshot(s=>{S.skBooksSynced=true;if(!s.exists){if(S.tab==='sketch'&&!SKW)renderSoon();return;}const b=skDeep(s.data().books);if(Array.isArray(b)&&JSON.stringify(b)!==JSON.stringify(S.skBooks||[])){S.skBooks=b;saveUI();if(S.tab==='sketch'&&!SKW)renderSoon();}},()=>{});}catch(e){}
