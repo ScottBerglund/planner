@@ -3724,7 +3724,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261222130531',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261222131254',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -6247,7 +6247,7 @@ function header(){
     S.sample?h('button',{class:'cmdbtn','aria-label':'Tell the planner what to do','aria-expanded':String(!!CMD.open),title:'Add or plan something',onclick:()=>{CMD.open=!CMD.open;render();if(CMD.open)setTimeout(()=>{const el=document.getElementById('cmd-in');if(el)el.focus();},0);}},cmdIcon()):null,
     h('button',{class:'wake dispbtn','aria-expanded':String(isOpen('disp')),'aria-label':'Display options',onclick:()=>{S.fold.disp=!S.fold.disp;render();},title:'Display options'},S.rams?halfIcon():'Display'),
     isOpen('disp')?h('div',{class:'dispmenu'},
-      window.PLANNER_BUILD?h('div',{class:'calnote',style:'order:99;width:100%;font-size:.75rem;opacity:.6'},(()=>{const b=String(window.PLANNER_BUILD),d=new Date(+b.slice(0,4),+b.slice(4,6)-1,+b.slice(6,8),+b.slice(8,10),+b.slice(10,12));const v=(window.PLANNERVER="0.9.303");return 'Version '+(v?v+' · ':'')+d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});})()):null,
+      window.PLANNER_BUILD?h('div',{class:'calnote',style:'order:99;width:100%;font-size:.75rem;opacity:.6'},(()=>{const b=String(window.PLANNER_BUILD),d=new Date(+b.slice(0,4),+b.slice(4,6)-1,+b.slice(6,8),+b.slice(8,10),+b.slice(10,12));const v=(window.PLANNERVER="0.9.304");return 'Version '+(v?v+' · ':'')+d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});})()):null,
       S.rams?null:h('button',{class:'wake','aria-pressed':String(S.grid&&!S.dots),onclick:toggleGrid},'Grid'),
       h('button',{class:'wake','aria-pressed':String(!!S.dots),onclick:toggleDots},'Dots'),
       h('button',{class:'wake','aria-pressed':String(S.inv),onclick:toggleInv},'Invert'),
@@ -8455,6 +8455,8 @@ function skArtPreview(A,W,H,w){const dpr=Math.min(2,devicePixelRatio||1),cv=h('c
   requestAnimationFrame(()=>{try{const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);const mw=Math.min(w||14,H*.45),p=[],N=60;
     for(let i=0;i<=N;i++){const t=i/N,x=10+t*(W-20),y=H/2+Math.sin(t*Math.PI*1.6+.3)*(H/2-mw-4)*.8;p.push(x,y,mw*(.55+.45*Math.sin(Math.PI*t)));}
     const ink=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||'#222';skPaint(ctx,{t:'pen',c:ink,p,sm:0,l:'x',id:'prev',ab:Object.assign({seed:7},A||{})},1);}catch(e){}});return cv;}
+/* opened from a brush's ✎: clicking anywhere outside the Brush maker (or its brush list) puts it away; changes stay on the brush you're drawing with */
+addEventListener('pointerdown',e=>{if(!S.skArtOpen||!S.skArtPeek)return;const t=e.target;if(t&&t.closest&&(t.closest('.skartfloat')||t.closest('.skbredit')))return;S.skArtOpen=false;S.skArtPeek=false;saveUI();render();},true);
 function skArtMakerView(){if(!S.skArtOpen||!SKW)return null;if(!S.skArtPos)S.skArtPos={x:Math.max(8,innerWidth-680),y:90};
   /* it always shows the brush you're drawing with; with no art brush in use, it shows the one you were last making */
   const A=Object.assign({},SK_ART_DEF,S.skArt||S.skArtEd||SK_ART_PRESETS[0][1]),set=o=>{S.skArtEd=Object.assign({},A,o);if(S.skArt)S.skArt=Object.assign({},S.skArtEd);saveUI();render();};
@@ -8734,8 +8736,9 @@ function skRibbon(ctx,p,s){const n=p.length/3;if(n<2)return;const X=i=>p[i*3]*s,
   const fs=ctx.fillStyle;ctx.fillStyle=ctx.strokeStyle;ctx.fill('nonzero');ctx.fillStyle=fs;}
 /* ---------- shape gradient (k:'s'): the color runs from the shape's outline (the 100% stop) in to a center point (0%) you can move.
    In the drawing the outline shrinks toward the center in thin steps; exports get the same thing as solid stacked bands. ---------- */
-const skGShapeOn=st=>!!st&&!st.isMask&&((skIsFill(st)&&!!st.cg&&st.cg.k==='s')||(!!st.pg&&st.pg.k==='s'&&skHasPFill(st)));
-function skSGRings(st){if(skIsFill(st))return (skFillR(st)||[]).filter(r=>r&&r.length>=6);const p=st.p||[],r=[];for(let i=0;i+1<p.length;i+=3)r.push(p[i],p[i+1]);return r.length>=6?[r]:[];}
+const skGShapeOn=st=>!!st&&!st.isMask&&((skIsFill(st)&&!!st.cg&&st.cg.k==='s')||(!!st.pg&&st.pg.k==='s'&&skHasPFill(st))||skGLineShape(st));
+const skGLineShape=st=>!!st&&!st.isMask&&!skIsFill(st)&&!!st.cg&&st.cg.k==='s'&&!skHasPFill(st)&&!!st.p&&st.p.length>=6;
+function skSGRings(st){if(skGLineShape(st)){const out=[];for(const poly of skGOutline(st))for(const r of poly){if(!r||r.length<3)continue;const f=[];for(const q of r)f.push(q[0],q[1]);out.push(f);}return out;}if(skIsFill(st))return (skFillR(st)||[]).filter(r=>r&&r.length>=6);const p=st.p||[],r=[];for(let i=0;i+1<p.length;i+=3)r.push(p[i],p[i+1]);return r.length>=6?[r]:[];}
 /* the Shape gradient works like a tube: every point is colored by how far it is from the nearest edge, measured against how wide the
    shape is right there, so the color runs from both edges in to the shape's own middle line all along it (0% = middle, 100% = edge).
    It's worked out on a fine grid (cached; moving the shape reuses it) and drawn clipped to the real outline. */
@@ -8785,13 +8788,13 @@ function skSGContour(F,B,L){const {W,H,cs,pad,ins,T}=F,val=i=>ins[i]?T[i]:-1,pt=
   return rings;}
 /* exports: each Shape-gradient shape becomes stacked solid bands that follow the tube, the outline itself first */
 function skSGExpand(d){if(!d||!d.strokes||!d.strokes.some(skGShapeOn))return d;const out=[];
-  for(const st of d.strokes){if(!skGShapeOn(st)){out.push(st);continue;}const isF=skIsFill(st),g=isF?st.cg:st.pg,R=skSGRings(st),N=32;
-    const base={l:st.l,g:st.g,clip:st.clip,ci:st.ci,oa:st.oa,bm:st.bm,_o:st._o,hid:st.hid,p:[]};let FB=null;try{FB=skSGField(R,isF?'evenodd':'nonzero',520);}catch(e){}
+  for(const st of d.strokes){if(!skGShapeOn(st)){out.push(st);continue;}const ln=skGLineShape(st),isF=skIsFill(st)||ln,g=isF?st.cg:st.pg,R=skSGRings(st),N=32;
+    const base={l:st.l,g:st.g,clip:st.clip,ci:st.ci,oa:st.oa,bm:st.bm,_o:st._o,hid:st.hid,p:[]};let FB=null;try{FB=skSGField(R,isF&&!ln?'evenodd':'nonzero',520);}catch(e){}
     for(let i=0;i<N;i++){const rings=i===0||!FB?(i===0?R:[]):skSGContour(FB.F,FB.B,i/N);if(!rings.length)continue;
       out.push(Object.assign({},base,{id:(st.id||'s')+'~sg'+i,t:'fill',c:skGAt(g,1-(i+.5)/N).toUpperCase(),r:rings}));}
     if(!isF&&!st.ns)out.push(Object.assign({},st,{pf:null,pg:null}));}
   return Object.assign({},d,{strokes:out});}
-function skPaint0(ctx,st,s){if(skGAlong(st)){skPaintAlong(ctx,st,s);return;}if(skIsArt(st)){const R=skArtRings(st);ctx.save();ctx.fillStyle=skCol(ctx,st,s);ctx.globalAlpha*=st.t==='hl'?SK_HL_ALPHA:1;ctx.beginPath();for(const ring of R){if(ring.length<3)continue;ctx.moveTo(ring[0][0]*s,ring[0][1]*s);for(let i=1;i<ring.length;i++)ctx.lineTo(ring[i][0]*s,ring[i][1]*s);ctx.closePath();}ctx.fill('nonzero');ctx.restore();return;}
+function skPaint0(ctx,st,s){if(skGAlong(st)){skPaintAlong(ctx,st,s);return;}if(skGLineShape(st)){ctx.save();if(st.t==='hl')ctx.globalAlpha*=SK_HL_ALPHA;skSGDraw(ctx,st,s,st.cg,'nonzero');ctx.restore();return;}if(skIsArt(st)){const R=skArtRings(st);ctx.save();ctx.fillStyle=skCol(ctx,st,s);ctx.globalAlpha*=st.t==='hl'?SK_HL_ALPHA:1;ctx.beginPath();for(const ring of R){if(ring.length<3)continue;ctx.moveTo(ring[0][0]*s,ring[0][1]*s);for(let i=1;i<ring.length;i++)ctx.lineTo(ring[i][0]*s,ring[i][1]*s);ctx.closePath();}ctx.fill('nonzero');ctx.restore();return;}
   if((st.po||st.pb)&&st.t==='pen'&&!st.vp&&st.p&&st.p.length>=3&&!skIsFill(st)){skPaintOp(ctx,st,s);return;}if(st.t==='sfill'){const p=st.p;if(!p||p.length<6)return;ctx.save();ctx.fillStyle=skCol(ctx,st,s);ctx.globalAlpha*=.85;ctx.beginPath();ctx.moveTo(p[0]*s,p[1]*s);for(let i=3;i<p.length;i+=3)ctx.lineTo(p[i]*s,p[i+1]*s);ctx.closePath();ctx.fill();ctx.restore();return;}
   /* a closed pen path's own fill, under its stroke; with the stroke off only the fill shows */
   if(st.pf&&st.vp&&!st.r&&skPClosed(st)&&skGShapeOn(st)){ctx.save();skSGDraw(ctx,st,s,st.pg,'nonzero');ctx.restore();if(st.ns)return;}
@@ -10159,6 +10162,7 @@ function skBrItem(b,saved){const mine=saved&&S.skBrCur===b.id,chg=mine&&skBrChan
   return h('div',{class:'skbrrow'+(cur?' on':'')},
     h('button',{class:'skbri','aria-pressed':String(cur),title:(b.n||'Brush')+' · smoothing '+smv+(saved&&i<9?' · key '+(i+1):''),onclick:()=>skBrApply(b)},skBrPreview(b,128,30),saved&&i<9?h('span',{class:'skbrkey'},String(i+1)):null),
     h('span',{class:'skbrnm'},mine?h('span',{class:'skbrcur',title:chg?'You\u2019re drawing with this brush, changed since you picked it (Brush maker › Save changes keeps the changes)':'You\u2019re drawing with this brush'},'✓'+(chg?' changed':'')):null,name,h('span',{class:'skbrsm',title:'Smoothing '+smv+' (picking this brush sets smoothing to '+smv+')'},'Smoothing '+smv),skTool()==='blob'&&b.ab&&b.ab.dry>0?h('span',{class:'skbrsm',title:'On the blob brush this uses the brush\u2019s shape; its dry-brush texture can\u2019t become one solid shape'},'Shape only'):null),
+    saved?h('button',{class:'sklb skbredit',title:'Edit '+(b.n||'this brush')+' (opens its settings in the Brush maker)','aria-label':'Edit '+(b.n||'this brush'),onclick:e=>{e.stopPropagation();skBrApply(b);S.skArtEd=b.ab?Object.assign({},b.ab):null;S.skArtOpen=true;S.skArtPeek=true;render();}},skIcoL('rename')):null,
     saved?h('button',{class:'sklb skbrmore'+(menu?' on':''),'aria-label':'More for '+(b.n||'this brush'),onclick:e=>{e.stopPropagation();S.skBrMenu=menu?null:b.id;S.confirm=null;render();}},skIcoL('more'))
       :h('button',{class:'sklb',title:'Save this as a brush','aria-label':'Save as a brush',onclick:()=>{skBrSave(L.concat([Object.assign({},b,{id:'b'+skNewId(),n:'Brush '+(L.length+1)})]));render();flash('Saved as a brush');}},skIcoL('plus')),
     menu?h('div',{class:'skbrmenu'},
@@ -10173,7 +10177,7 @@ function skBrList(compact){const L=skBrSaved(),R=(S.skBrRecent||[]).filter(r=>!L
   const H=S.skBrFold||{},hd=(k,n)=>h('button',{class:'skgh skghf','aria-expanded':String(!H[k]),title:H[k]?'Show '+n.toLowerCase():'Hide '+n.toLowerCase(),onclick:e=>{e.stopPropagation();S.skBrFold=Object.assign({},H,{[k]:!H[k]});saveUI();render();}},h('span',{class:'skcar2','aria-hidden':'true'},H[k]?'▸':'▾'),n);
   return h('div',{class:'skbrlist'},R.length?[hd('r','Recent'),H.r?null:R.map(b=>skBrItem(b,false))]:null,hd('b','Brushes'),H.b?null:L.map(b=>skBrItem(b,true)),
     h('div',{class:'skbrbtns'},h('button',{class:'skrow',onclick:()=>{const b=Object.assign(skBrNow(),{id:'b'+skNewId(),n:'Brush '+(L.length+1)});skBrSave(L.concat([b]));S.skBrRen=b.id;render();}},skIcoL('plus'),'Save current brush'),
-      h('button',{class:'skrow',title:'Make your own brush: sumi, ink, dry brush, rough edges…',onclick:()=>{S.skPop=null;S.skArtOpen=true;S.skArtEd=S.skArt?Object.assign({},S.skArt):null;saveUI();render();}},skIcoL('brushmk'),'Brush maker…'),
+      h('button',{class:'skrow',title:'Make your own brush: sumi, ink, dry brush, rough edges…',onclick:()=>{S.skPop=null;S.skArtOpen=true;S.skArtPeek=false;S.skArtEd=S.skArt?Object.assign({},S.skArt):null;saveUI();render();}},skIcoL('brushmk'),'Brush maker…'),
       compact?h('button',{class:'skrow',onclick:()=>{S.skPop=null;S.skBrOpen=true;saveUI();render();}},skIcoL('float'),'Float as a panel'):null));}
 function skBrushesView(){if(!S.skBrOpen||!SKW)return null;if(!S.skBrPos)S.skBrPos={x:Math.max(8,innerWidth-300),y:90};
   return skFloatPanel('skbrfloat','Brushes',S.skBrPos,'brushes',[skBrList(false)],[h('button',{class:'sklb',title:'Close the Brushes panel','aria-label':'Close the Brushes panel',onclick:()=>{S.skBrOpen=false;saveUI();render();}},skIcoL('x'))]);}
@@ -10227,14 +10231,14 @@ function skGEdit(fn){const L=skGItems(),g0=skGSel();if(!L.length||!g0)return;skE
 /* Solid / Linear / Radial for the selection */
 function skGKind(kind){const L=skGItems();if(!L.length)return;const g0=skGSel();
   if(kind==='solid'){skEditSel(L,st=>{const k=skGKey(st);if(!st[k])return {};return k==='pg'?{pg:null,pf:skGStops(st.pg)[0][1]}:{cg:null,c:skGStops(st.cg)[0][1]};});S.skGStop=null;return;}
-  skEditSel(L,st=>{const k=skGKey(st),cur=st[k];if(kind==='p'&&(k!=='cg'||skIsFill(st)))return {};if(kind==='s'&&!(skIsFill(st)||k==='pg'))return {};let g;if(cur){g=skDeep(cur);if(g.k!==kind){const n=skGNew(st,kind,'#000','#fff');g.k=kind;g.a=n.a;g.b=n.b;}}
+  skEditSel(L,st=>{const k=skGKey(st),cur=st[k];if(kind==='p'&&(k!=='cg'||skIsFill(st)))return {};if(kind==='s'&&!(skIsFill(st)||k==='pg'||k==='cg'))return {};let g;if(cur){g=skDeep(cur);if(g.k!==kind){const n=skGNew(st,kind,'#000','#fff');g.k=kind;g.a=n.a;g.b=n.b;}}
       else{const base=k==='pg'?(st.pf||skColor()):(st.c||skColor());g=g0?Object.assign(skGNew(st,kind,'#000','#fff'),{s:skDeep(g0.s)}):skGNew(st,kind,base,'#FFFFFF');}
       g.k=kind;return k==='pg'?{pg:g,pf:skGStops(g)[0][1]}:{cg:g,c:skGStops(g)[0][1]};});
   if(S.skGStop==null)S.skGStop=0;}
 /* the gradient editor in the color menu: kind, the stops bar (tap a stop to pick it, drag to move, tap the bar to add, drag off to remove) */
 function skGradEditor(){const L=skGItems();if(!L.length)return h('div',{class:'skgrad skgrow'},h('div',{class:'skszhint'},'Select a line or shape to give it a gradient.'));
   const g=skGSel(),kind=g?g.k:'solid',seg=(k,lab)=>h('button',{class:'skgseg'+(kind===k?' on':''),'aria-pressed':String(kind===k),title:lab+(k==='solid'?' color':' gradient'),onclick:()=>{skGKind(k==='l'||k==='r'||k==='p'||k==='s'?k:'solid');}},lab);
-  const lineSel=L.some(st=>skGKey(st)==='cg'&&!skIsFill(st)),top=h('div',{class:'skgsel'},seg('solid','Solid'),seg('l','Linear'),seg('r','Radial'),L.some(st=>skIsFill(st)||skGKey(st)==='pg')?h('button',{class:'skgseg'+(kind==='s'?' on':''),'aria-pressed':String(kind==='s'),title:'Shape gradient: the color runs from the edges in to the shape\u2019s middle, like a tube (0% is the middle, 100% the edge)',onclick:()=>skGKind('s')},'Shape'):null,lineSel?seg('p','Along'):null);if(!g)return h('div',{class:'skgrad skgrow'},top);
+  const lineSel=L.some(st=>skGKey(st)==='cg'&&!skIsFill(st)),top=h('div',{class:'skgsel'},seg('solid','Solid'),seg('l','Linear'),seg('r','Radial'),L.length?h('button',{class:'skgseg'+(kind==='s'?' on':''),'aria-pressed':String(kind==='s'),title:'Shape gradient: the color runs from the edges in to the shape\u2019s middle, like a tube (0% is the middle, 100% the edge)',onclick:()=>skGKind('s')},'Shape'):null,lineSel?seg('p','Along'):null);if(!g)return h('div',{class:'skgrad skgrow'},top);
   const st=skGStops(g),css=`linear-gradient(90deg,${st.map(([o,c])=>c+' '+(o*100).toFixed(1)+'%').join(',')})`;if(S.skGStop!=null&&S.skGStop>=g.s.length)S.skGStop=0;
   const bar=h('div',{class:'skgbar',style:`background:${css}`,title:'Tap the bar to add a stop'});
   bar.addEventListener('pointerdown',e=>{if(e.target!==bar)return;const r=bar.getBoundingClientRect(),o=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),c=skGMix(g,o);skGEdit(gg=>{gg.s.push([Math.round(o*1000)/1000,c]);});S.skGStop=g.s.length;render();});
