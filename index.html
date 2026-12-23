@@ -3733,7 +3733,7 @@ window.PHOTOSET_DEFAULT={cell:220,cols:10,rows:[10,10,10,2],
    Every few minutes, and whenever the page comes back into view, it reads version.txt; when that changes it reloads,
    but only while you're not typing, drawing or in the middle of something (nothing is lost: everything is saved as you go). */
 (function(){
-  var MINE='20261222201525',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
+  var MINE='20261223142233',newer=false,want='',last=Date.now();window.PLANNER_BUILD=MINE;
   /* tidy the address after an update reload */
   if(/[?&]v=\d+/.test(location.search)&&!/oobCode|panel=1/.test(location.search))history.replaceState(null,'',location.pathname);
   ['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,function(){last=Date.now();},{capture:true,passive:true});});
@@ -6256,7 +6256,7 @@ function header(){
     S.sample?h('button',{class:'cmdbtn','aria-label':'Tell the planner what to do','aria-expanded':String(!!CMD.open),title:'Add or plan something',onclick:()=>{CMD.open=!CMD.open;render();if(CMD.open)setTimeout(()=>{const el=document.getElementById('cmd-in');if(el)el.focus();},0);}},cmdIcon()):null,
     h('button',{class:'wake dispbtn','aria-expanded':String(isOpen('disp')),'aria-label':'Display options',onclick:()=>{S.fold.disp=!S.fold.disp;render();},title:'Display options'},S.rams?halfIcon():'Display'),
     isOpen('disp')?h('div',{class:'dispmenu'},
-      window.PLANNER_BUILD?h('div',{class:'calnote',style:'order:99;width:100%;font-size:.75rem;opacity:.6'},(()=>{const b=String(window.PLANNER_BUILD),d=new Date(+b.slice(0,4),+b.slice(4,6)-1,+b.slice(6,8),+b.slice(8,10),+b.slice(10,12));const v=(window.PLANNERVER="0.9.315");return 'Version '+(v?v+' · ':'')+d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});})()):null,
+      window.PLANNER_BUILD?h('div',{class:'calnote',style:'order:99;width:100%;font-size:.75rem;opacity:.6'},(()=>{const b=String(window.PLANNER_BUILD),d=new Date(+b.slice(0,4),+b.slice(4,6)-1,+b.slice(6,8),+b.slice(8,10),+b.slice(10,12));const v=(window.PLANNERVER="0.9.316");return 'Version '+(v?v+' · ':'')+d.toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});})()):null,
       S.rams?null:h('button',{class:'wake','aria-pressed':String(S.grid&&!S.dots),onclick:toggleGrid},'Grid'),
       h('button',{class:'wake','aria-pressed':String(!!S.dots),onclick:toggleDots},'Dots'),
       h('button',{class:'wake','aria-pressed':String(S.inv),onclick:toggleInv},'Invert'),
@@ -8261,7 +8261,7 @@ const skFlush=()=>{if(!SKW)return;if(SKW.dirty)skSaveNow();skUndoKeep();};
 addEventListener('pagehide',skFlush);addEventListener('beforeunload',skFlush);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')skFlush();});
 function skSaveNow(){clearTimeout(SKSAVE);if(!SKW)return;if(SKW.simp){SKSAVE=setTimeout(skSaveNow,1500);return;}SKLASTSAVE=Date.now();try{skMergeRemote(SKW.remote);}catch(e){}const id=SKW.id,doc=Object.assign({},skFullDoc(SKW.doc),{updated:new Date().toISOString()});SKW.doc.updated=doc.updated;
   {const now=skOrdIds(doc);if(SKW.ordPrev&&skOrdMoved(SKW.ordPrev,now))SKW.doc.ordT=Date.now();SKW.ordPrev=now;if(SKW.doc.ordT)doc.ordT=SKW.doc.ordT;}
-  if(SKW.wantThumb){SKW.wantThumb=false;try{doc.thumb=skThumb(doc,300,1.5).toDataURL('image/webp',.82);doc.thumbU=doc.updated;SKW.doc.thumb=doc.thumb;SKW.doc.thumbU=doc.thumbU;}catch(e){}}
+  if(SKW.wantThumb){SKW.wantThumb=false;try{if(SKW.doc.inf){const v=skViewRec();if(v)SKW.doc.view=doc.view=v;}doc.thumb=skThumb(doc,300,1.5).toDataURL('image/webp',.82);doc.thumbU=doc.updated;doc.thumbV=SKW.doc.thumbV=2;SKW.doc.thumb=doc.thumb;SKW.doc.thumbU=doc.thumbU;}catch(e){}}
   if(!S.sketches)S.sketches=new Map();S.sketches.set(id,skClone(doc));SKW.dirty=false;
   skStore(id,doc,SKW);}
 /* a sketch is stored in pieces, so it can grow past the database's 256 KB limit per record:
@@ -8883,10 +8883,14 @@ function skPaint0(ctx,st,s){if(skGAlong(st)){skPaintAlong(ctx,st,s);return;}if(s
   ctx.restore();}
 function skPaintAll(cv,doc,s){const ctx=cv.getContext('2d'),dpr=cv._dpr||1;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cv.width/dpr,cv.height/dpr);skPaintDoc(ctx,doc,s);}
 /* square tiles: the preview is cropped to the area drawn on (fixed pages too), centered, and fills the square (edges may be trimmed) */
-function skThumbDoc(d){if(d.inf||d.sb)return skFlat(d);const b=skBBox(d,60);if(!b)return d;return skFlat(Object.assign({},d,{inf:true}));}
+function skThumbDoc(d){if(d.sb)return skFlat(d);if(!d.inf)return skFlat(d);/* a sized drawing: its page */
+  const v=d.view;if(v&&v.w&&v.h&&v.z&&!v.r)return skFlat(d,{x:v.x,y:v.y,w:v.w/v.z,h:v.h/v.z});/* an infinite canvas: what was on screen */
+  return skFlat(d);}
+/* what's on screen now, kept with an infinite canvas for its gallery picture */
+function skViewRec(){if(!SKW||!SKW.view)return null;const V=SKW.view,o={x:Math.round(V.x),y:Math.round(V.y),z:Math.round(V.z*1000)/1000};if(V.r)o.r=Math.round(V.r*1000)/1000;const cv=document.querySelector('#app canvas.sklive');if(cv&&cv.clientWidth){o.w=cv.clientWidth;o.h=cv.clientHeight;}return o;}
 /* a square preview: zoomed in on the drawing and centered. It fills the square but trims at most about a third of a very wide or tall drawing */
-function skThumb(doc,size,dprOver){const bgc=doc.bgc||null;if(skHasFrames(doc))doc=skFrameDoc(doc,skPoster(doc));doc=skThumbDoc(doc);const W=doc.w,H=doc.h,dpr=dprOver||Math.min(2,devicePixelRatio||1),cv=document.createElement('canvas');
-  const s=Math.min(size/Math.min(W,H),1.5*size/Math.max(W,H));cv.width=cv.height=Math.round(size*dpr);cv._dpr=dpr;cv.className='skthumbcv';
+function skThumb(doc,size,dprOver){const bgc=doc.bgc||null,sb=!!doc.sb;if(skHasFrames(doc))doc=skFrameDoc(doc,skPoster(doc));doc=skThumbDoc(doc);const W=doc.w,H=doc.h,dpr=dprOver||Math.min(2,devicePixelRatio||1),cv=document.createElement('canvas');
+  const s=sb?Math.min(size/Math.min(W,H),1.5*size/Math.max(W,H)):size/Math.min(W,H);/* fills the square: the longer side is trimmed, never empty bands */cv.width=cv.height=Math.round(size*dpr);cv._dpr=dpr;cv.className='skthumbcv';
   const ctx=cv.getContext('2d');if(bgc){ctx.fillStyle=bgc;ctx.fillRect(0,0,cv.width,cv.height);}else if(doc.bgt){const q=Math.max(4,Math.round(cv.width/24));for(let y=0;y*q<cv.height;y++)for(let x=0;x*q<cv.width;x++){ctx.fillStyle=(x+y)%2?'#d4d4d4':'#fff';ctx.fillRect(x*q,y*q,q,q);}}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.translate((size-W*s)/2,(size-H*s)/2);skPaintDoc(ctx,doc,s);skSBPaint(ctx,doc,s);return cv;}
 const skPressAmt=()=>S.skPressAmt==null?.75:S.skPressAmt;
 /* tilt shading (pen tool): leaning the pen over widens the line, like the side of a pencil lead. 0 = upright … 1 = flat */
@@ -9392,7 +9396,7 @@ function skEditor(){const doc=SKW.doc,inf=!!doc.inf,W=doc.w,H=doc.h,bgc=doc.bg==
     if(e.altKey||pinch||e.ctrlKey){const d=e.deltaMode===1?e.deltaY*33:e.deltaY;zoomAt(Math.exp(-d*(Math.abs(d)>=40?.0015:.01)),e.clientX,e.clientY);if(e.altKey)ALTZ=true;return;}
     const k=e.deltaMode===1?33:1,dx=(e.shiftKey&&!e.deltaX?e.deltaY:e.deltaX)*k,dy=(e.shiftKey&&!e.deltaX?0:e.deltaY)*k,c=Math.cos(rot()),s=Math.sin(rot());V.x+=(dx*c+dy*s)/V.z;V.y+=(-dx*s+dy*c)/V.z;navLater();skViewSave();},{passive:false});
   return h('div',{class:'skwrap'},stage);}
-let SKROTA=0,SKVIEW=0;function skViewSave(){if(!SKW||!SKW.doc.inf)return;clearTimeout(SKVIEW);SKVIEW=setTimeout(()=>{if(!SKW)return;SKW.doc.view={x:Math.round(SKW.view.x),y:Math.round(SKW.view.y),z:Math.round(SKW.view.z*1000)/1000};if(SKW.view.r)SKW.doc.view.r=Math.round(SKW.view.r*1000)/1000;skSave();},600);}
+let SKROTA=0,SKVIEW=0;function skViewSave(){if(!SKW||!SKW.doc.inf)return;clearTimeout(SKVIEW);SKVIEW=setTimeout(()=>{if(!SKW)return;SKW.doc.view=skViewRec();skSave();},600);}
 /* the area all strokes cover, with a margin */
 function skBBox(doc,m){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;const list=skVisStrokes(doc);for(const st of list)if(st.r)for(const r of st.r)for(let i=0;i<r.length;i+=2){x0=Math.min(x0,r[i]);y0=Math.min(y0,r[i+1]);x1=Math.max(x1,r[i]);y1=Math.max(y1,r[i+1]);}
   /* single taps (1–2 points, often a stray touch) don't stretch the area, unless they're all there is */
@@ -9406,7 +9410,7 @@ function skFitView(cw,ch){const V=SKW.view,d=SKW.doc,a=V.r||0,c=Math.abs(Math.co
   const b=skBBox(SKW.doc,40);if(!b){V.x=-cw/2/V.z;V.y=-ch/2/V.z;return;}const [ew,eh]=ext(b.w,b.h);
   V.z=Math.max(.1,Math.min(2,cw/ew,ch/eh));V.x=b.x+b.w/2-cw/2/V.z;V.y=b.y+b.h/2-ch/2/V.z;}
 /* an infinite canvas exports (and shows in the gallery) as the area you drew on */
-function skFlat(doc){const b=doc.inf?skBBox(doc,40):(doc.ox||doc.oy)?{x:doc.ox||0,y:doc.oy||0,w:doc.w,h:doc.h}:null;if(!doc.inf&&!b)return doc;if(!b)return Object.assign({},doc,{w:1400,h:1000});
+function skFlat(doc,rect){const b=rect||(doc.inf?skBBox(doc,40):(doc.ox||doc.oy)?{x:doc.ox||0,y:doc.oy||0,w:doc.w,h:doc.h}:null);if(!doc.inf&&!b)return doc;if(!b)return Object.assign({},doc,{w:1400,h:1000});
   return Object.assign({},doc,{ox:0,oy:0,w:Math.ceil(b.w),h:Math.ceil(b.h),strokes:doc.strokes.map(st=>{const p=st.p.slice();for(let i=0;i<p.length;i+=3){p[i]=Math.round((p[i]-b.x)*10)/10;p[i+1]=Math.round((p[i+1]-b.y)*10)/10;}const o=Object.assign({},st,{p});if(st.r)o.r=st.r.map(r=>r.map((v,i)=>Math.round((v-(i%2?b.y:b.x))*10)/10));
     /* everything else that holds a position moves with it: path points, gradients, the bucket-fill spot */
     const M=[1,0,0,1,-b.x,-b.y];if(st.cg&&st.cg.a)o.cg=skGXf(st.cg,M);if(st.pg&&st.pg.a)o.pg=skGXf(st.pg,M);if(Array.isArray(st.seed))o.seed=[st.seed[0]-b.x,st.seed[1]-b.y];
@@ -13443,10 +13447,10 @@ function skBooksOf(id,d,c){const set=new Set();for(const b of [].concat(Array.is
 let SKTC=null;const skTC=()=>{if(!SKTC){SKTC=new Map();try{const o=JSON.parse(localStorage.getItem('sk-thumbs')||'{}');for(const k in o)SKTC.set(k,o[k]);}catch(e){}}return SKTC;};
 let SKTCT=0;function skTCKeep(){clearTimeout(SKTCT);SKTCT=setTimeout(()=>{try{const e=[...skTC().entries()].slice(-40);SKTC=new Map(e);localStorage.setItem('sk-thumbs',JSON.stringify(Object.fromEntries(e)));}catch(err){}},800);}
 let SKIO=null;
-function skThumbEl(id,d){const u=String(d.updated||'');if(d.thumb&&d.thumbU===d.updated)return h('img',{class:'skthumbimg',src:d.thumb,alt:'',loading:'lazy',decoding:'async'});
-  const c=skTC().get(id);if(c&&c.u===u)return h('img',{class:'skthumbimg',src:c.url,alt:'',decoding:'async'});
+function skThumbEl(id,d){const u=String(d.updated||'');if(d.thumb&&d.thumbU===d.updated&&d.thumbV===2)return h('img',{class:'skthumbimg',src:d.thumb,alt:'',loading:'lazy',decoding:'async'});
+  const c=skTC().get(id);if(c&&c.u===u&&c.v===2)return h('img',{class:'skthumbimg',src:c.url,alt:'',decoding:'async'});
   const ph=h('span',{class:'skph'});ph._job=()=>{if(!ph.isConnected)return;const now=S.sketches&&S.sketches.get(id);if(!now||now._partial)return;let url;try{url=skThumb(now,300,1.5).toDataURL('image/webp',.82);}catch(e){return;}
-    skTC().delete(id);skTC().set(id,{u:String(now.updated||''),url});skTCKeep();ph.replaceWith(h('img',{class:'skthumbimg',src:url,alt:''}));};
+    skTC().delete(id);skTC().set(id,{u:String(now.updated||''),url,v:2});skTCKeep();ph.replaceWith(h('img',{class:'skthumbimg',src:url,alt:''}));};
   if(!SKIO&&'IntersectionObserver' in window)SKIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){SKIO.unobserve(e.target);const t=e.target;setTimeout(()=>t._job&&t._job(),0);}},{rootMargin:'300px'});
   requestAnimationFrame(()=>{if(SKIO)SKIO.observe(ph);else ph._job();});return ph;}
 /* a size change redraws the editor, but not while you're typing in a box: on a phone the keyboard opening is a size change, and the redraw would close it. Catch up when you leave the box */
